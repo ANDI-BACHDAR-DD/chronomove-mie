@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {typeof error === "string" && errors[error] && <FormMessage>{errors[error]}</FormMessage>}
       <div className="space-y-2">
         <DemoButton className="w-full" />
-        <p className="text-sm text-muted">No account needed. You see ten travellers in Zurich and Yogyakarta, and how well four methods find their way back.</p>
+        <p className="text-sm text-muted">No account needed. You see ten travellers in Zurich and Yogyakarta, and how well five methods find their way back.</p>
       </div>
       <hr />
       <GoogleButton next={nextPath} />
