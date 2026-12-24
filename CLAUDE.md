@@ -129,3 +129,4 @@ Module E: 3D Hägerstrand Space-Time Cube & Causal "What-If" Urban Simulator
 - `ACGI` in `reconstruct.ts` holds the thresholds. They are not tuned on the benchmark. If they ever are, tune and judge on different trajectories.
 - `test/fixtures/reference.json` comes from SciPy through `scripts/reference.py`.
 - Colours belong to ways of travelling (`src/components/mode.tsx`), each with a stroke of its own. Yellow is only for the chosen moment and for points that were seen.
+- The length of a trajectory that a page shows is `total_distance_m`, measured by PostGIS on the ellipsoid. `haversine()` works on a sphere and differs by up to 0.5%: use it for errors and shares of a way, not for a length next to the other one.

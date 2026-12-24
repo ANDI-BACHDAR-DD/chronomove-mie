@@ -69,7 +69,7 @@ export default async function TrajectoryPage({ params }: PageProps<"/dashboard/t
         <p><Link href={`/dashboard/cities/${CITY_SLUG[city]}`} className="underline underline-offset-4">{CITY_NAME[city]}</Link></p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl"><span className="mr-3 text-muted">{t.label}</span>{t.title}</h1>
         <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-3">
-          {[["Day", dayIn(city, t.startedAt)], ["On the move", kilometres(relief.total)], ["Time with all stays", duration(t.seconds)], ["Points", points.length.toLocaleString("en-US")], ["Origin", t.source === "SIMULATED" ? "Simulated on real streets" : "Uploaded"]].map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
+          {[["Day", dayIn(city, t.startedAt)], ["Distance", kilometres(t.metres)], ["Time with all stays", duration(t.seconds)], ["Points", points.length.toLocaleString("en-US")], ["Origin", t.source === "SIMULATED" ? "Simulated on real streets" : "Uploaded"]].map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
         </dl>
       </header>
       <div className="grid items-start gap-10 lg:grid-cols-2">
@@ -98,14 +98,14 @@ export default async function TrajectoryPage({ params }: PageProps<"/dashboard/t
         <section aria-labelledby="height">
           <h2 id="height" className="text-2xl font-bold tracking-tight">Height along the way</h2>
           <p className="mt-2 text-muted">Between {relief.low} m and {relief.high} m, {Math.round(climb)} m of climbing in all.</p>
-          <svg viewBox={`-54 -14 ${W + 58} ${H + 40}`} className="mt-4 h-auto w-full" role="img" aria-label={`Height profile from ${relief.low} to ${relief.high} metres over ${kilometres(relief.total)}`}>
+          <svg viewBox={`-54 -14 ${W + 58} ${H + 40}`} className="mt-4 h-auto w-full" role="img" aria-label={`Height profile from ${relief.low} to ${relief.high} metres over ${kilometres(t.metres)}`}>
             <path d={`M0 ${H}L${moving.map((_, i) => relief.at(i).map((v) => v.toFixed(1)).join(" ")).join("L")}L${W} ${H}Z`} fill="#dbe3ec" />
             <path d={`M${moving.map((_, i) => relief.at(i).map((v) => v.toFixed(1)).join(" ")).join("L")}`} fill="none" stroke="var(--color-ink)" strokeWidth="2" />
             <path d={`M0 ${H}H${W}`} stroke="var(--color-muted)" />
             <text x="-8" y={H + 4} textAnchor="end" fontSize="13" fill="var(--color-muted)">{relief.low} m</text>
             <text x="-8" y={H - ((relief.high - relief.low) / Math.max(100, relief.high - relief.low)) * H + 4} textAnchor="end" fontSize="13" fill="var(--color-muted)">{relief.high} m</text>
             <text x="0" y={H + 22} fontSize="13" fill="var(--color-muted)">0</text>
-            <text x={W} y={H + 22} textAnchor="end" fontSize="13" fill="var(--color-muted)">{kilometres(relief.total)}</text>
+            <text x={W} y={H + 22} textAnchor="end" fontSize="13" fill="var(--color-muted)">{kilometres(t.metres)}</text>
           </svg>
         </section>
       </div>
@@ -123,7 +123,7 @@ export default async function TrajectoryPage({ params }: PageProps<"/dashboard/t
                     <th scope="row" className="py-2.5 pr-4 font-normal whitespace-nowrap">{percent(run.rate * 100)}, {PATTERN_NAME[run.pattern].toLowerCase()}</th>
                     {BASELINES.map((b) => {
                       const { p, delta, gaps, meanDifferenceM } = run.tests[b];
-                      return <td key={b} className="py-2.5 pr-4">{p === null ? "The same in every gap" : <><i>{pValue(p)[0]}</i>{pValue(p).slice(1)}, δ = {signed(delta)} ({deltaSize(delta)})<span className="block text-sm text-muted">{meanDifferenceM < 0 ? "closer" : "further off"} by {metres(Math.abs(meanDifferenceM))} per gap, {gaps} gaps</span></>}</td>;
+                      return <td key={b} className="py-2.5 pr-4">{p === null ? "The same in every gap" : <><i>{pValue(p)[0]}</i>{pValue(p).slice(1)}, δ = {signed(delta)} ({deltaSize(delta)})<span className="block text-sm text-muted">{meanDifferenceM < 0 ? "closer" : "further off"} by {metres(Math.abs(meanDifferenceM))} per gap, {gaps} {gaps === 1 ? "gap" : "gaps"}</span></>}</td>;
                     })}
                   </tr>
                 ))}
