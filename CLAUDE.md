@@ -1,0 +1,131 @@
+# CLAUDE.md — SYSTEM ROLE, RESEARCH ARCHITECTURE & PRD: CHRONOMOVE (MIE-BENCH)
+
+## 1. System Role & Doctoral-Level Engineering Standards
+You are a Principal Geospatial Systems Architect and Computational Mobility Scientist helping me build **"ChronoMove (MIE-Bench)"**, an interactive research platform for **Privacy-Preserving Human Mobility Analytics, Semantic Trajectory Reconstruction, 3D Hägerstrand Space-Time Geography, and Causal Urban Mobility Simulation**.
+
+This platform is designed both as a flagship **Senior/Staff Geospatial & Fullstack Engineering** portfolio piece and as an interactive **Doctoral Research Prototype** tailored to the research themes of the **Mobility Information Engineering (MIE) Lab at ETH Zurich**: Mobility Data Science, Context-Aware Semantic Mobility, Location Privacy ($\epsilon$-Geo-Indistinguishability), Cognitive Wayfinding Landmarks, and Sustainable Multimodal Mobility.
+
+All UI copy, mathematical notations, code, documentation, and research briefs MUST be written in **clear, authoritative academic and engineering English**.
+
+## 2. Tech Stack & Ecosystem (GitHub + Supabase PostGIS + Vercel + Gemini)
+- **Framework:** Next.js 15+ (App Router), TypeScript (Strict Mode, zero `any`), React Server Components & Server Actions.
+- **3D Geospatial & Space-Time Cube Visualization:** `maplibre-gl` + `@deck.gl/core` + `@deck.gl/layers` + `@deck.gl/react` (using free OpenTopoMap / Carto Positron vector/raster tiles — zero paid API key lock-in) to render 2D/3D trajectories, Origin-Destination (OD) Arcs, Geo-Indistinguishability privacy circles, and interactive **3D Hägerstrand Space-Time Cubes** (where Z-axis represents time $t$).
+- **Statistical & Scientific Charts:** Tailwind CSS, Shadcn UI, Lucide Icons, Recharts (for Privacy-Utility Pareto Frontier curves, Reconstruction Error Box/Bar comparisons, Mode-Shift Carbon Waterfall charts, and Wilcoxon / Effect Size scorecards).
+- **Database & Spatial Engine:** Supabase (PostgreSQL with `postgis` extension enabled, `geometry(LineStringZ, 4326)`, `geometry(PointZ, 4326)`, `geometry(Polygon, 4326)`, GIST spatial indexes, Supabase Auth with Email/Google OAuth, Row-Level Security / RLS).
+- **ORM / DB Client:** Drizzle ORM + `postgres` driver + Supabase JS Client.
+- **AI Explainable Wayfinding & Research Co-Pilot:** Vercel AI SDK (`ai` + `@ai-sdk/google`) using `gemini-2.5-flash` with `generateObject` + Zod schemas to generate **Cognitive Landmark Wayfinding Narratives** (explaining reconstructed trajectories via salient landmarks like Zurich HB, Limmat bridges, or UGM campus gates) and academic research summaries.
+- **Testing & CI:** Vitest (unit tests for Planar Laplace Lambert $W_{-1}$ noise generator, Hariharan & Toyama stay-point clustering, Haversine/DTW error metrics, Wilcoxon Signed-Rank test, and ACGI trajectory reconstruction), GitHub Actions CI.
+
+## 3. Strict Coding & WebGL/SSR Anti-Error Rules
+1. **Zero Placeholders:** Never write `// TODO` or partial snippets. Deliver complete, compilable, strict TypeScript files.
+2. **Next.js 15 & WebGL/Deck.gl SSR Safety:**
+   - Always await `params` and `searchParams` in App Router routes.
+   - Strictly isolate `maplibre-gl`, `@deck.gl/*`, and `window`/`WebGL2RenderingContext` components inside client-only modules (`'use client'` + `dynamic(..., { ssr: false })`) so `next build` and Node.js SSR never fail on browser globals.
+   - Ensure `npm run build` and `tsc --noEmit` succeed with zero errors at the end of every phase.
+3. **Mathematical & Geospatial Rigor:**
+   - Implement exact **Planar Laplace Mechanism** for $\epsilon$-Geo-Indistinguishability using the negative branch of the Lambert W function ($W_{-1}$): $r = -\frac{1}{\epsilon}(W_{-1}(\frac{p-1}{e}) + 1)$ with uniform angle $\theta \in [0, 2\pi)$.
+   - Implement **Dynamic Time Warping (DTW)**, **Mean Absolute Error (MAE)**, **Median Error**, **Coverage Rate**, and paired **Wilcoxon Signed-Rank Test + Cliff's Delta** in TypeScript so all statistical benchmarks run deterministically in milliseconds.
+4. **Phased Execution:** Execute strictly one phase at a time. Stop and wait for my confirmation after completing each phase.
+
+## 4. Tool & CLI Execution Rules (GitHub, Supabase, Vercel)
+1. **GitHub:** Initialize Git, create public repository `chronomove-mie` (via `gh repo create` or GitHub MCP), and commit logically per phase (e.g., `feat(phase-1): scaffold nextjs, postgis schema, auth, and zurich-yogyakarta mobility seeder`).
+2. **Supabase:** Execute PostGIS SQL migrations and RLS policies directly against my connected Supabase project.
+3. **Vercel:** Link repository to Vercel, provide the exact checklist of required `.env` variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `GEMINI_API_KEY`), and verify clean production build.
+4. **Documentation:** Create a comprehensive `README.md` with a Mermaid research & computation pipeline diagram, mathematical formulations (ACGI, Planar Laplace $W_{-1}$, Stay-Point Detection, Mode-Shift CO₂), local setup guide, and live demo instructions.
+
+---
+
+# PRODUCT REQUIREMENTS DOCUMENT (PRD): CHRONOMOVE (MIE-BENCH)
+
+## 1. Executive Summary
+ChronoMove (MIE-Bench) is an interactive geospatial mobility research workbench that addresses four interconnected challenges in Mobility Information Engineering:
+1. Reconstructing high-resolution human trajectories from sparse, dropout-heavy GPS/CDR logs (**ACGI vs. Linear, Nearest-Point, and Network Map-Matching**).
+2. Inferring semantic human activities (`Home -> Commute -> Work -> Recreation`) and transport modes (`Walk`, `Bike`, `Rail/Transit`, `Car`) using spatio-temporal clustering and land-use polygons, accompanied by **Cognitive Landmark Wayfinding Explanations**.
+3. Quantifying the **Privacy-Utility Pareto Frontier** via standard and **Context-Adaptive $\epsilon$-Geo-Indistinguishability** (Planar Laplace noise).
+4. Visualizing 3D **Hägerstrand Space-Time Cubes** and simulating **Carbon-Aware Multimodal "What-If" Urban Interventions** across two contrasting cities: **Zurich, Switzerland** (Alpine-Urban Multimodal) and **Yogyakarta, Indonesia** (Tropical-Mixed Mobility).
+
+## 2. User Personas & Access Control
+1. **Mobility Researcher / PhD Candidate / Urban Planner (Authenticated):** Uploads custom GPX/GeoJSON trajectories, configures synthetic dropout rates, benchmarks reconstruction algorithms, explores privacy-utility trade-offs, runs urban decarbonization simulations, and exports reproducible LaTeX/GeoJSON/CSV artifacts.
+2. **Visiting Professor / Recruiter / Demo Guest:** Uses **"1-Click Demo Login"** on the landing/login page to immediately enter a pre-seeded research workspace (**"ETH Zurich MIE Alignment Lab — Cross-City Mobility Benchmark"**) pre-loaded with:
+   - **Corridor A (Zurich, Switzerland):** Multimodal commuter & alpine trajectories across *Zurich HB -> Limmatquai -> ETH Zentrum (HG) -> Uetliberg Ridge*, complete with SBB rail/tram corridors, POI polygons, and salient cognitive landmarks.
+   - **Corridor B (Yogyakarta, Indonesia):** Mixed-mobility trajectories across *UGM Campus -> Malioboro -> Kaliurang -> Mount Merapi Trail*, demonstrating cross-domain generalization between structured European transit and dense Southeast Asian urban-mountain environments.
+
+## 3. Core Functional Requirements
+
+### Module A: Research Pitch Header & Dual-City Dataset Manager
+- **F-01 (Auth & 1-Click Demo Login):** Supabase Auth (Email/Password + Google OAuth) + **1-Click Demo Login** (`demo@chronomove.research`) loading the pre-seeded Zurich & Yogyakarta benchmark suites.
+- **F-02 (Research Concept & ETH MIE Alignment Brief `/dashboard/research-brief`):** Interactive executive overview mapping each platform module to MIE Lab research pillars (*Mobility Data Science, Context-Aware Semantic Mobility, Geoprivacy, Cognitive Wayfinding, Sustainable Transport*), allowing professors/reviewers to jump directly into live experiments.
+- **F-03 (Dataset Switcher & Custom GPX/GeoJSON Uploader):** Instant toggle between **Zurich Multimodal Dataset** and **Yogyakarta Mixed-Mobility Dataset**, plus drag-and-drop `.gpx` / `.geojson` trajectory uploader.
+
+### Module B: Multi-Algorithm Sparse Trajectory Reconstruction & Benchmarking Lab
+- **F-04 (Synthetic Signal Dropout Injector `/dashboard/reconstruction`):**
+  - Interactive sliders for **Dropout Rate (`50%` to `95%`)** and **Dropout Pattern (`Random Bernoulli` vs. `Contiguous Canyon/Tunnel Blackout Blocks`)**.
+  - Masks ground-truth points in real time and runs 4 reconstruction algorithms side-by-side:
+    1. **Linear Interpolation** (baseline Euclidean/Haversine straight segments).
+    2. **Nearest-Point Snap** (stepwise nearest observation).
+    3. **Network / Corridor Map-Matching** (snapping to road/rail network graph).
+    4. **Adaptive Threshold-Based Gap Interpolation (ACGI)** (context-aware threshold segmentation combining slope/network constraints and temporal gap weighting).
+- **F-05 (Statistical Benchmark Scorecard & LaTeX Export):**
+  - Computes **Haversine MAE (m)**, **Median Error (m)**, **Dynamic Time Warping (DTW) Distance**, **Trajectory Quality Index (TQI 0–100)**, and **Coverage Rate (%)**.
+  - Runs paired **Wilcoxon Signed-Rank Test ($p$-value)** and **Cliff's Delta ($\delta$)** comparing ACGI against baselines, with 1-click **Copy LaTeX Results Table** and **Download Reconstructed GeoJSON**.
+
+### Module C: Semantic Activity Inference & Cognitive Wayfinding Narrator
+- **F-06 (Hariharan & Toyama Stay-Point & Mode Classifier `/dashboard/semantics`):**
+  - Extracts Stay Regions ($\Delta d \le 150\text{ m}, \Delta t \ge 10\text{ min}$) and classifies them against spatial land-use/POI polygons (`Home/Residential`, `University/Office`, `Transit Hub`, `Recreation/Trail`).
+• Classifies move segments into WALK, BIKE, RAIL_TRANSIT, or CAR using speed, acceleration, bearing change, and rail/road proximity.
+• Renders an interactive Semantic Activity Timeline (07:12 Home -> 07:38 SBB Rail -> 08:15 ETH Zentrum).
+• F-07 (Explainable Cognitive Landmark Wayfinding Narrator):
+	• Identifies salient landmarks intersected along reconstructed/observed segments and uses Gemini 2.5 Flash Structured Output to generate human-centered wayfinding explanations (referencing landmark salience: visual, structural, semantic).
+
+Module D: Differential Privacy ($\epsilon$-Geo-Indistinguishability) Sandbox
+
+• F-08 (Planar Laplace Noise & Context-Adaptive Privacy /dashboard/privacy):
+	• Interactive slider for Privacy Budget $\epsilon \in [0.001, 0.05]\text{ m}^{-1}$ and toggle between Uniform Geo-Indistinguishability vs. Context-Adaptive Geo-Indistinguishability (tighter $\epsilon$ in low-density residential zones, relaxed $\epsilon$ in high-density transit hubs).
+	• Real-time map overlay showing raw points vs. obfuscated points and indifference radius circles.
+	• Live Privacy-Utility Pareto Chart (Recharts): Plots Home Re-Identification Attack Risk (%) against OD Matrix & Trajectory Utility Retention (%) across $\epsilon$ thresholds.
+
+Module E: 3D Hägerstrand Space-Time Cube & Causal "What-If" Urban Simulator
+
+• F-09 (Interactive 3D Space-Time Cube /dashboard/spacetime):
+	• Deck.gl 3D visualization rendering trajectories as $(x, y, z = \text{time})$ pillars above the Zurich or Yogyakarta basemap, featuring a Temporal Slicing Scrubber, Co-Location Hotspot Highlighter, and Origin-Destination (OD) Flow Arcs.
+• F-10 (Carbon-Aware Multimodal "What-If" Intervention Simulator /dashboard/simulation):
+	• Lets urban planners toggle policy interventions:
+		• Intervention 1: Protected E-Bike Corridor (e.g., Limmatquai–ETH or UGM–Malioboro).
+		• Intervention 2: Peak-Hour Public Transit Subsidy (-30% fare) & Frequency Boost.
+		• Intervention 3: Car-Free University Zone Geofence.
+	• Computes elasticity-based Modal Split Shift (%) (Car $\rightarrow$ Bike/Transit) and Total $\text{CO}_2$ Emissions Reduction (kg $\text{CO}_2$/day & tons/year) with before/after waterfall charts.
+
+4. Database Schema (PostgreSQL + PostGIS / Supabase)
+
+1. profiles: id (uuid, FK auth.users), email (text), full_name (text), affiliation (text, nullable), created_at (timestamptz)
+2. study_areas: id (uuid), owner_id (uuid, FK profiles), name (text, e.g. 'Zurich Multimodal Corridor'), city_code (ZRH | JOG), center_lat (double precision), center_lng (double precision), zoom_level (double precision), created_at (timestamptz)
+3. spatial_pois: id (uuid), study_area_id (uuid, FK), name (text), category (HOME | WORK_EDU | TRANSIT_HUB | RECREATION | LANDMARK), landmark_salience_score (double precision), geom (geometry(Point, 4326)), zone_polygon (geometry(Polygon, 4326), nullable)
+4. trajectories: id (uuid), study_area_id (uuid, FK), agent_label (text, e.g. 'Commuter-ZRH-01'), primary_mode (WALK | BIKE | RAIL_TRANSIT | CAR | TRAIL_RUN), point_count (int), total_distance_m (double precision), duration_seconds (int), points_json (jsonb — ordered array of { seq, lat, lng, ele, timestamp, speed_ms, mode }), route_geom (geometry(LineStringZ, 4326)), created_at (timestamptz)
+5. benchmark_runs: id (uuid), study_area_id (uuid, FK), trajectory_id (uuid, FK), dropout_rate (double precision), dropout_pattern (RANDOM | BLACKOUT_BLOCKS), metrics_by_method (jsonb — MAE, Median, DTW, TQI, Coverage for Linear, Nearest, MapMatch, ACGI), statistical_tests (jsonb — Wilcoxon p-value, Cliff's delta), created_at (timestamptz)
+6. privacy_experiments: id (uuid), study_area_id (uuid, FK), epsilon (double precision), adaptive_mode (boolean), reidentification_risk_pct (double precision), utility_retention_pct (double precision), created_at (timestamptz)
+
+5. Phased Execution Roadmap
+
+• Phase 1 (Foundation, PostGIS Schema & Dual-City Zurich/Yogyakarta Mobility Seeder): Scaffold Next.js 15 + TypeScript + Tailwind + Shadcn UI, enable postgis in Supabase, execute SQL migrations (LineStringZ, Point, Polygon, GIST indexes, RLS policies), implement Auth + 1-Click Demo Login, and create a rich realistic Seeder for Zurich (ETH Zentrum – HB – Uetliberg) and Yogyakarta (UGM – Malioboro – Merapi) with ground-truth trajectories, OSM POIs/landmarks, and pre-computed benchmark runs.
+• Phase 2 (Multi-Algorithm Trajectory Reconstruction Lab & Statistical Benchmark Suite): Implement synthetic dropout injection (Random & Blackout Blocks), the 4 reconstruction algorithms (Linear, Nearest-Point, Network Map-Matching, and ACGI), Haversine MAE / Median / DTW / TQI metrics, paired Wilcoxon Signed-Rank Test + Cliff's Delta, interactive MapLibre comparison view, and LaTeX/GeoJSON exporter + Vitest unit tests.
+• Phase 3 (Semantic Activity Inference, Cognitive Wayfinding & $\epsilon$-Geo-Indistinguishability Sandbox): Implement Hariharan & Toyama stay-point clustering, transport mode classifier, Gemini 2.5 Flash Cognitive Landmark Wayfinding Narrator, Planar Laplace ($W_{-1}$) & Context-Adaptive Geo-Indistinguishability privacy engine, and the live Privacy-Utility Pareto Frontier chart + Vitest tests for Lambert $W_{-1}$ noise bounds.
+• Phase 4 (3D Hägerstrand Space-Time Cube, Carbon-Aware "What-If" Simulator & Production Deploy): Build the Deck.gl 3D Space-Time Cube & OD Flow Arcs visualizer with Temporal Slicing Scrubber, the Carbon-Aware Multimodal "What-If" Urban Intervention Simulator, the interactive ETH MIE Research Alignment Brief, GitHub Actions CI, README.md with Mermaid research pipeline diagram & mathematical formulas, and verify clean Vercel deployment.
+
+## 6. Decisions taken during the build (see README, "Different from the spec")
+- No `SUPABASE_SERVICE_ROLE_KEY`: the server connects as `chronomove_app` and switches to `chronomove_member` for signed-in users (`asUser`), so row-level security applies to every query. `asServer` is only for sign-in and the benchmark samples.
+- ChronoMove shares one Supabase project with other apps and lives only in the schemas `chronomove` and `chronomove_private`. Never touch the others. PostGIS is in the schema `extensions`.
+- Never write a number that was not calculated. Benchmark results come from `npm run dataset`, never from a text editor. `test/dataset.test.ts` fails when the committed files are not what the script makes.
+- After changing the simulator, a method or a metric: `npm run dataset`, and raise `DATASET_VERSION` in `src/lib/dataset/build.ts`, or the live database keeps the old samples.
+- `data/*.source.json` are answers of public services, copied as they came. Their lengths and end points are checked by the tests. Do not edit a polyline by hand.
+- The trajectories are simulated, and every page says so. Never present them as recorded, and never call a result a finding about a city.
+- The page must not look like one of ETH Zurich or the MIE Lab: no logo, and "not affiliated" in the footer. The workspace is called "Cross-City Mobility Benchmark".
+- `points_json` is the only thing written of a trajectory. The trigger `compile_trajectory()` checks it and works out the count, length, duration, start and `route_geom`.
+- `is_sample` rows are readable for everyone who is signed in, and written only by `seedDemo()`. Demo visitors share one account: what they make carries `session_key`.
+- As a signed-in member, insert with raw SQL and named columns: Drizzle's `insert().values()` lists every column, and members have rights to only some.
+- Geometry never travels through Drizzle. Writing: `src/lib/db/geo.ts`. Reading: `st_asgeojson` in `src/lib/workspace.ts`.
+- `src/lib/lab` and `src/lib/geo` know no database and no React, so they run in the browser, the tests and the script. The lab of phase 2 has to call `benchmark()` and `reconstruct()` from there.
+- Longitude comes first everywhere (`LngLat`), as in GeoJSON and PostGIS.
+- Tests compare one value per gap, only of points on the move. Direction comes from `r` (ranks), not from the mean difference: the two can disagree.
+- `ACGI` in `reconstruct.ts` holds the thresholds. They are not tuned on the benchmark. If they ever are, tune and judge on different trajectories.
+- `test/fixtures/reference.json` comes from SciPy through `scripts/reference.py`.
+- Colours belong to ways of travelling (`src/components/mode.tsx`), each with a stroke of its own. Yellow is only for the chosen moment and for points that were seen.

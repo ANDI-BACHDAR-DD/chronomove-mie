@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "@fontsource-variable/familjen-grotesk";
+
+@theme {
+  /* Familjen Grotesk comes from Sweden, as the space-time path does: Torsten Hägerstrand drew it in Lund. */
+  --font-sans: "Familjen Grotesk Variable", system-ui, sans-serif;
+  --color-ink: #16202e;
+  --color-muted: #566273;
+  --color-line: #d3dae3;
+  --color-ground: #edf1f6;
+  --color-paper: #ffffff;
+  --color-brand: #16202e;
+  --color-brand-dark: #33425a;
+  /* The moment that is looked at: the time slider and the plane it moves. Nothing else is yellow. */
+  --color-now: #ffd028;
+  /* How people travel. Checked for colour-blind readers, and every mode has a stroke of its own as well. */
+  --color-foot: #118a62;
+  --color-bike: #cf7d00;
+  --color-rail: #1c55c4;
+  --color-car: #8a2257;
+  --color-moto: #c46bd6;
+  --color-ok: #0a6643;
+  --color-ok-soft: #dff1e8;
+  --color-danger: #ab1230;
+  --color-danger-soft: #fbe6e9;
+}
+
+@layer base {
+  * { border-color: var(--color-line); }
+  html { color-scheme: only light; scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+  p, li, dd { text-wrap: pretty; }
+  table, .num { font-variant-numeric: tabular-nums; }
+  button:not(:disabled), summary, select { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-rail); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+}
+
+/* One slider for time, in the yellow of the plane it moves, and a plain one for everything else. */
+@utility slider {
+  accent-color: var(--color-ink);
+  height: 1.75rem;
+  background: linear-gradient(var(--color-now), var(--color-now)) center / 100% 0.375rem no-repeat;
+  appearance: none;
+  cursor: pointer;
+  &::-webkit-slider-thumb { appearance: none; width: 1.25rem; height: 1.25rem; border-radius: 999px; background: var(--color-ink); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--color-ink); }
+  &::-moz-range-thumb { width: 0.9rem; height: 0.9rem; border-radius: 999px; background: var(--color-ink); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--color-ink); }
+}
+@utility slider-plain { background-image: linear-gradient(var(--color-line), var(--color-line)); }

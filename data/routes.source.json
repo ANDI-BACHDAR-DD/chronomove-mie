@@ -1,0 +1,328 @@
+{
+ "note": "Answers of public routing services on OpenStreetMap data, copied as they came. Encoded polylines. distance is the length the service reported, start and end the points it snapped to. Fetched on 2026-12-25. OpenStreetMap contributors, ODbL 1.0.",
+ "routes": [
+  {
+   "id": "zrh-home-triemli",
+   "city": "ZRH",
+   "profile": "foot",
+   "precision": 5,
+   "distance": 546.8,
+   "start": [
+    8.493471,
+    47.371164
+   ],
+   "end": [
+    8.49531,
+    47.367817
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "wdc`He{yr@H]XeA`@qALc@FFDDRRLNZX\\^b@d@HQH@HFJAH]@UHSPi@BMZaAFGHCD?NNFO@G?K?IHAHARGRQBGFKBGHSLa@DBb@X??FBTPB?`@O`@OBEBA@A?B@F@DDAHE?A@L@N?L??"
+  },
+  {
+   "id": "zrh-tram-14",
+   "city": "ZRH",
+   "profile": "tram",
+   "precision": 6,
+   "points": 337,
+   "start": [
+    8.49534,
+    47.36781
+   ],
+   "end": [
+    8.539771,
+    47.377083
+   ],
+   "source": "api.transitous.org (timetable of opentransportdata.swiss, line 14)",
+   "polyline": "sfbjyAwmoeO?p@EtAOhBWrASr@[v@m@|@k@f@w@h@i@Ny@Lw@Cw@Kq@[o@e@k@m@a@q@c@aAK]K[Qk@Qm@Oy@Ki@Is@Go@Ci@Ai@Aq@?e@@g@Bs@Dm@Hq@Ho@Jm@He@\\iBv@{DLy@Nw@Ju@NiALkAHkADqA@c@?iBAkAEuAEy@Iy@MoAQwAe@_Dc@yCe@uD_@eDe@sEGm@QgBSkCSyCuAmRqHacAWmDeFqr@eG}y@c@wGiAsR{A{V_AsP_AiPoC_d@SaDgBkZs@mLYyDkCub@gJo}A_C{`@[mF}A_XKuBaC{`@G_ASuCw@iM_HgiAsAqT_Cm`@_@eGwB__@Ek@UeEk@aMMuFQyHWeHqAeUgA{RwBm^kAkRmD}l@uAmVWkE]uIUuHMuDg@kJg@_Ie@}GAKGs@QoBQkCU{CIkAYcDiA_Pw@oM_Cy`@a@oHwE_x@UqDi@kJOsECiDDmCP_C`@wDpBcLzGq^zAkIvFmY`Qa_AxA_INw@bAoFl@gDVsBPyBDqB?qACyAOkBSuA[aB_@qAaAeC{@sBgNg\\sBcFcAsCoAmDo@oB{B{H}Ji`@gAgEiWicAiBsHCKe@uB_@iB]_BGa@cBmJmEiViAkGe@}B??a@kBa@eBgBmHy@iDmEuPkUc_AiAuEu@{Cm@mBaAiCs@aBwAeCoAeBgBmBgA{@wBeBc@]_HqFkFqEiAsAeA{AcAmB{@kBACqB{E_Nya@_B{EmB_G{DyMy@qDw@uD}@{FoAiJeBgMY{BUcBMy@cBmMk@gEo@wFs@eHQ{BEm@OoBEq@Ew@SsDUiHMkGCiBAaACwD?w@@mBDwAHcBJgANuAX_CPsAjGka@\\cCLuAHw@D_AB{@CiAGw@Kq@Ow@Sq@Si@Wi@e@m@e@e@c@][QuEgCcDmBeCyA}p@ya@sCiBoA}@cBqAaB{A{AyA_PcPgGuGiG}GyLyMiMqMqBeCsAiBwA{Bg@y@uV}c@?A_BoCWm@a@}@i@oBQoAI}@EqABuAXaCTcAT}@j@_Br@oBr@kBfBuErEkLjB{ErAiDnAeDt@wBt@wBZuAZ}AVeBdAcHlDsUlCiQb@cDLkAFy@FaABw@?gAEaAK}@]aBe@qAk@}@s@y@y@u@yBqAwHeE{@c@uCeBqDgCcDsCwCmCwCqCi^s]uHmH[[mAqAo@w@cAqAq@qA[y@WkAQeAIgAC}@?}@PaDTsBF[jA{HxAuIrDgSxAkH"
+  },
+  {
+   "id": "zrh-hb-eth",
+   "city": "ZRH",
+   "profile": "foot",
+   "precision": 5,
+   "distance": 960.7,
+   "start": [
+    8.540303,
+    47.378376
+   ],
+   "end": [
+    8.548197,
+    47.376314
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "{qd`H{_cs@Jg@@@BMC?@CBKEAECGCKEXuABICAGCEAKEMEGCECCAECE_@CSAKUoB@?@?DABA??@??A@?@??A@?BA@?@?@??A@?BAB?@A??@??E?C?E?E@A?CBCBC?E?ACMCO?EJGOmAE??CAK?EC_@?GAQ?IAI?Ai@DCaA?EAE?A@AAQ?CAACC?A?E?IAG?C?A?G?AGGCC[aA@Cr@sADE@AB?BAx@e@HEDADCDC\\SbAk@~A}@NIt@e@FEFIDCFCAG?EAE?CA@AAA??A?AAIIm@Iu@@AB?@AIo@MgA^ONGLE^QBBF?@I@GBGBEDEDCF?D?FBDBDF"
+  },
+  {
+   "id": "zrh-seefeld-eth",
+   "city": "ZRH",
+   "profile": "bike",
+   "precision": 5,
+   "distance": 3614.2,
+   "start": [
+    8.553482,
+    47.356494
+   ],
+   "end": [
+    8.54802,
+    47.376779
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "ai``Hgres@cAp@eAx@MHOJsAbAKHKFi@`@]VA@wAbAKFEBaAt@IFMH_BlAYR[ROLOJ]Vw@j@GDEDuA~@GDKHcAr@OViAx@ID?R@JFdARhD@T@L@TuAr@UN[LYPoAp@GPuAp@aBz@WLEBMFEBc@RkB|@IDIDE@}@b@u@^cClA]Tu@f@ABGMCGCECEAEEICEACDi@LuAHc@ICGCEBKLIHMLYTA@KNAEAGCKAE??AGC@GDMHIHKJCBYZIVm@p@aBhB[ZKAAAC@QRa@b@IJCNMBO@I?I?KASAO@S@WFIBIBMBKDMDo@ZOHa@Lc@Jm@Fi@HAMCMAKAGScAQq@Me@KFQJQF[DDr@DrA@h@?JO?o@DU@q@B[?e@?U?o@As@C_@Cg@GYEe@I[GEASEQEC?A?AAOCa@IuCo@IA{A_@MSGGKI[KYOMCSIEGGKCICMEKCEAAEAEAGAE?G@KDQCI?m@AsCCgA?a@?C?c@BGIGCM?eAD?U?E?G?EBGBEBMDOL[^m@X_@FGLKdAm@JG~A}@v@a@j@[LIj@]JKBEBG@I?IC[Ky@COCS@[@CBADAMgA^ONGLEFC"
+  },
+  {
+   "id": "zrh-hoengg-hospital",
+   "city": "ZRH",
+   "profile": "car",
+   "precision": 5,
+   "distance": 6021,
+   "start": [
+    8.498309,
+    47.402531
+   ],
+   "end": [
+    8.550406,
+    47.377282
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "yhi`Hmyzr@??@vDDR`@PPLF?@@@OBSBWNy@@Q@I?K?OGmACo@Ag@?[@M?C?IFa@BCNOX{AF_@B[Ja@@EDOh@iBBSHYFWhAeD^kAZaABG`AuCBGf@yANa@JYDEJGCCEGCEa@m@g@u@EG\\aAn@kBBGJ[BOBKMCIGIMGK@U?SDOHMd@c@@Cd@e@@A`@k@FKHOHOP_@Rc@@EPi@FQBUBM@O@I?QAMCa@I{@AU?C?U?KBe@D[Dm@\\_EDaA@}@AmAAq@Ca@Ca@CYEOEMKKUI?]?MAc@?e@Ag@Go@AIOiAaBaNIeA?EGeAAQCYEmAAi@CmA@o@@g@F{@FcAJeAPcAVoAF]DQ\\yADMDSJa@DOT_AJo@Fg@Dg@Bw@EuE@{@DcBJsAVkBz@kEPw@Jk@RmAFSBMJi@@K@MBMHu@D{@DeA?}@Cs@Ck@Ce@Gq@CSA[Gy@AIOmB?E?a@?A@SB[TQFGFEHO@GDMHc@Gg@BUBKDGBELGHSx@UNERGRKRKFCHGDCHEJKJITUDGTWPWRY@A^q@Ze@@C^o@Xc@NYh@_ALIBEbA_BDI?GPU^a@VWb@Yj@]b@UJ@FEZQPINIVMjB_A|@[??DABAf@SVKPKBABADCDCVMh@IB?B?B?VEP_@DG@CFMJQLYR[XWPKHGNIHYBSTc@FKP]~@qAbCgDBENULUDG@CfA{BJSjDiHHQFKTe@BGDKJ[FYF_@r@{DF]F[~@gFBW?WA]RAXWl@k@b@c@TQPKJELEPETELAFAV@p@DX@b@Fj@DN@\\DN@JARKb@Dx@Hn@BHHD@tA@P?VGv@?pA?hA@`@?dE@LNf@@XAFAHK?W?c@?S@GDKHMNQRQTQHIJCHCd@CLAJCHGFEFI`@c@n@}@HKTYTWLMJGDCLKl@[`@UFEHEFPPr@FXBIVk@?I?E"
+  },
+  {
+   "id": "zrh-triemli-utokulm",
+   "city": "ZRH",
+   "profile": "foot",
+   "precision": 5,
+   "distance": 3722.9,
+   "start": [
+    8.49531,
+    47.367817
+   ],
+   "end": [
+    8.491894,
+    47.349525
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "{ob`Hufzr@?MAOAM?@@L@L?F?DAF@?@?B?B?@?@?@?@?@?D?@?@?F?@??]?I?GDIFID?D@@ABCBCBCBHFPFNFNJPRTLLRNfAh@\\Pr@X~@\\|@ZPIlAPDAANFCBARGLCHCLAL?PBVFTDf@FTDXBB?JBJ?t@Dj@DT@LAFDZFJBHFLLDHHNRn@DFDDDBPBJBRPb@b@LRHLJLLPPRXTFNBJDJDHHLDHDHHNDJBD?DABEFC?CAEAC?E@GBEDQDKBG@GBKBGFEDCDCDADAD@D@BB@RAF?BBBBFLBBFBD@D@DBDB@DBBFBDBPLB@B?N?VCRGB?B@@D?D?DCBQHYXg@ROFEBMF_@LE@CBAB?@?@?@@B@@D?H?DAD@L?HBL@LDD@DDHHB@B@D@B?@@FDPLDDFBB@D@B?BAHCDAB?@@FDHBB?DAF?D@F@@@BBFHFDDBLLLHFBF@B@DBDAH?F?F@JDLBF@@?BB?B?@A@A@A?I?E?K?GBEBGBC?C@CBGFEDEDCFCBE@EBC@CBABCBCBABERADEBE?E?A@A?ABAB?@A@?@MBCAAAAAAAACC?IAK?CAGACAC?CBA?CBG?I@A@C@AB?D?HADC@E@C@C@EDCBABABAB@B@@@ADCBCDA@@B?FD@@BABC@CBE@EDEB?BAB?D?D?@@BBBDFL@B@@?BA@A@A@AAACCECAAAC?CBCBAB?DAHANAFABE@E@GAGAC?C@A@AFAB@B@BB?DAD?D@B@BBDB@?BADEDE@CB?B?BBBDDF?@?DA@A?IAA?C@ADCFGFIDIDKDMHEBKHMBG?MAWGM?I@G?KCQCOCEAGACAC?AB?B?B@BFF`Az@VNFFLDF@j@LBNJBH@DH@FF?LHPGTGNATB`@FXFHLTNNHRHVDRFJDHDLTLNHBLDP@F@b@ZLHNDH@VAP@ZFLFJHLNZ`@\\ZFHNF\\XNNFBLBJ@h@CpFm@RENENKJMJMR]Ti@DERGHIFIBM@K?MAa@?M?OBK@KDKHQRa@LMXULILELAH@LBHDFCJED?F?NBN@PBD?H?FCZZBCHGv@g@XSHGBADABAD@JBF@HBHAFABCDE@E@GJKRKJGNCHAp@?FBDAD?DCDEPeAFMJUP[p@u@NMHIZ]BCRUj@y@BOHQDY@OAM?ECM?ECMAI@I@IDK@C@C@CDGDCDCJCFAHCD?PCFEBEDKFIBGBCDAFAH?l@UHIFIDI@KN_@Dc@EC?CAA"
+  },
+  {
+   "id": "zrh-ridge",
+   "city": "ZRH",
+   "profile": "foot",
+   "precision": 5,
+   "distance": 5613.8,
+   "start": [
+    8.491894,
+    47.349525
+   ],
+   "end": [
+    8.507629,
+    47.310106
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "q}~_Hiqyr@@@?BDBEb@O^AJEHGHIHm@TI?G@E@CBCFGHEJCDGDQBE?IBG@KBEBEBEFABABABEJAHAH@HBL?DBL?D@LANEXIPCNJCDCNYDGDEFEFCDALAZEX?J?PDb@NVLLD~@JTBLAHEHGJe@b@{B?OAYEuA?Q@SFe@BKL_@Ty@FOHSDG^g@d@g@BM@S?g@?s@Nw@FWF[FSH[Pe@Ta@NQVOVGNAPCRIHKDGDQBO?e@@OBKJ[Rc@Ng@La@FMBILItAkApAmAJMd@_AFIXW^WROTMNITGTAz@Hp@HPFNNR?`@CTOXYf@SZ_@@Ch@m@r@y@\\YVMt@?h@HXP`@^RDb@EfA@VCd@_@n@OpAw@z@q@h@k@^WNAR@X@PAL@@Bj@i@HIX_@NYLS`A{AjA}ANMTUf@Y`@OXE`@AZJf@\\p@b@h@Zl@`@NNr@hAFFFBF@J?RMPSb@o@`@k@PYFIFEDCBALAP@VD`@HdAPVDRHFBVTd@f@f@f@ZXNJf@`@XRHJLHNDTB`@Db@@j@?^A\\CXEZEz@[`@Od@OHEXIPCRCJAhAKN?RDn@ZNFHBJ?v@@J@H@p@VTDXDp@BN@P@TEPGRKTOFGTUXU^SRINCVCTDPFL@TEVA\\BXFn@XRLZXV\\NXPb@Ph@LVNRTNRLXDb@Db@?ZAb@C`@I^M\\Ud@e@p@cA^a@JKPGNAX@L?DGHQBKBQFQFOFKd@cAJUPUPMZ[POvBwB^a@Za@Za@ZUNKf@S\\KzAe@VIXGVCZCXEVCXCb@MTIj@[NGJAN@HYFIV_@l@y@LMJITKn@WVOPMLKNELCJDTJTHNDX?PELMJMDML{@Jm@@AFKDANG^E@?TARGJEVAH?NAB?r@SPEV?j@Bl@@`@Bn@Al@A`@CZCd@OPKFGt@e@LC|@SXMXUb@S^]r@o@FEDABE@E@?@ABCRK@GJMEEAC?A???AA???A@?BCB??"
+  },
+  {
+   "id": "zrh-oldtown",
+   "city": "ZRH",
+   "profile": "foot",
+   "precision": 5,
+   "distance": 2543.9,
+   "start": [
+    8.539811,
+    47.376797
+   ],
+   "end": [
+    8.548068,
+    47.376595
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "_hd`Hy|bs@??CCAFDBjAf@TJ?ArAj@??ZLPH@Nv@ZPH|B~@?DB@D@DBB?tB~@?@?DD?BAB?D?@?D@FDF?|BGx@AfACFAH?HAHCHA`Be@pBg@JAHCx@SHEHCtA_@f@OJCBA@ABC@CBC@CBE^GFK?HAJAD?D@H@JAKAI?E@E@K?I?EAC?C?C?C?EAG[_F@CBGBG@CUO?K@o@ASBcA@U@[?K?G@UGAAG?GGoAIyAAYEY?E@E@EAAAKAI?CDC?CAA?C??BABAACAICKAG@FBJ@H@BC@C@???B@@?BEBIFID[NMFq@Ta@Jm@JAEi@He@Fc@DK@[BG@K@s@B[@k@@}@@Y?[?S?s@C]ESCMAGAWIg@K]ICAAAACA???A?GCKC??A???EAa@GWE{A_@w@UDc@Dq@EAQE?g@?eAAIAMC[DIEO?EGBA@Ke@j@[~@g@@?@A??BAFC??@A?A?ADAb@UXQACAKEM?E??AAAEq@`@CE?IAAAGWaA?AKe@Uy@CEG]J_@AAIECOAGAE?EAA@CS{AAIGa@S{A?AAEUJUF]L_@HCDEHEGECGCE?G?EBEDCDCFAFAH"
+  },
+  {
+   "id": "zrh-net-bike-west",
+   "city": "ZRH",
+   "profile": "bike",
+   "precision": 5,
+   "distance": 5536.2,
+   "start": [
+    8.54802,
+    47.376779
+   ],
+   "end": [
+    8.49531,
+    47.367817
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "{gd`Hcpds@GBMDOF_@NLfAE@C@ABAZBRBNJx@BZ?HAHCFCDKJk@\\MHk@Zw@`@_B|@KFeAl@MJGFY^_@l@UFKHGHEHCFCPCRBRBJLNLHVC@?r@ELIb@CB?`@?fA?rCBl@@H?PBCN?H?HBT@D@DBPBL?J?N?T?F?D?DBJ?\\?H@J?JKlCGd@G`@CPE\\AR?T?n@@f@Dv@?X?RCf@CVKr@CLB@@@FB@@B@@@@?@@@@FB??DBDBB@@?F@H?BMBBCC@G@G@GpAh@zB~@HBAHAFAFCLAF?BW~ACLAJe@zCAFAJELAHCHCFSn@k@zABBBBHNj@\\\\RJ@JAEREXCDCBCBEDDX?D?B@B@B@FHNv@bA`@h@HJTZ`@d@`A~@?@lBjBTTn@j@ZXDGLJLDLBnBEB?Ha@BIBA@ADBLBHBFJZf@VPBHFHLJ?^GZAHIXh@b@Z\\^b@A@CFl@p@b@`@ZNLFLBF@PDF@?FAFRJPJLFBBNJLJvAxAXZXZ\\d@Zd@^d@\\d@FFT\\d@r@F?`@b@@@?F?FABABCBABu@vAGJ@@FJDHHN@BBB@BCN]rCWpCCRAR@TBTDVd@bAHRh@hAABGHEFCBCDFNIDEBEFCHQnAAFIf@CNKN[d@KLW\\GF{@dA?@o@x@GHGH_AlACDIHA@ABCBA@EFs@~@EDEFs@~@]b@CDCDPh@L^^lAFREFBHSXe@l@GJAH_@d@AB?@?@EDP^n@xAHNDJHN`AjBBDPZR`@HR@BHNMl@CPAR?H?VBb@B`@@H@NNjCBV@TBZJlB?^?Z?J@P@XAV@J?NBXDh@@NBJBLBJFLB`@Dj@H`BFdAB^@HBb@Dt@Dl@Dj@@RB^CXCd@A@?B?F?\\BZBb@BTNbCBf@F`ABRPl@TvD@NDd@Gn@Bd@LrBB^Bb@D\\D`@P~@FnAFv@LrB@NBd@Bf@Dn@BV?HI`@@RHrAF`AFhADj@FbAF~@VdAF`AFv@@TJfA@PJvAF|@VhD@NHfAJlAEX?D@NBv@@VAN?J@?F@F@B@@B@?DB@@HJJNDF@BBJDL?A@L@N?L"
+  },
+  {
+   "id": "zrh-net-foot-lindenhof",
+   "city": "ZRH",
+   "profile": "foot",
+   "precision": 5,
+   "distance": 1780.2,
+   "start": [
+    8.548068,
+    47.376595
+   ],
+   "end": [
+    8.539811,
+    47.376797
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "wfd`Hmpds@@I@GBGBEDEDCF?D?FBDBDFDIBE^I\\MTGTK@D?@RzAF`@@HRzAAB@@?D@D@FBNHD@@K^F\\BDTx@Jd@?@V`A@F@@?HBDp@a@@D@@???DDL@J@BBC@???@@@FNl@n@bCBLBHBH?@J`@?@Gv@IfA?@??D@FB@???@F@LAVAPG|@AB@B@@?H?HAH?BD?F@NDjAR\\FV@`@@\\?f@@p@@P?L?v@E?b@?Hi@???h@??I?c@w@DM??B@~C?D@H?FK@WBS@GBK?O?S\\OZEJGTSx@AH@\\DHD?DATAD?NAAh@@i@O@E?U@E@E?EIY?M@I@e@f@QLI?ICA?AJ?DAHAL?@g@AG??b@C?I?E?IAA?A?I?G??D?BA@A@?@?J?@?@?H?B@@@B@B?D?PC?M?q@FEDGDEDAJCROz@IEICOGCAWMEAAAQGQIA?GCGEC?]OYMSIQIGCICIEAJqAi@AFAFBB??"
+  },
+  {
+   "id": "zrh-net-car-south-north",
+   "city": "ZRH",
+   "profile": "car",
+   "precision": 5,
+   "distance": 9658.4,
+   "start": [
+    8.553482,
+    47.356494
+   ],
+   "end": [
+    8.498309,
+    47.402531
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "ai``Hgres@cAp@eAx@MHFPj@pBBLDL?@JZb@|ABHHVSJuBtAIFGDKHOHuA|@A@cAp@cC~Ae@ZqAz@EDOHSL{AbAaBdAkAn@[Nc@Tc@Ri@XqAr@GBULOHkG~CcAh@G@MHC@YN{BbAKFC@GByDjBYHK@I@G?K?I@IBMHMJOPUZABEFIPIHGNGHAFADCP?JHl@t@vH@LDh@?JBLBRL|@Hx@Fj@@J@NBH?@@B@HDHDHHLHHDBFFJNNVJRN^DHRh@z@tBHVFJDL@@FPfBpEDFf@nAN^Tj@MHGDEDkAx@]TUNwAbAKFKH_CzAYRGBKHMHIFa@Vi@\\cAp@IF]PYJI@[JWHaAT[HKBwA^]JQFMHKHIHA@EDKNMTEJq@tAINm@pA[j@Yj@INOFIFABEFg@bACHCFAH?H@JERCHAHAD[~A?BCFCLEJYIOImDkB{@_@OGa@IOEYQQMCCCAAAGIGGEIGOGGIGo@WE?I@GVENI\\Qj@a@dAO^IJu@bAIHFJz@dBDJJOLORWHIGOO_@Um@M]EMu@bAIHIJGH{@jAIJKLU\\e@l@QT]d@IJILSVgB~BEFHNZh@BFBDh@|@BDLZFL^v@BDBDDFJLWZa@`@SDKFY`@U^W`@ELADAH?TKXAFGPi@`CELk@fCGVq@lCYhAGTETKXIZOIGE]WcC_BGCUOOX?@EHGJIPCDm@lAEFEJmAfCMTEHIBE@CBEBEHGJWt@A@CHK^KZWz@i@hBCJCNK^sArECJQh@M`@CJQf@Sh@ELcAdCKXa@dAEFEFIJSRUPUNOHQJUJODSFSDMBQ@K@K?MACAIASEQGQKMIQKqCmCmCiCUSY]ECc@g@[]]]e@c@kAgAgBcB}DsDu@s@OO_GyF}B{BsBoBkAmAo@k@_A}@sAkAUQo@c@YQSKYMm@SOGg@MMGQIMI{@k@YSk@a@SMCOIGOKGKCIAE?E?K@ITaAJQDEDAFCFATAFJFLBR@TATATATE`@G^ELEPABCFGLKRMPQPUJ]NWLIDKBING`@g@tC}@bFET_AlFGXCNMr@AHADKf@G\\Gd@Gf@WvB[nCUvB]jGK~BEp@E|@Cr@?RAZ@j@DhA?BFdC?h@?PC|@A`@AVAXQbFSnBMx@O~@Ib@I\\CLOl@[vAOp@On@K\\M\\Yx@{A|Dg@dBEXEb@CRGN_BtBMXGb@K@KDIJOZc@rACHGXKXO`@g@xACFaAtCCF[`A_@jAiAdDGVIXOH_@lAOh@Kf@G^Qp@Id@I^?NANAAQEIEA?UCk@rAWl@Sb@EHMNMPILKNSXFJFH@DB@B?@?BC@EvAkA"
+  },
+  {
+   "id": "jog-home-ugm",
+   "city": "JOG",
+   "profile": "car",
+   "precision": 5,
+   "distance": 3945.1,
+   "start": [
+    110.396129,
+    -7.755979
+   ],
+   "end": [
+    110.377508,
+    -7.770673
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "zyin@yvx`TFUDQJFNHNFLDNFF@FBRBPBJAbBNF?F?D?n@HtAP\\FP@LBHBRFLBXHZJp@V\\JLDv@\\fBv@dB~@zAr@RJNFL@vANrBZl@JF@pCj@FBhDnBxCzAPHHBn@\\z@Tf@PvExA`Cl@v@T|Aj@|Al@nA`@PFDBlAd@jBp@GN_E}AsApESt@Qj@?B???@@H@D?D?@AB?B]fAe@`B_@tAADIXELENg@bBiAfEi@lByAhF?FAD@FPrBHv@DJBTHr@@D?B?B?D?BWpAo@hDADABCBABADiCvOEVZJvDjALBnBn@pBl@`@JFBpEtABM?AFYDS`@JfATXFZF|@RLB@IHa@ECGCCECEAGAG?G@G"
+  },
+  {
+   "id": "jog-ugm-malioboro",
+   "city": "JOG",
+   "profile": "car",
+   "precision": 5,
+   "distance": 3145.5,
+   "start": [
+    110.377508,
+    -7.770673
+   ],
+   "end": [
+    110.366346,
+    -7.789294
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "tuln@mbu`TAF?F@F@FBDBDFBDBI`@AHEPeB_@ICsBa@GZA?CND@jBj@`Bf@pEvANDB@vAb@x@VRFv@VnA`@p@RJBh@PVHh@NFBj@PPFXHZJ`AZp@RD@J?tAb@NDB@B@FF\\J\\Jr@T~Aj@b@Lf@Pf@Nj@Pb@LZHZJJBfB\\dAPl@HJB\\FRDfARTDdAPF@z@JZDR@B@fAPp@JpAPb@Dr@JF@D@\\DZDF@?\\?L?H?lB?^?bCG`@Al@?D?\\?\\?V?P?V?F?XAD?L?H?P?J?R?F?T?F?L?^AZFXAtAAvA?P?D?VI@G@GFCF?@AD?D@DDFDDD@@?D@B?@ADABA@ABA@E@C@CX@J@f@Bz@Fr@D`AFH@n@DXB`@BnBLtAHx@Fv@Dx@Fx@Ft@D~@FD?p@Db@Df@B\\Bh@DZ@N@N@RBTIB?B?J?"
+  },
+  {
+   "id": "jog-malioboro-walk",
+   "city": "JOG",
+   "profile": "foot",
+   "precision": 5,
+   "distance": 2313.9,
+   "start": [
+    110.363527,
+    -7.789632
+   ],
+   "end": [
+    110.36419,
+    -7.805103
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "dlpn@akr`T??F@N?J@P?KqAB?OeB?G?EN_F?G?EEW@s@VB?MH@tIh@F@F?hBL?BdCNbEX?CD@D?dMx@F?xEZ?Q?MvDTnCPtABD?fCND?xBN@CTBFCRI@CDAB?TIB??D@B@?F?H?J??B?T?@?@?@?B@@?@@@?@@@@B?@@?@@@?@@z@D@??A?AB?D?TBlAFXB\\B`@@DiADiA@C?C@C@ABC@ABEBCDABCDABCBAD?BABAD?BA@?B?zCRzEZ@?@@??@@?@?DGrA?DMjC"
+  },
+  {
+   "id": "jog-kotabaru-ugm",
+   "city": "JOG",
+   "profile": "bike",
+   "precision": 5,
+   "distance": 2106.7,
+   "start": [
+    110.374496,
+    -7.786199
+   ],
+   "end": [
+    110.378075,
+    -7.769754
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "vvon@sot`Th@FAFAPoBS_@C_BQOAGAiBQu@I_BM{@I]Cm@GC?UCUCSCcD[WCQCs@G_@EUC}@Iu@Ii@Eg@EMC[Cy@GsKaAc@E_DWCAG?_BMA@ABADCBC@EBC?E@E?E?CAEACCCCCCAEAEAE?Cy@QaAUs@MuDw@WEoCk@kFeAC?_@hBEPg@KkAUiB_@eB_@ICsBa@GADSd@{B@K"
+  },
+  {
+   "id": "jog-ugm-kaliurang",
+   "city": "JOG",
+   "profile": "car",
+   "precision": 5,
+   "distance": 20320.6,
+   "start": [
+    110.380011,
+    -7.761951
+   ],
+   "end": [
+    110.42434,
+    -7.59997
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "d_kn@aru`TD[@GSGa@MEAYK_@McA[iA_@CA_AYw@WcBi@]ISG_@KaCs@OEwAc@qBo@kA_@s@U}Ak@q@YGC]OMGm@WSGAAQC]QKGIEOIOIWMKG[OIEGK}As@gAi@KEo@YmCsAmB_Ag@Uy@c@gAg@eB}@CAWKGE_CiAsBeAgAi@_Bw@KEMGaGwCECoB_AuDkBqEyB{C{Ao@[YM{@c@MGmCsA}Au@mAm@e@UuAq@a@UwAq@aAg@wAq@}@c@o@]kGaD_@Q}@e@KGuCuAIEw@_@SI]QOIWMcAe@eCmAsAo@SIm@[i@WmB}@y@a@s@]oB_AmB}@MG]QUM_Bu@CCcHiDw@a@eAg@iAk@{BiAa@SiCoA}L}FSK_Ac@k@WEC_@Q}CyAs@]cCkAgEoBmAm@gEuBa@UmAm@qAq@[O{Aw@WKsAm@OGoB}@sCsAICiEuBQIoAm@sAq@kB{@}BgAw@a@mAi@}Aw@{BgAOI_@S[OqHkDOKyEaCsB_A{@a@_Bw@wFoCsDkByB}@uBcA}@a@g@UeAq@QOy@{@EGUSYUyC}AeBy@ECSKm@[w@c@aB{@kCoAeAi@qAm@IEaBy@gCmA[O_@Oc@S{@_@MEa@Ow@]_@Oy@_@QIOGSGIAQCMCMAi@?_@A{@AeCCm@?A?_@A_@?SAYC_A@W?I?w@C]?[?aB?m@GSAuAAWAe@AU?K@o@Cg@?]AU?[AeA?k@?mA?W?aAAy@?k@EcAIq@Ec@CIAs@EqBM{@IuAK{B]_@Ie@Kw@Ka@GSAU?o@Fg@NE@]Jm@Ti@Rm@R_@Ns@XUFe@Pe@Xk@T}@`@MFOH]JaA`@c@RaA^q@Ze@LUBQ@K@w@DuAFo@@Q@_ABcAFyADqADgABsACyBIQ?y@AwBKkBGyCGaBGm@AiBGIAmBI}AGkAEs@CgBGQ?[Am@CqAEU_@U]?O@WBg@@M?Wa@o@SGaAMyAOu@Eu@Iw@GaAs@WSc@]MKKEe@OeB_@IAo@Oi@KoGuAiCk@}@UOEw@Wg@QCAaAUeAWC?SEe@KWGaA[{@YwBs@MC{DgAUKs@UUMUQu@q@uDoCG@MBQLg@x@Yf@c@^[Ja@@_BOKA{AQkAMkAK_BOiBQUC_BKsCWkAIiCUqJgAeCGwGk@yCYgAMuAOeCWgDg@KAqAWg@Ko@GkCY_CUi@IWC_AIaCSw@GgAKQ?k@Ao@D}Fd@aBNyBP[Bg@FO@gAHgBFiHPgAByD?_B?aECYAg@?S@M@yBp@sC~@y@V[FO?S@qGAkCAO?o@Es@IK?_@OOSOc@MUQKUGo@KsCc@UEa@GiBSSAw@IYCOAa@BQAaAAE?C@EBCBSRIPs@nAKFMBI@MAc@Ys@e@qAkA[[c@_@a@IoAGMAc@C}BKqCM_AEcAGsCMg@C}D[kBOuCWg@EiDK[Ey@GcACGAQ@W?_@Jg@HYJm@j@_@\\WHSBUCWKg@[m@_@]YQUCYBo@AKESKMOIQEQ?Q?iCVmCTE?e@?eCAc@CUEgB}@MMGOG_@Bc@AKCUGMQISAWHIJIPYl@aCpBe@ZSNMFOF[AQAEAqABcAIc@GsAa@g@Kg@Ii@Eg@?w@DUHSJUHi@JWHSLMJw@dAWVQHqAPq@HDVJh@Fn@BX?H?L@t@CpAxAHVDdADVDD@CJCNC~@"
+  },
+  {
+   "id": "jog-kaliurang-trail",
+   "city": "JOG",
+   "profile": "foot",
+   "precision": 5,
+   "distance": 4065,
+   "start": [
+    110.429226,
+    -7.594931
+   ],
+   "end": [
+    110.448018,
+    -7.587545
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "hkjm@ue_aTFAXCb@Lx@\\f@TLAjBQdAGM_AEMw@oBjBs@MmBAQH?ZC@??C?I@WJyBHu@I{@_@GIUCAACAMJa@`@yB@AAM?WNg@RWFa@Nm@j@o@@ONsCxAm@`DOPC^E~@Nv@Ib@?f@e@b@SlAZ\\C]]i@k@]a@kA_@a@Mc@g@W_@c@YW_@c@]M]@M??a@aAcAgAc@Ko@FOEOII_@Aa@KMUGUCU@KDI?EAEACI?G@CF?N?POCIOKc@Ua@MOGQCQ?ODIAGCEEEE?IBGVQ`@q@Ty@US[OOEPwADm@?CAECGGUI?KA_AGe@C_AGwAKeAKYCGEKKWIOA[AWAQC_@Mk@QKCe@K_BMCSCOAGu@Gg@KuEw@GEEQGUOMOMWEa@?w@B?SAKEGGCGCcAGe@GOEMGUWSMYKKg@I_@KWQOIQGc@?i@Hc@Te@JWZw@H_@Fi@Fi@BYF_@Lg@J_@FWFe@BSg@K_@MOEEIAIDS@U@S?MEi@?e@Do@y@IUAU?u@@yDCCh@CJEJGFKBI?"
+  },
+  {
+   "id": "jog-net-car-ringroad",
+   "city": "JOG",
+   "profile": "car",
+   "precision": 5,
+   "distance": 10952.4,
+   "start": [
+    110.366346,
+    -7.789294
+   ],
+   "end": [
+    110.396129,
+    -7.755979
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "`jpn@u|r`Tp@DBE@E@GPaF@a@?_@CqA?C?WBW@QHw@AGGIUc@CEAGAGAGEq@AG?IAICGCICI[g@ACw@oAqBgDU_@IQOWEMGMGUQk@ESm@HI@M@K?O?QAMAMAOAMCUEC?E?C?E@[HwCz@qCz@IBkBh@U@QFYFI@K@I@KA{@ISC}BSOA?^?bCG`@Al@?D?\\?\\?V?P?V?F?XAD?L?H?P?J?R?F?T?F?L?^AZFXAtAAvA?P?D?VHBDDDF@F?FABABADC@A@C@E@?PA~A?JGJAnBAlCAxD?|@DLAr@?PAv@?l@Ab@?L?B?R?T?LA|@?F?\\Af@?FAzA?D?P?JB?@B@@@@?B?B?@A@CBC@C?A?AAAAM?_@AkAAmEIsAEgAC}@A]?MAM?O?oAEgAC{@?W?QAY?_@CgCAg@A}ACkBEq@CaAEwCEkFG_DGaBCE?iDIIAMCu@AgCEOAC?A?MDwBEyEMuACs@Cm@AqBCmBCE?oCEoBCs@Ac@AmACaBCY?_BCwCEgFIM?UAsCEqDKC|A`A@K`AM`A_AKVyBB}AeAEeBC}@AC?o@CkBCcCGsFKkEGiBC_BC_@A[?WAW?qCE[AsDGgBCaBGmACq@C_@AE@G@EBEBALGJIHKDI@G?IAGAGCEEEECGCGAOBMFMDEDEDA`@aAVu@JYVw@V{@Ne@j@cCl@{BBURwAHw@NwC`@eIB[Dw@HiAZmCFg@Da@VgBBSHk@Jw@VmB~AgOHw@N{AFg@@g@?m@Aa@QaDGsAAg@@a@BWF]^qBF[Hc@H[TaAb@qAbAiCnAeDLWd@_Al@gAr@}@f@q@fAiAr@s@??nDyDtGuGxFwF|BaCn@u@Va@Ti@L[FUH_@D[LaADe@De@Bw@@YA]Ec@E][qBiDqSMs@IYEUQkA[iACICEEGEEEECESMi@GaC]OAuAOIEQCSCGCGAOGMEOGOIKGEPGT"
+  },
+  {
+   "id": "jog-net-bike-south",
+   "city": "JOG",
+   "profile": "bike",
+   "precision": 5,
+   "distance": 4485.7,
+   "start": [
+    110.378075,
+    -7.769754
+   ],
+   "end": [
+    110.364968,
+    -7.801015
+   ],
+   "source": "routing.openstreetmap.de",
+   "polyline": "|oln@_fu`T`@oBFUJBfAT^HNBvAZbEx@f@LB?EVUdA@F?D@B@B@B@@BBB?dB\\jB^pCh@VFd@J~@R`APVFB@??DH@@@@BBRB`ARfATD?DAD@D?D@@@@@BBBD@B@D@B?B?BAB?BA@?z@?ZA`B?\\AV?L?FCP?DALCLAN\\Jr@T~Aj@b@Lf@Pf@Nj@Pb@LZHZJJBfB\\dAPl@HJB\\FRDfARTDdAPF@z@JZDR@B@fAPp@JpAPb@Dr@JF@D@\\DZDF@?\\?L?H?lB?^?|@?dAG`@Al@?D?\\?\\?V?P?V?F?XAD?L?H?P?J?R?F?T?F?L?^AZFXAtAAvA?P?D?VHBDDDF@F?FX@J@f@Bz@Fr@D`AFH@n@DXB`@BnBLtAHx@Fv@Dx@Fx@Ft@D~@FD?p@Db@Df@B\\Bh@DZ@N@N@RB`AFP@F?B@L@H?f@DN@b@BpAJv@D~@Fb@B~@FVBt@Dz@Fz@F~EZr@Dn@D~DV~BNbBJvEXtDVn@Dn@Fn@DrAHb@B`@DfAF@Q@GD??AzBLTBFC"
+  }
+ ]
+}
