@@ -1,6 +1,6 @@
 import { toTrack, unpack, type PackedTrajectory } from "../dataset/build";
 import generated from "../dataset/generated/trajectories.json";
-import { heightsOf, networkOf } from "../dataset/source";
+import { networkOf } from "../dataset/source";
 import { closestOnSegment, haversine, type LngLat } from "../geo/coords";
 import { dropout, type DropoutPattern } from "../lab/dropout";
 import { reconstruct } from "../lab/reconstruct";
@@ -19,12 +19,12 @@ export function lastLeg(label: string, rate: number, pattern: DropoutPattern) {
   const visible = dropout(track.length, rate, pattern, `${label}:${pattern}:${rate}`);
   const hidden = track.filter((_, i) => !visible[i]);
   const truth = track.slice(from, to).map((p) => p.at);
-  const rebuild = (method: "LINEAR" | "ACGI") => {
-    const guesses = reconstruct(method, track.filter((_, i) => visible[i]), hidden.map((p) => p.t), networkOf(packed.city), heightsOf(packed.city));
+  const rebuild = (method: "LINEAR" | "ACGI2") => {
+    const guesses = reconstruct(method, track.filter((_, i) => visible[i]), hidden.map((p) => p.t), networkOf(packed.city));
     let next = 0;
     const line = track.map((p, i): LngLat => (visible[i] ? p.at : (guesses[next++] ?? p.at))).slice(from, to);
     const judged = line.flatMap((p, i) => (visible[i + from] ? [] : [{ error: haversine(p, truth[i]!), beside: Math.min(...truth.slice(1).map((q, j) => closestOnSegment(p, truth[j]!, q).distance)) }]));
     return { line, error: mean(judged.map((j) => j.error)), beside: mean(judged.map((j) => j.beside)) };
   };
-  return { truth, seen: truth.filter((_, i) => visible[i + from]), linear: rebuild("LINEAR"), acgi: rebuild("ACGI") };
+  return { truth, seen: truth.filter((_, i) => visible[i + from]), linear: rebuild("LINEAR"), acgi2: rebuild("ACGI2") };
 }

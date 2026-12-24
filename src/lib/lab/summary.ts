@@ -1,12 +1,11 @@
 import type { City } from "../dataset/modes";
-import type { Benchmark, Baseline } from "./benchmark";
+import { BASELINES, type Baseline, type Benchmark } from "./benchmark";
 import type { DropoutPattern } from "./dropout";
 import { METHODS, type Method } from "./reconstruct";
 import { mean } from "./stats";
 
-export const METHOD_NAME: Record<Method, string> = { LINEAR: "Straight line", NEAREST: "Nearest point", MAP_MATCH: "Map matching", ACGI: "ACGI" };
+export const METHOD_NAME: Record<Method, string> = { LINEAR: "Straight line", NEAREST: "Nearest point", ACGI: "ACGI, 2026 paper", MAP_MATCH: "Map matching", ACGI2: "ACGI-2" };
 export const PATTERN_NAME: Record<DropoutPattern, string> = { RANDOM: "Single points", BLACKOUT_BLOCKS: "Blackouts" };
-export const BASELINES: Baseline[] = ["LINEAR", "NEAREST", "MAP_MATCH"];
 
 export type Run = { city: City; rate: number; pattern: DropoutPattern; metrics: Benchmark["metrics"]; tests: Benchmark["tests"] };
 export type Summary = {
@@ -14,10 +13,11 @@ export type Summary = {
   /** Mean over the trajectories of the mean error on the move, in metres. */
   error: Record<Method, number>;
   best: Method;
-  /** In how many trajectories ACGI is closer, or further off, than a baseline with p < .05. */
-  acgi: Record<Baseline, { better: number; worse: number }>;
+  /** In how many trajectories ACGI-2 is closer, or further off, than a baseline with p < .05. */
+  acgi2: Record<Baseline, { better: number; worse: number }>;
 };
 
+export { BASELINES };
 export const ALPHA = 0.05;
 
 /** One line for each city, pattern and rate, in that order. */
@@ -34,7 +34,7 @@ export function summarize(runs: readonly Run[]): Summary[] {
     return {
       city, rate, pattern, runs: group.length, error,
       best: METHODS.reduce((a, b) => (error[b] < error[a] ? b : a)),
-      acgi: Object.fromEntries(BASELINES.map((b) => [b, { better: count(b, -1), worse: count(b, 1) }])) as Summary["acgi"],
+      acgi2: Object.fromEntries(BASELINES.map((b) => [b, { better: count(b, -1), worse: count(b, 1) }])) as Summary["acgi2"],
     };
   });
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import parity from "./fixtures/acgi2.json";
 import reference from "./fixtures/reference.json";
 import { closestOnSegment, decodePolyline, haversine, insidePolygon, pointAlong, chainage, shift, type LngLat } from "@/lib/geo/coords";
 import { benchmark, type Track } from "@/lib/lab/benchmark";
@@ -6,7 +7,7 @@ import { dropout } from "@/lib/lab/dropout";
 import { dtw, measure, quality } from "@/lib/lab/metrics";
 import { Network } from "@/lib/lab/network";
 import { seeded } from "@/lib/lab/random";
-import { ACGI, METHODS, reconstruct, tobler, type Fix } from "@/lib/lab/reconstruct";
+import { geometricMedian, METHODS, reconstruct, threshold, tobler, type Fix } from "@/lib/lab/reconstruct";
 import { cliffsDelta, median, normalCdf, wilcoxon } from "@/lib/lab/stats";
 
 const HOME: LngLat = [8.54, 47.37];
@@ -175,36 +176,81 @@ describe("reconstruction", () => {
     expect(metres(middle("LINEAR", fixes), at(500, 500))).toBeLessThan(1);
     expect(metres(middle("NEAREST", fixes), at(0))).toBeLessThan(0.001);
     expect(metres(middle("MAP_MATCH", fixes), at(1000))).toBeLessThan(2);
-    expect(metres(middle("ACGI", fixes), at(1000))).toBeLessThan(2);
   });
 
-  it("map matching gives nothing away from the network, ACGI falls back to a straight line", () => {
+  it("map matching gives nothing away from the network, ACGI-2 is left with the straight line", () => {
     const fixes = gap(at(0, 500), at(400, 800), 600);
     expect(middle("MAP_MATCH", fixes)).toBeNull();
-    expect(metres(middle("ACGI", fixes), at(200, 650))).toBeLessThan(1);
+    expect(metres(middle("ACGI2", fixes), at(200, 650))).toBeLessThan(1);
   });
 
-  it("ACGI holds a stay, but not twenty seconds of walking", () => {
-    expect(metres(middle("ACGI", gap(at(0), at(ACGI.stayM - 10), 1800)), at(0))).toBeLessThan(0.001);
-    expect(metres(middle("ACGI", gap(at(0), at(27), 20)), at(13.5))).toBeLessThan(0.1);
+  it("ACGI is the published rule: a straight line up to the median gap, the nearest point beyond it", () => {
+    const seen: Fix[] = [0, 60, 120, 1120].map((t) => ({ t, at: at(t) }));
+    expect(threshold(seen)).toBe(60);
+    const [short, early, late] = reconstruct("ACGI", seen, [90, 600, 640], network);
+    expect(metres(short, at(90))).toBeLessThan(0.1);
+    expect(metres(early, at(120))).toBeLessThan(0.001);
+    expect(metres(late, at(1120))).toBeLessThan(0.001);
   });
 
-  it("ACGI does not believe a detour, or a speed nobody drives at", () => {
-    const ring = new Network([[at(0), at(0, 3000), at(200, 3000), at(200)]]);
-    expect(metres(reconstruct("ACGI", gap(at(0), at(200), 600), [300], ring)[0], at(100))).toBeLessThan(1);
-    expect(metres(reconstruct("MAP_MATCH", gap(at(0), at(200), 600), [300], ring)[0], at(100, 3000))).toBeLessThan(2);
-    const fast = gap(at(0), at(1000, 1000), 40 + ACGI.shortS / 60);
-    expect(metres(middle("ACGI", fast), at(500, 500))).toBeLessThan(1);
+  describe("ACGI-2", () => {
+    const empty = new Network([]);
+    /** Two fixes before the gap and two after it, all on one line. */
+    const beside = (v1: number, v2: number, metresAcross: number, seconds: number): Fix[] => [
+      { t: -60, at: at(-60 * v1) }, { t: 0, at: at(0) }, { t: seconds, at: at(metresAcross) }, { t: seconds + 60, at: at(metresAcross + 60 * v2) },
+    ];
+    const east = (p: LngLat | null | undefined) => haversine(HOME, p!) * Math.sign(p![0] - HOME[0]);
+
+    it("knows on which side the spare time was spent", () => {
+      // 1,000 m in 1,000 s, at 5 m/s before the gap and standing after it: there after 200 s.
+      const arrived = east(reconstruct("ACGI2", beside(5, 0, 1000, 1000), [400], empty)[0]);
+      const leftLate = east(reconstruct("ACGI2", beside(0, 5, 1000, 1000), [600], empty)[0]);
+      expect(arrived).toBeGreaterThan(690);
+      expect(leftLate).toBeLessThan(310);
+      // It is halfway between arriving early (1,000 m) and an even speed (400 m), because both are possible.
+      expect(arrived).toBeCloseTo(700, -1);
+      expect(arrived + leftLate).toBeCloseTo(1000, -1);
+    });
+
+    it("changes nothing for someone who keeps their speed, and keeps both ends", () => {
+      const fixes = beside(2, 2, 1200, 600);
+      const [first, middle, last] = reconstruct("ACGI2", fixes, [0.001, 300, 599.999], empty);
+      expect(east(middle)).toBeCloseTo(600, 0);
+      expect(metres(first, at(0))).toBeLessThan(0.1);
+      expect(metres(last, at(1200))).toBeLessThan(0.1);
+    });
+
+    it("carries the heading on into the gap", () => {
+      // Heading north before the gap, and the next fix is in the east: the way bends to the north first.
+      const fixes: Fix[] = [{ t: -30, at: at(0, -150) }, { t: 0, at: at(0) }, { t: 200, at: at(1000) }];
+      const [early] = reconstruct("ACGI2", fixes, [20], empty);
+      expect(early![1]).toBeGreaterThan(at(0, 20)[1]);
+    });
+
+    it("does not use a glitch, a speed from long ago, or a way that is far too long", () => {
+      const glitch: Fix[] = [{ t: -10, at: at(-9_000) }, ...gap(at(0), at(200), 600)];
+      const old: Fix[] = [{ t: -900, at: at(-9_000) }, ...gap(at(0), at(200), 200)];
+      const ring = new Network([[at(0), at(0, 3000), at(200, 3000), at(200)]]);
+      expect(metres(reconstruct("ACGI2", glitch, [300], ring)[0], at(100))).toBeLessThan(1);
+      expect(metres(reconstruct("ACGI2", old, [100], ring)[0], at(100))).toBeLessThan(1);
+      expect(metres(reconstruct("MAP_MATCH", gap(at(0), at(200), 600), [300], ring)[0], at(100, 3000))).toBeLessThan(2);
+    });
+
+    it("agrees with the Python code that was tested on Geolife", () => {
+      for (const { seen, streets, hidden, expected } of parity as unknown as { seen: [number, number, number][]; streets: LngLat[]; hidden: number[]; expected: LngLat[] }[]) {
+        const own = reconstruct("ACGI2", seen.map(([t, lng, lat]) => ({ t, at: [lng, lat] })), hidden, new Network(streets.length ? [streets] : []));
+        own.forEach((p, i) => expect(metres(p, expected[i]!)).toBeLessThan(0.5));
+      }
+    });
   });
 
-  it("ACGI spends more of the time where a walker climbs", () => {
-    // Flat for a kilometre, then a slope of 30% north. Half the time is up before half the way.
-    const heights = (p: LngLat) => Math.max(0, haversine(p, [p[0], HOME[1]]) * 0.3);
-    const [guess] = reconstruct("ACGI", gap(at(0), at(1000, 1000), 2400), [1200], network, heights);
-    const flat = 1000 / tobler(0);
-    const climb = 1000 / tobler(0.3);
-    const expected = (1200 / 2400) * (flat + climb);
-    expect(metres(guess, at(1000, ((expected - flat) / climb) * 1000))).toBeLessThan(15);
+  it("the geometric median has the least sum of distances", () => {
+    const places: [number, number][] = [[0, 0], [100, 0], [0, 100], [900, 900]];
+    const sum = ([x, y]: [number, number]) => places.reduce((s, [a, b]) => s + Math.hypot(a - x, b - y), 0);
+    const best = geometricMedian(places);
+    for (const [dx, dy] of [[3, 0], [-3, 0], [0, 3], [0, -3]] as const) expect(sum(best)).toBeLessThan(sum([best[0] + dx, best[1] + dy]));
+    // Four equal guesses are that guess, and one far away hardly moves the other three.
+    expect(geometricMedian([[5, 5], [5, 5], [5, 5], [5000, 5]])[0]).toBeLessThan(6);
   });
 
   it("answers every hidden time in order, also with several gaps", () => {
@@ -225,10 +271,10 @@ describe("benchmark", () => {
   const track: Track = Array.from({ length: 201 }, (_, i) => ({ t: i * 10, at: i <= 100 ? at(i * 10) : at(1000, (i - 100) * 10), moving: true }));
 
   it("is right about who wins when the way is known", () => {
-    const result = benchmark(track, network, () => null, { rate: 0.9, pattern: "BLACKOUT_BLOCKS", seed: "corner" });
+    const result = benchmark(track, network, { rate: 0.9, pattern: "BLACKOUT_BLOCKS", seed: "corner" });
     expect(result.metrics.MAP_MATCH.maeM).toBeLessThan(5);
-    expect(result.metrics.ACGI.maeM).toBeLessThan(5);
-    expect(result.metrics.LINEAR.maeM).toBeGreaterThan(result.metrics.ACGI.maeM);
+    expect(result.metrics.LINEAR.maeM).toBeGreaterThan(result.metrics.ACGI2.maeM);
+    expect(result.metrics.ACGI.maeM).toBeGreaterThan(result.metrics.LINEAR.maeM);
     expect(result.metrics.NEAREST.maeM).toBeGreaterThan(result.metrics.LINEAR.maeM);
     expect(result.tests.NEAREST.meanDifferenceM).toBeLessThan(0);
     expect(result.tests.NEAREST.delta).toBeLessThan(0);
@@ -237,7 +283,7 @@ describe("benchmark", () => {
   it("leaves gaps out of the tests in which nobody moved", () => {
     const desk: Track = Array.from({ length: 100 }, (_, i) => ({ t: 2010 + i * 60, at: at(1000 + (i % 7), 1000), moving: false }));
     const options = { rate: 0.6, pattern: "RANDOM", seed: "desk" } as const;
-    const result = benchmark([...track, ...desk], network, () => null, options);
+    const result = benchmark([...track, ...desk], network, options);
     const moving = result.gaps - result.tests.NEAREST.gaps;
     expect(result.tests.NEAREST.gaps).toBeGreaterThan(20);
     expect(moving).toBeGreaterThan(15);
@@ -247,10 +293,10 @@ describe("benchmark", () => {
 
   it("counts gaps, not points, and repeats", () => {
     const options = { rate: 0.5, pattern: "RANDOM", seed: "x" } as const;
-    const result = benchmark(track, network, () => null, options);
+    const result = benchmark(track, network, options);
     expect(result.hidden).toBe(101);
     expect(result.gaps).toBeLessThan(result.hidden);
     expect(result.tests.LINEAR.gaps).toBeLessThanOrEqual(result.gaps);
-    expect(benchmark(track, network, () => null, options)).toEqual(result);
+    expect(benchmark(track, network, options)).toEqual(result);
   });
 });

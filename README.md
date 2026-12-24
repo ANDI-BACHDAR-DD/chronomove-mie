@@ -1,6 +1,6 @@
 # ChronoMove
 
-A benchmark for sparse movement data. It hides most of a GPS track, brings it back with four methods, and measures how far off each one is, in Zurich and in Yogyakarta.
+A benchmark for sparse movement data. It hides most of a GPS track, brings it back with five methods, and measures how far off each one is, in Zurich and in Yogyakarta.
 
 **Live:** https://chronomove-mie.vercel.app
 
@@ -15,15 +15,30 @@ An independent project. It is not affiliated with or endorsed by ETH Zurich or U
 
 ## What it found
 
-Ten trajectories, each hidden in six ways, make 60 runs. In how many of them do the errors of ACGI differ from those of another method beyond chance?
+**On recorded GPS tracks.** ACGI-2 was designed on 91 people of the Geolife data. Its settings were then written down, and it was tried on 91 others: 12,418 gaps, with the visible points as far apart in time as in the author's 2026 paper. Mean over people of the error in metres:
 
-| ACGI against | ACGI closer | No clear difference | ACGI further off |
+| | Error | ACGI-2 against it, 95% interval | ACGI-2 closer for |
 |---|---|---|---|
-| Straight line | 17 | 43 | 0 |
-| Nearest point | 32 | 28 | 0 |
-| Map matching | 3 | 51 | 6 |
+| **ACGI-2** | **232.7** | | |
+| Map matching | 241.2 | −3.5% (−5.4 to −1.7) | 61 of 91 people |
+| ACGI-2 without streets | 240.5 | | |
+| Straight line | 252.5 | −7.8% (−10.1 to −5.9) | 80 of 91 |
+| Stop, then move (CPI, Hwang et al. 2022) | 259.8 | −10.5% (−12.9 to −8.3) | 88 of 91 |
+| ACGI as published in 2026 | 437.1 | −46.8% (−50.8 to −41.7) | 91 of 91 |
+| Nearest point | 448.5 | −48.1% (−52.2 to −43.0) | 91 of 91 |
 
-Knowing the streets is what helps, and plain map matching knows them too. After long blackouts no method gets close: the way someone took is no longer in the data.
+It is the closest in all five classes of gap length, from under a minute to over two hours (the longest class has only 17 gaps). All differences are beyond chance (Wilcoxon signed-rank over people, Holm-corrected, p ≤ 5·10⁻⁶). The code, the protocol and all numbers are in [research/acgi2](research/acgi2).
+
+**On the simulated days of the site.** Ten trajectories, each hidden in six ways, make 60 runs. In how many of them do the errors of ACGI-2 differ from those of another method beyond chance?
+
+| ACGI-2 against | ACGI-2 closer | No clear difference | ACGI-2 further off |
+|---|---|---|---|
+| Straight line | 25 | 35 | 0 |
+| Nearest point | 32 | 28 | 0 |
+| ACGI as published | 28 | 32 | 0 |
+| Map matching | 2 | 55 | 3 |
+
+Against map matching it is a draw here. The map has every street the travellers used, and the shortest way is nearly always the right one. Recorded tracks are not like that. After long blackouts no method gets close: the way someone took is no longer in the data.
 
 ## How it fits together
 
@@ -38,9 +53,8 @@ flowchart LR
   O --> N[Street and rail network<br/>as a graph]
   S --> TR[Trajectories<br/>ground truth]
   TR --> D[Dropout<br/>single points or blackouts]
-  D --> R[Four methods]
+  D --> R[Five methods]
   N --> R
-  H --> R
   R --> M[Error, DTW, coverage,<br/>Wilcoxon, Cliff's delta]
   TR --> M
   M --> F[(Files in the repository,<br/>checked by tests)]
@@ -60,19 +74,30 @@ A gap is what lies between two points that were seen, $a$ at time $t_a$ and $b$ 
 |---|---|
 | Straight line | $a + s\,(b - a)$ |
 | Nearest point | $a$ if $t - t_a \le t_b - t$, else $b$ |
+| ACGI (2026) | The straight line if $t_b - t_a \le \tau$, else the nearest point. $\tau$ is the median gap |
 | Map matching | The point at the share $s$ of the shortest path in the network between $a$ and $b$. None when one of them is more than 60 m from a street |
-| ACGI | Decides for each gap, see below |
+| ACGI-2 | The geometric median of up to four journeys, see below |
 
-ACGI (Adaptive Threshold-Based Gap Interpolation) takes the first rule that fits:
+**ACGI** is the method the author [published at ICITEE 2026](https://doi.org/10.1109/ICITEE71123.2026.11831745). It asks how long a gap is, and then takes one of two answers whole.
 
-1. The gap is at most 60 s long: straight line.
-2. The two points are at most 50 m apart: the person stayed, so nearest point.
-3. There is a path that is at most 2.5 times as long as the straight line and needs at most 45 m/s: along that path. Below 2.2 m/s the traveller is on foot, and time is spread by Tobler's walking speed $v = 6\,e^{-3.5\,|\mathrm{slope} + 0.05|}$ km/h.
-4. Otherwise: straight line.
+**ACGI-2** asks which journeys fit what was seen, and takes the place closest to all of them. Let $L = t_b - t_a$ and let $x_1(t), \dots, x_n(t)$ be the positions on those journeys at time $t$. Then
 
-The values were set from what they mean and not tuned on these results. One thing changed after the first run: rule 1 moved ahead of rule 2, because twenty seconds of walking are less than 50 m and had passed for a stay.
+$$\hat x(t) = \arg\min_x \sum_i \lVert x - x_i(t) \rVert$$
 
-ACGI comes from the author's master's thesis on call detail records, where it chooses between a straight line and the nearest point by the length of the gap. The version here adds the street network and the slope. Its numbers cannot be compared with those of the thesis.
+If each journey is equally likely, no other place has a smaller expected error in metres. That is the definition of the geometric median, and it is why the method aims at the measure it is judged by. The journeys are two ways, each with two timings:
+
+1. **Ways.** The straight line, and the shortest way along the streets if both ends are within 60 m of one and the way is at most 2.5 times as long as the line plus 100 m.
+2. **Even speed.** The share of the way is the share of the time.
+3. **Speeds from both sides.** Let $v_a$ and $v_b$ be the speeds seen next to the gap and $\bar v$ the mean speed needed in it. Someone who moves before the gap, stands after it and has $v_a > \bar v$ arrived early and waited. The other way round, they left late. If one speed is above $\bar v$ and the other below it, the speed changes once. Otherwise it is even.
+4. **Heading.** On the journeys with timing 3, what is left of the speed and heading next to the gap, $u_a$ and $u_b$, fades with $\theta = 120$ s and is gone at the other end:
+
+$$\theta\,(1 - e^{-r/\theta})\,(1 - r/L)^2\,u_a, \qquad r = t - t_a$$
+
+and the same, mirrored, from $t_b$.
+
+There is no training. The settings were chosen on the design people. Changing five of them one at a time moved the error by less than 2%. One idea was dropped: letting each person's own visible points decide how far to trust the streets. It gained 0.2% and was not worth its complexity.
+
+**What is new, and what is not.** Straight line against nearest point by the user's habits was studied by [Hoteit et al. (2014)](https://doi.org/10.1016/j.comnet.2014.02.011), a stop followed by a move inside a gap by [Hwang et al. (2018](https://doi.org/10.1080/13658816.2018.1423685), [2022)](https://doi.org/10.4081/gh.2022.1081), speeds at both ends by [Long (2015)](https://doi.org/10.1080/13658816.2015.1081909), fading velocity by [Johnson et al. (2008)](https://doi.org/10.1890/07-1032.1), and how long a gap a straight line can bridge by [McCool et al. (2022)](https://doi.org/10.1007/s11116-022-10328-2). The step added here is to treat these as competing hypotheses about way and timing and to answer with the minimiser of the expected distance error. A first search found no earlier use of it for this purpose. That is not a systematic review.
 
 ## The measures
 
@@ -84,10 +109,13 @@ ACGI comes from the author's master's thesis on call detail records, where it ch
 
 ## What limits the results
 
-- Map matching and ACGI know a network that contains every street the travellers used. Real maps have holes.
+- In the simulation, map matching and ACGI-2 know a network that contains every street the travellers used. Real maps have holes.
+- Geolife was recorded by volunteers with GPS loggers, mostly while they were on their way. Passive phone data has more people who stay in one place. In a second version of the test, where a hole in the recording counts as a stay when it starts and ends at the same place, the order of the methods is the same.
+- For Geolife, the streets were learned from the tracks of the design people and not taken from OpenStreetMap. Map matching with a full map could do better, and so could ACGI-2.
+- The test copies the spacing of the points in the 2026 paper, not its data. That data is not public here.
 - The network holds the streets of 19 routes, not whole cities. There are fewer ways to go wrong than in reality.
 - Five trajectories per city show how methods behave. They say nothing about a city.
-- 60 runs with three tests each: at p < .05, a few differences appear by chance. No correction was made, and the counts above should be read with that in mind.
+- 60 runs with four tests each: at p < .05, a few differences appear by chance. No correction was made, and the counts above should be read with that in mind.
 
 ## The database
 
@@ -114,7 +142,8 @@ ACGI comes from the author's master's thesis on call detail records, where it ch
 | Hike by train to Uetliberg | On foot from Triemli | The same, and it is the climb that makes the slope matter |
 | Modes without motorcycles | `MOTORCYCLE` added | Yogyakarta moves on them |
 | No table for the network | `network_lines` | Map matching needs one |
-| Benchmark snapshots before the methods (phase 2) | The four methods are already here | A result has to be calculated by something |
+| Four methods, ACGI with slope and network | Five: ACGI as published, and ACGI-2 | The published method and its successor should not share a name |
+| Benchmark snapshots before the methods (phase 2) | The methods are already here | A result has to be calculated by something |
 
 ## Run it yourself
 
@@ -141,11 +170,12 @@ npm run dev
 ```bash
 npm test            # against a throwaway database built from the real migrations
 npm run dataset     # simulate and calculate everything again, about 15 seconds
+python research/acgi2/evaluate.py "/path/to/Geolife Trajectories 1.3/Data"   # the test on recorded tracks
 ```
 
 ## Data and credits
 
-Streets, rails, places and zones: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, through [routing.openstreetmap.de](https://routing.openstreetmap.de), [Nominatim](https://nominatim.openstreetmap.org) and [Transitous](https://transitous.org). Tram times: [opentransportdata.swiss](https://opentransportdata.swiss). Heights: EU-DEM (Copernicus) and SRTM (NASA), through [Open Topo Data](https://www.opentopodata.org). The space-time cube follows Torsten Hägerstrand, "What about people in regional science?" (1970).
+Streets, rails, places and zones: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, through [routing.openstreetmap.de](https://routing.openstreetmap.de), [Nominatim](https://nominatim.openstreetmap.org) and [Transitous](https://transitous.org). Tram times: [opentransportdata.swiss](https://opentransportdata.swiss). Heights: EU-DEM (Copernicus) and SRTM (NASA), through [Open Topo Data](https://www.opentopodata.org). Recorded tracks: [Geolife 1.3](https://www.microsoft.com/en-us/research/publication/geolife-gps-trajectory-dataset-user-guide/) (Microsoft Research Asia), used for the test and not included here. The space-time cube follows Torsten Hägerstrand, "What about people in regional science?" (1970).
 
 ## Author
 

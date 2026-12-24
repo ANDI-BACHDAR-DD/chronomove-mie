@@ -10,3 +10,7 @@ next-env.d.ts
 .vercel
 .DS_Store
 AGENTS.md
+
+# built by research/acgi2/acgi2.py
+research/acgi2/route.so
+__pycache__/

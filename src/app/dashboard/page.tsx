@@ -15,7 +15,7 @@ export default async function OverviewPage() {
   const { user, profile } = await requireMember();
   const runs = await sampleRuns(user);
   const rows = summarize(runs);
-  const total = (side: "better" | "worse") => Object.fromEntries(BASELINES.map((b) => [b, rows.reduce((sum, r) => sum + r.acgi[b][side], 0)]));
+  const total = (side: "better" | "worse") => Object.fromEntries(BASELINES.map((b) => [b, rows.reduce((sum, r) => sum + r.acgi2[b][side], 0)]));
   const [better, worse] = [total("better"), total("worse")];
   return (
     <div className="space-y-14">
@@ -32,15 +32,15 @@ export default async function OverviewPage() {
       </section>
       <section aria-labelledby="result">
         <h2 id="result" className="text-2xl font-bold tracking-tight">What the benchmark found</h2>
-        <p className="mt-3 max-w-[70ch]">Each of the ten trajectories lost points in six ways, so there are {runs.length} runs. The table counts in how many of them the errors of ACGI and of another method differ beyond chance (Wilcoxon signed-rank test over the gaps, p &lt; {String(ALPHA).slice(1)}).</p>
+        <p className="mt-3 max-w-[70ch]">Each of the ten trajectories lost points in six ways, so there are {runs.length} runs. The table counts in how many of them the errors of ACGI-2 and of another method differ beyond chance (Wilcoxon signed-rank test over the gaps, p &lt; {String(ALPHA).slice(1)}).</p>
         <div className="relative mt-5 overflow-x-auto">
           <table className="w-full max-w-2xl min-w-110 text-left">
-            <thead><tr className="border-y text-sm text-muted"><th scope="col" className="py-2 pr-4 font-medium">ACGI against</th><th scope="col" className="py-2 pr-4 font-medium">ACGI closer</th><th scope="col" className="py-2 pr-4 font-medium">No clear difference</th><th scope="col" className="py-2 font-medium">ACGI further off</th></tr></thead>
+            <thead><tr className="border-y text-sm text-muted"><th scope="col" className="py-2 pr-4 font-medium">ACGI-2 against</th><th scope="col" className="py-2 pr-4 font-medium">ACGI-2 closer</th><th scope="col" className="py-2 pr-4 font-medium">No clear difference</th><th scope="col" className="py-2 font-medium">ACGI-2 further off</th></tr></thead>
             <tbody>{BASELINES.map((b) => <tr key={b} className="border-b"><th scope="row" className="py-2.5 pr-4 font-normal">{METHOD_NAME[b]}</th><td className="py-2.5 pr-4 font-bold">{better[b]}</td><td className="py-2.5 pr-4">{runs.length - better[b]! - worse[b]!}</td><td className="py-2.5">{worse[b]}</td></tr>)}</tbody>
           </table>
         </div>
-        <p className="mt-5 max-w-[70ch]">Knowing the streets is what helps. ACGI knows them, and so does plain map matching. After long blackouts no method gets close, because the way someone took is no longer in the data.</p>
-        <p className="mt-3"><Link href="/dashboard/benchmark" className="font-semibold underline underline-offset-4">See all results and what limits them</Link></p>
+        <p className="mt-5 max-w-[70ch]">Against map matching there is no clear winner here, because the simulated travellers nearly always take the shortest way and the map has every street. On recorded GPS tracks that is not so, and ACGI-2 is closer. After long blackouts no method gets close: the way someone took is no longer in the data.</p>
+        <p className="mt-3"><Link href="/dashboard/benchmark" className="font-semibold underline underline-offset-4">See the results on recorded tracks, and what limits them</Link></p>
       </section>
       <ErrorTable rows={rows.filter((r) => r.rate === 0.8 && r.pattern === "RANDOM").flatMap((r) => r)} caption="Mean error on the move with 80% of the points hidden, Zurich above Yogyakarta" />
     </div>

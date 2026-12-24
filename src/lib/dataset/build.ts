@@ -7,7 +7,7 @@ import { simulate, type Point } from "./simulate";
 import { heightsOf, networkOf, placesOf, routesOf } from "./source";
 
 /** Raise this when the generated files change: the seeder replaces the samples of an older version. */
-export const DATASET_VERSION = 1;
+export const DATASET_VERSION = 2;
 
 export const DROPOUT_RATES = [0.5, 0.8, 0.95] as const;
 
@@ -38,14 +38,13 @@ export const toTrack = (points: readonly Pick<Point, "lat" | "lng" | "timestamp"
 
 /** Every trajectory at three dropout rates and with both patterns. */
 export function buildBenchmarks(trajectories: readonly PackedTrajectory[]): StoredBenchmark[] {
-  const world = { ZRH: { network: networkOf("ZRH"), heights: heightsOf("ZRH") }, JOG: { network: networkOf("JOG"), heights: heightsOf("JOG") } };
+  const networks = { ZRH: networkOf("ZRH"), JOG: networkOf("JOG") };
   return trajectories.flatMap((trajectory) => {
     const track = toTrack(unpack(trajectory));
-    const { network, heights } = world[trajectory.city];
     return DROPOUT_PATTERNS.flatMap((pattern) =>
       DROPOUT_RATES.map((rate) => {
         const seed = `${trajectory.label}:${pattern}:${rate}`;
-        return { label: trajectory.label, city: trajectory.city, rate, pattern, seed, ...rounded(benchmark(track, network, heights, { rate, pattern, seed })) };
+        return { label: trajectory.label, city: trajectory.city, rate, pattern, seed, ...rounded(benchmark(track, networks[trajectory.city], { rate, pattern, seed })) };
       }),
     );
   });

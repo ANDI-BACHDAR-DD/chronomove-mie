@@ -1,0 +1,352 @@
+{
+ "data": "Geolife 1.3",
+ "people": 91,
+ "designPeople": 91,
+ "classes": [
+  "up to 1 min",
+  "1 to 5 min",
+  "5 to 30 min",
+  "30 min to 2 h",
+  "over 2 h"
+ ],
+ "sets": {
+  "recorded": {
+   "gaps": 12418,
+   "onStreets": 4948,
+   "tau": 83.0,
+   "gapsByClass": [
+    3929,
+    4098,
+    3395,
+    979,
+    17
+   ],
+   "byClass": {
+    "LAST_KNOWN": [
+     54.018,
+     262.21,
+     1250.1,
+     5682.7,
+     4448.7
+    ],
+    "NEAREST": [
+     34.893,
+     158.41,
+     740.51,
+     2973.1,
+     1897.6
+    ],
+    "ACGI": [
+     14.416,
+     146.66,
+     740.51,
+     2973.1,
+     1897.6
+    ],
+    "CPI": [
+     14.416,
+     80.626,
+     470.17,
+     1765.8,
+     1823.7
+    ],
+    "LINEAR": [
+     14.416,
+     77.034,
+     457.46,
+     1728.0,
+     1695.4
+    ],
+    "MAP_MATCH": [
+     14.587,
+     72.347,
+     429.3,
+     1735.2,
+     1666.5
+    ],
+    "ACGI2_NO_STREETS": [
+     13.865,
+     73.217,
+     437.04,
+     1621.2,
+     1673.3
+    ],
+    "ACGI2": [
+     13.776,
+     70.77,
+     419.36,
+     1602.6,
+     1621.5
+    ]
+   },
+   "byPerson": {
+    "LAST_KNOWN": 794.24,
+    "NEAREST": 448.49,
+    "ACGI": 437.14,
+    "CPI": 259.83,
+    "LINEAR": 252.49,
+    "MAP_MATCH": 241.2,
+    "ACGI2_NO_STREETS": 240.48,
+    "ACGI2": 232.68
+   },
+   "tests": {
+    "LAST_KNOWN": {
+     "metres": -561.56,
+     "percent": -70.704,
+     "low": -73.709,
+     "high": -66.674,
+     "p": 1.1921e-16,
+     "closer": 91,
+     "further": 0,
+     "pHolm": 7.1525e-16
+    },
+    "NEAREST": {
+     "metres": -215.81,
+     "percent": -48.12,
+     "low": -52.212,
+     "high": -43.017,
+     "p": 1.1921e-16,
+     "closer": 91,
+     "further": 0,
+     "pHolm": 7.1525e-16
+    },
+    "ACGI": {
+     "metres": -204.47,
+     "percent": -46.773,
+     "low": -50.829,
+     "high": -41.684,
+     "p": 1.1921e-16,
+     "closer": 91,
+     "further": 0,
+     "pHolm": 7.1525e-16
+    },
+    "CPI": {
+     "metres": -27.156,
+     "percent": -10.451,
+     "low": -12.917,
+     "high": -8.2817,
+     "p": 1.3384e-15,
+     "closer": 88,
+     "further": 3,
+     "pHolm": 4.0151e-15
+    },
+    "LINEAR": {
+     "metres": -19.81,
+     "percent": -7.8458,
+     "low": -10.085,
+     "high": -5.8979,
+     "p": 9.6013e-13,
+     "closer": 80,
+     "further": 11,
+     "pHolm": 1.9203e-12
+    },
+    "MAP_MATCH": {
+     "metres": -8.5279,
+     "percent": -3.5356,
+     "low": -5.3782,
+     "high": -1.6527,
+     "p": 5.0316e-06,
+     "closer": 61,
+     "further": 30,
+     "pHolm": 5.0316e-06
+    }
+   }
+  },
+  "withStays": {
+   "gaps": 13830,
+   "onStreets": 5876,
+   "tau": 83.0,
+   "gapsByClass": [
+    3825,
+    3892,
+    3421,
+    1626,
+    1066
+   ],
+   "byClass": {
+    "LAST_KNOWN": [
+     53.678,
+     268.61,
+     1154.0,
+     3095.3,
+     3268.7
+    ],
+    "NEAREST": [
+     33.934,
+     157.12,
+     636.16,
+     1592.4,
+     1812.3
+    ],
+    "ACGI": [
+     12.341,
+     146.75,
+     636.16,
+     1592.4,
+     1812.3
+    ],
+    "CPI": [
+     12.341,
+     77.123,
+     366.07,
+     1214.9,
+     2455.1
+    ],
+    "LINEAR": [
+     12.341,
+     73.409,
+     349.01,
+     1094.5,
+     1760.8
+    ],
+    "MAP_MATCH": [
+     12.77,
+     67.997,
+     328.43,
+     1094.7,
+     1782.4
+    ],
+    "ACGI2_NO_STREETS": [
+     11.885,
+     69.372,
+     326.92,
+     1027.6,
+     1692.0
+    ],
+    "ACGI2": [
+     11.925,
+     66.327,
+     311.79,
+     1014.9,
+     1695.1
+    ]
+   },
+   "byPerson": {
+    "LAST_KNOWN": 878.94,
+    "NEAREST": 487.14,
+    "ACGI": 476.42,
+    "CPI": 358.3,
+    "LINEAR": 307.58,
+    "MAP_MATCH": 302.2,
+    "ACGI2_NO_STREETS": 288.09,
+    "ACGI2": 282.63
+   },
+   "tests": {
+    "LAST_KNOWN": {
+     "metres": -596.32,
+     "percent": -67.845,
+     "low": -71.563,
+     "high": -63.864,
+     "p": 1.1921e-16,
+     "closer": 91,
+     "further": 0,
+     "pHolm": 7.1525e-16
+    },
+    "NEAREST": {
+     "metres": -204.52,
+     "percent": -41.983,
+     "low": -48.425,
+     "high": -35.047,
+     "p": 1.1921e-16,
+     "closer": 91,
+     "further": 0,
+     "pHolm": 7.1525e-16
+    },
+    "ACGI": {
+     "metres": -193.8,
+     "percent": -40.678,
+     "low": -47.175,
+     "high": -33.711,
+     "p": 1.1921e-16,
+     "closer": 91,
+     "further": 0,
+     "pHolm": 7.1525e-16
+    },
+    "CPI": {
+     "metres": -75.677,
+     "percent": -21.121,
+     "low": -23.339,
+     "high": -18.821,
+     "p": 1.317e-16,
+     "closer": 90,
+     "further": 1,
+     "pHolm": 7.1525e-16
+    },
+    "LINEAR": {
+     "metres": -24.951,
+     "percent": -8.112,
+     "low": -10.108,
+     "high": -6.4554,
+     "p": 1.0772e-14,
+     "closer": 82,
+     "further": 9,
+     "pHolm": 2.1545e-14
+    },
+    "MAP_MATCH": {
+     "metres": -19.57,
+     "percent": -6.476,
+     "low": -8.4571,
+     "high": -4.787,
+     "p": 3.9132e-10,
+     "closer": 70,
+     "further": 21,
+     "pHolm": 3.9132e-10
+    }
+   }
+  }
+ },
+ "repeats": [
+  {
+   "seed": 2,
+   "gaps": 12422,
+   "byPerson": {
+    "LINEAR": 235.42,
+    "MAP_MATCH": 225.55,
+    "ACGI2": 210.42
+   }
+  },
+  {
+   "seed": 3,
+   "gaps": 12341,
+   "byPerson": {
+    "LINEAR": 228.85,
+    "MAP_MATCH": 219.62,
+    "ACGI2": 209.24
+   }
+  },
+  {
+   "seed": 4,
+   "gaps": 12447,
+   "byPerson": {
+    "LINEAR": 241.25,
+    "MAP_MATCH": 231.52,
+    "ACGI2": 218.03
+   }
+  }
+ ],
+ "leaveOut": {
+  "points": 20006,
+  "tau": 83.0,
+  "longShare": 0.76957,
+  "mae": {
+   "LAST_KNOWN": 1299.2,
+   "NEAREST": 427.03,
+   "ACGI": 420.75,
+   "CPI": 377.94,
+   "LINEAR": 363.1,
+   "MAP_MATCH": 359.86,
+   "ACGI2_NO_STREETS": 344.87,
+   "ACGI2": 341.81
+  },
+  "median": {
+   "LAST_KNOWN": 101.9,
+   "NEAREST": 36.583,
+   "ACGI": 30.097,
+   "CPI": 35.977,
+   "LINEAR": 29.364,
+   "MAP_MATCH": 28.228,
+   "ACGI2_NO_STREETS": 27.765,
+   "ACGI2": 26.78
+  }
+ }
+}

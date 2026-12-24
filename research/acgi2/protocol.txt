@@ -1,0 +1,11 @@
+ACGI-2, locked before the held-out people were looked at
+time: 2026-12-24 18:51:55 UTC
+data: Geolife 1.3, 182 people. Design: even ids (91). Held out: odd ids (91). Streets: tracks of the design people only.
+sparse copies: visible gaps lognormal, median 59 s, mean 2,806 s (Table I of the ICITEE 2026 paper), seed 1. At most 60 gaps per person and length class.
+sets: "observed" = only gaps inside continuous recording (holes <= 5 min). "withstays" = a hole that starts and ends within 100 m and lasts <= 12 h counts as a stay.
+error of a gap: mean distance (haversine) at up to 20 evenly spread hidden times. Ends further apart than 100 km are left out.
+method: geometric median, equal weights, of four journeys: straight line and street way, each at even speed and at the speeds seen next to the gap. No streets: the first two only.
+settings: {'still': 0.5, 'window': 600, 'span': 10, 'fast': 60, 'theta': 120, 'rad': 150, 'tmax': 3, 'ratio': 2.0, 'wt': 2.0, 'hole': 0.7, 'use': ('sides', 'memory', 'trails'), 'stale': True}
+weights: {'line': 1, 'line sides': 1, 'way': 1, 'way bent': 1}
+primary: mean over people of their mean gap error, set "observed", ACGI-2 against straight line and against map matching. Wilcoxon signed-rank over people, Holm over all comparisons, 95% interval from 10,000 resamples of people.
+secondary: set "withstays"; length classes; the 20% leave-out protocol of the paper; variant without streets.

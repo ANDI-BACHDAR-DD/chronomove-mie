@@ -114,9 +114,9 @@ export default async function TrajectoryPage({ params }: PageProps<"/dashboard/t
           <h2 id="runs" className="text-2xl font-bold tracking-tight">Hidden and brought back</h2>
           <ErrorTable rows={summarize(t.runs)} caption="Mean error of hidden points on the move" />
           <div role="region" aria-label="Tests against each method" tabIndex={0} className="relative overflow-x-auto">
-            <table className="w-full min-w-160 text-left">
-              <caption className="pb-3 text-left"><b>Is ACGI different?</b> <span className="text-muted">Wilcoxon signed-rank test over the gaps with movement in them, and Cliff&apos;s delta. A delta below zero means that ACGI is closer.</span></caption>
-              <thead><tr className="border-y text-sm text-muted"><th scope="col" className="py-2 pr-4 font-medium">Points hidden</th>{BASELINES.map((b) => <th key={b} scope="col" className="py-2 pr-4 font-medium">Against {METHOD_NAME[b].toLowerCase()}</th>)}</tr></thead>
+            <table className="w-full min-w-200 text-left">
+              <caption className="pb-3 text-left"><b>Is ACGI-2 different?</b> <span className="text-muted">Wilcoxon signed-rank test over the gaps with movement in them, and Cliff&apos;s delta. A delta below zero means that ACGI-2 is closer.</span></caption>
+              <thead><tr className="border-y text-sm text-muted"><th scope="col" className="py-2 pr-4 font-medium">Points hidden</th>{BASELINES.map((b) => <th key={b} scope="col" className="py-2 pr-4 font-medium">Against {b === "ACGI" ? METHOD_NAME[b] : METHOD_NAME[b].toLowerCase()}</th>)}</tr></thead>
               <tbody>
                 {t.runs.map((run) => (
                   <tr key={run.id} className="border-b align-top">

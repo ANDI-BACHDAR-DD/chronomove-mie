@@ -126,7 +126,11 @@ Module E: 3D Hägerstrand Space-Time Cube & Causal "What-If" Urban Simulator
 - `src/lib/lab` and `src/lib/geo` know no database and no React, so they run in the browser, the tests and the script. The lab of phase 2 has to call `benchmark()` and `reconstruct()` from there.
 - Longitude comes first everywhere (`LngLat`), as in GeoJSON and PostGIS.
 - Tests compare one value per gap, only of points on the move. Direction comes from `r` (ranks), not from the mean difference: the two can disagree.
-- `ACGI` in `reconstruct.ts` holds the thresholds. They are not tuned on the benchmark. If they ever are, tune and judge on different trajectories.
+- `ACGI` is the method of the ICITEE 2026 paper and stays exactly that: straight line up to the median gap, nearest point beyond it. Improvements go into `ACGI2`.
+- `ACGI2` exists twice: `src/lib/lab/reconstruct.ts` and `research/acgi2/acgi2.py`. Change both, run `python research/acgi2/parity.py`, and the test compares them.
+- The settings of `ACGI2` were chosen on the 91 even-numbered people of Geolife and tried on the 91 odd-numbered ones. Those have now been looked at. A new version needs new people (another dataset) for an honest test, or has to say that it reused these.
+- `research/acgi2/results.json` is written by `evaluate.py` and read by the pages (`src/lib/lab/real-gps.ts`). Never edit it. Geolife itself must not be committed.
+- On the simulated days ACGI-2 only draws with map matching. Say so, and do not tune it on them.
 - `test/fixtures/reference.json` comes from SciPy through `scripts/reference.py`.
 - Colours belong to ways of travelling (`src/components/mode.tsx`), each with a stroke of its own. Yellow is only for the chosen moment and for points that were seen.
 - The length of a trajectory that a page shows is `total_distance_m`, measured by PostGIS on the ellipsoid. `haversine()` works on a sphere and differs by up to 0.5%: use it for errors and shares of a way, not for a length next to the other one.
