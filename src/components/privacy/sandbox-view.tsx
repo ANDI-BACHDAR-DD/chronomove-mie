@@ -68,9 +68,9 @@ export function SandboxView({ city, label, simulated, points, places, streets, c
   const single = singleRisk(setup.epsilon * (setup.adaptive ? LEVEL.RESIDENTIAL : 1));
 
   return (
-    <div className="space-y-14">
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <div className="space-y-7">
+    <div className="space-y-12">
+      <div className="grid items-start gap-5 xl:grid-cols-[21rem_minmax(0,1fr)]">
+        <div className="panel space-y-7 p-6">
           <div>
             <label htmlFor="epsilon" className="flex items-baseline justify-between font-semibold">Privacy budget ε <output htmlFor="epsilon" className="num text-2xl font-bold">{setup.epsilon}<span className="ml-1 text-sm font-normal text-muted">per m</span></output></label>
             <input id="epsilon" type="range" min={0} max={STEPS} value={stepOf(setup.epsilon)} aria-valuetext={`${setup.epsilon} per metre`} onChange={(e) => setSetup({ ...setup, epsilon: epsilonAt(Number(e.target.value)) })} className="slider slider-plain mt-1 w-full" />
@@ -81,24 +81,24 @@ export function SandboxView({ city, label, simulated, points, places, streets, c
           <Segments legend="What is sent" name="reporting" options={REPORTING.map((r) => [r, r === "EACH_POINT" ? "Each point" : "Once per place"] as const)} value={setup.reporting} onChange={(v) => setSetup({ ...setup, reporting: v })} hint={REPORTING_HINT[setup.reporting]} />
           <Button variant="outline" onClick={() => setDraw((draw + 1) % DRAWS)}><Shuffle aria-hidden />Draw other noise</Button>
         </div>
-        <div className="min-w-0">
-          <div className="relative isolate h-[26rem] overflow-hidden rounded bg-ground lg:h-[34rem]">
+        <div className="panel min-w-0 p-3 pb-6 sm:p-4 sm:pb-6">
+          <div className="relative isolate h-[28rem] overflow-hidden rounded-3xl bg-ground lg:h-[38rem]">
             {drawable ? <PrivacyMap scene={scene} /> : <Drawing scene={scene} streets={streets} />}
           </div>
-          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 px-3 text-sm">
             <Key d={<path d="M1 6H33" stroke="var(--color-ink)" strokeWidth="3" />}>True way of {label}</Key>
             <Key d={<><circle cx="8" cy="6" r="3" fill={SENT} /><circle cx="18" cy="4" r="3" fill={SENT} /><circle cx="27" cy="8" r="3" fill={SENT} /></>}>What is sent</Key>
             <Key d={<path d="M1 6H33" stroke={SENT} strokeWidth="1.6" strokeDasharray="5 3" />}>95% of the reports from a stay</Key>
             {scene.home && <Key d={<circle cx="17" cy="6" r="4" fill="#fff" stroke="var(--color-ink)" strokeWidth="3" />}>Home</Key>}
             {scene.guess && <Key d={<><circle cx="17" cy="6" r="5" fill="#fff" stroke="var(--color-danger)" strokeWidth="2" /><circle cx="17" cy="6" r="2" fill="var(--color-danger)" /></>}>Where an attacker looks for it</Key>}
           </ul>
-          <p className="mt-3">{off === null ? (simulated ? "This day does not begin and end at a home, so there is none to find. Choose ZRH-01, ZRH-02, ZRH-04, JOG-01 or JOG-03 to see the attack." : "Nothing is known about a home in this track, so no attack is shown.") : <>With this noise, the attacker is <b className="num">{metres(off)}</b> away from the home{off <= HIT_M ? <b className="text-danger">, on the right block</b> : ", on the wrong block"}.</>}</p>
+          <p className="mt-3 px-3">{off === null ? (simulated ? "This day does not begin and end at a home, so there is none to find. Choose ZRH-01, ZRH-02, ZRH-04, JOG-01 or JOG-03 to see the attack." : "Nothing is known about a home in this track, so no attack is shown.") : <>With this noise, the attacker is <b className="num">{metres(off)}</b> away from the home{off <= HIT_M ? <b className="text-danger">, on the right block</b> : ", on the wrong block"}.</>}</p>
         </div>
       </div>
 
-      <section aria-labelledby="tradeoff" className="space-y-6">
+      <section aria-labelledby="tradeoff" className="panel space-y-8 p-6 sm:p-8">
         <div>
-          <h2 id="tradeoff" className="text-2xl font-bold tracking-tight">What it protects, and what it costs</h2>
+          <h2 id="tradeoff" className="text-3xl font-bold">What it protects, and what it costs</h2>
           <p className="mt-3 max-w-[74ch]">The attacker takes the reports of the first and last ten minutes of a day and looks in the middle of them. A home counts as found when that is within {HIT_M} m. Tried with {DRAWS} draws of noise on the five simulated days of {CITY_NAME[city]}, of which {city === "ZRH" ? "three" : "two"} begin and end at a home.</p>
         </div>
         <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
@@ -115,8 +115,8 @@ export function SandboxView({ city, label, simulated, points, places, streets, c
             <SaveSetting city={city} setup={setup} busy={busy} saved={saved} onOpen={setSetup} />
           </div>
         </div>
-        <details className="rounded border">
-          <summary className="px-4 py-2.5 font-medium">Show the numbers behind the curves</summary>
+        <details className="rounded-3xl bg-ground">
+          <summary className="px-6 py-3.5 font-semibold">Show the numbers behind the curves</summary>
           <div role="region" aria-label="Numbers behind the curves" tabIndex={0} className="overflow-x-auto border-t p-4">
             <table className="w-full min-w-190 text-left text-sm">
               <thead><tr className="border-b text-muted"><th scope="col" className="py-1.5 pr-4 font-medium">ε per metre</th>{curves.map((c) => <th key={curveName(c)} scope="col" className="py-1.5 pr-4 font-medium">{curveName(c)}</th>)}</tr></thead>
@@ -127,7 +127,7 @@ export function SandboxView({ city, label, simulated, points, places, streets, c
       </section>
 
       <section aria-labelledby="promise" className="max-w-[76ch] space-y-4">
-        <h2 id="promise" className="text-2xl font-bold tracking-tight">What is promised</h2>
+        <h2 id="promise" className="text-3xl font-bold">What is promised</h2>
         {setup.adaptive
           ? <p>With adaptive noise, <b>the mathematical promise is gone</b>. The amount of noise depends on where someone really is, so a report far from everything gives away that they were in a quiet quarter. In the chart it does better, but against this one attack only. Elastic metrics (Chatzikokolakis and others, 2015) repair this by building the surroundings into the promise itself.</p>
           : <p>For any two places 100 m apart, a single report is at most <b className="num">{Math.exp(setup.epsilon * 100).toFixed(setup.epsilon * 100 < 2 ? 2 : 1)} times</b> as likely from one as from the other, whatever the attacker already knows. That is ε-geo-indistinguishability (Andrés and others, 2013).</p>}

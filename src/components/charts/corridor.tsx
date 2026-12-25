@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { frame, pathOf, scaleBar, type Frame } from "@/lib/charts/plan";
 import type { Mode, PlaceCategory, PointMode } from "@/lib/dataset/modes";
 import type { LngLat } from "@/lib/geo/coords";
+import { cn } from "@/lib/utils";
 import { strokeOf } from "../mode";
 
 export type PlanPlace = { name: string; category: PlaceCategory; at: LngLat; salience: number };
@@ -11,17 +12,18 @@ export type PlanTrack = { label: string; runs: { mode: PointMode; line: LngLat[]
 type Props = {
   streets: LngLat[][]; zones?: PlanZone[]; places?: PlanPlace[]; tracks?: PlanTrack[]; label: string;
   width?: number; maxHeight?: number; /** What the drawing has to show. Everything else may be cut off at its edge. */ focus?: LngLat[]; children?: (f: Frame) => ReactNode;
+  /** On the night-blue ground of the landing page. */ dark?: boolean;
 };
 
 /** A corridor from above, drawn from the data alone. */
-export function Corridor({ streets, zones = [], places = [], tracks = [], label, width = 640, maxHeight = 620, focus, children }: Props) {
+export function Corridor({ streets, zones = [], places = [], tracks = [], label, width = 640, maxHeight = 620, focus, dark = false, children }: Props) {
   const f = frame(focus ?? [...streets.flat(), ...tracks.flatMap((t) => t.runs.flatMap((r) => r.line))], { width, maxHeight, margin: 24 });
   const bar = scaleBar(f);
   return (
-    <svg viewBox={`0 0 ${f.width} ${f.height}`} className="h-auto w-full bg-ground" role="img" aria-label={label}>
-      {zones.map((z) => <path key={z.name} d={`${pathOf(f, z.ring)}Z`} fill="#dbe3ec" />)}
-      {streets.map((line, i) => <path key={i} d={pathOf(f, line)} fill="none" stroke="#fff" strokeWidth="5" strokeLinejoin="round" />)}
-      {streets.map((line, i) => <path key={i} d={pathOf(f, line)} fill="none" stroke="#b4bfcd" strokeWidth="1.2" strokeLinejoin="round" />)}
+    <svg viewBox={`0 0 ${f.width} ${f.height}`} className={cn("h-auto w-full rounded-3xl", dark ? "bg-night-soft" : "bg-ground")} role="img" aria-label={label}>
+      {zones.map((z) => <path key={z.name} d={`${pathOf(f, z.ring)}Z`} fill="#d5e0ef" />)}
+      {streets.map((line, i) => <path key={i} d={pathOf(f, line)} fill="none" stroke={dark ? "#2b3868" : "#fff"} strokeWidth="5" strokeLinejoin="round" />)}
+      {streets.map((line, i) => <path key={i} d={pathOf(f, line)} fill="none" stroke={dark ? "#3f4d80" : "#aebbd2"} strokeWidth="1.2" strokeLinejoin="round" />)}
       {tracks.map((t) => t.runs.map((run, i) => <path key={`${t.label}-${i}`} d={pathOf(f, run.line)} {...strokeOf(run.mode, 1.1)} />))}
       {children?.(f)}
       {named(f, places).map(({ place, x, y, side }) => (
@@ -31,8 +33,8 @@ export function Corridor({ streets, zones = [], places = [], tracks = [], label,
         </g>
       ))}
       <g transform={`translate(${f.width - bar.pixels - 14} ${f.height - 14})`}>
-        <path d={`M0 -5V0H${bar.pixels}V-5`} fill="none" stroke="var(--color-ink)" strokeWidth="1.500" />
-        <text x={bar.pixels / 2} y={-6} textAnchor="middle" fontSize="12.500" fill="var(--color-ink)">{bar.metres >= 1000 ? `${bar.metres / 1000} km` : `${bar.metres} m`}</text>
+        <path d={`M0 -5V0H${bar.pixels}V-5`} fill="none" stroke={dark ? "#b4bfdd" : "var(--color-ink)"} strokeWidth="1.500" />
+        <text x={bar.pixels / 2} y={-6} textAnchor="middle" fontSize="12.500" fill={dark ? "#b4bfdd" : "var(--color-ink)"}>{bar.metres >= 1000 ? `${bar.metres / 1000} km` : `${bar.metres} m`}</text>
       </g>
     </svg>
   );

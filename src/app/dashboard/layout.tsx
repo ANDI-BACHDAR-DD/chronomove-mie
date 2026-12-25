@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { DashboardNav } from "@/components/dashboard-nav";
-import { Logo } from "@/components/logo";
 import { SignOut } from "@/components/sign-out";
 import { SiteFooter } from "@/components/site-footer";
 import { requireMember } from "@/lib/auth";
@@ -8,17 +7,12 @@ import { requireMember } from "@/lib/auth";
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const { profile } = await requireMember();
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5 sm:px-8">
-          <Logo href="/dashboard" />
-          <span className="ml-auto hidden truncate text-muted sm:block">{profile.fullName}</span>
-          <span className="ml-auto sm:ml-0"><SignOut /></span>
-        </div>
-        <DashboardNav />
-      </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8">{children}</main>
-      <SiteFooter />
+    <div className="bg-[linear-gradient(#d3e4fb,var(--color-canvas)_34rem)] bg-no-repeat lg:flex">
+      <DashboardNav account={<div className="flex items-center justify-between gap-3 border-t pt-4"><p className="truncate text-muted">{profile.fullName}</p><SignOut /></div>} />
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+        <main className="mx-auto w-full max-w-[84rem] flex-1 px-5 py-8 sm:px-8 lg:py-12 lg:pr-10 lg:pl-6">{children}</main>
+        <SiteFooter wide />
+      </div>
     </div>
   );
 }

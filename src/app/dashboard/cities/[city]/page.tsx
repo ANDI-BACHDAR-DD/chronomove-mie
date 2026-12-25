@@ -9,6 +9,7 @@ import { CATEGORY_NAME, MODES, PLACE_CATEGORIES } from "@/lib/dataset/modes";
 import { CITY_NAME, cityOf, dayIn, duration, kilometres } from "@/lib/format";
 import { summarize } from "@/lib/lab/summary";
 import { sampleRuns, viewCity } from "@/lib/workspace";
+import { PageHeader } from "@/components/ui/page-header";
 
 export async function generateMetadata({ params }: PageProps<"/dashboard/cities/[city]">): Promise<Metadata> {
   const city = cityOf((await params).city);
@@ -25,19 +26,16 @@ export default async function CityPage({ params }: PageProps<"/dashboard/cities/
   const { area, streets, zones, places, trajectories } = view;
   const modes = MODES.filter((m) => trajectories.some((t) => t.mode === m));
   return (
-    <div className="space-y-14">
-      <header>
-        <h1 className="text-4xl font-bold tracking-tight">{area.name}</h1>
-        <p className="mt-3 max-w-[70ch] text-lg text-muted">{area.description}</p>
-      </header>
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <figure>
+    <div className="space-y-10">
+      <PageHeader title={area.name}>{area.description}</PageHeader>
+      <div className="grid items-start gap-5 xl:grid-cols-2">
+        <figure className="panel p-4 sm:p-6">
           <Corridor streets={streets} zones={zones} places={places.filter((p) => p.category !== "HOME")} tracks={trajectories.map((t) => ({ label: t.label, runs: [{ mode: t.mode, line: t.line }] }))} label={`Plan of the ${area.name} with ${trajectories.length} trajectories and ${places.length} places`} maxHeight={760} />
           <figcaption className="mt-3"><ModeLegend modes={modes} /></figcaption>
         </figure>
-        <section aria-labelledby="who">
-          <h2 id="who" className="text-2xl font-bold tracking-tight">Trajectories</h2>
-          <ul className="mt-4 divide-y border-y">
+        <section aria-labelledby="who" className="panel p-6 sm:p-8">
+          <h2 id="who" className="text-3xl font-bold">Trajectories</h2>
+          <ul className="mt-3 divide-y">
             {trajectories.map((t) => (
               <li key={t.id}>
                 <Link href={`/dashboard/trajectories/${t.id}`} className="group block py-4">
@@ -51,8 +49,8 @@ export default async function CityPage({ params }: PageProps<"/dashboard/cities/
         </section>
       </div>
       <section><ErrorTable rows={summarize(runs).filter((r) => r.city === city)} caption="Mean error of hidden points on the move" /></section>
-      <section aria-labelledby="places">
-        <h2 id="places" className="text-2xl font-bold tracking-tight">Places and zones</h2>
+      <section aria-labelledby="places" className="panel p-6 sm:p-8">
+        <h2 id="places" className="text-3xl font-bold">Places and zones</h2>
         <p className="mt-2 max-w-[70ch] text-muted">From OpenStreetMap. A stay is given to the place within 60 m, else to the zone it lies in, else to the closest place within 400 m. How well known a place is comes from its importance in Nominatim, on a scale from 0 to 1.</p>
         <div className="mt-5 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {PLACE_CATEGORIES.map((category) => (

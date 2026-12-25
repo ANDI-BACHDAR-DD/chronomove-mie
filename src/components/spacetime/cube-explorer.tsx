@@ -81,37 +81,39 @@ export function CubeExplorer({ people, cube, places, streets, bounds }: { city: 
 
   return (
     <div className="space-y-12">
-      <div>
-        <div className="mb-5 flex flex-wrap items-end gap-x-8 gap-y-5">
-          {drawable && <Segments legend="Show" name="show" options={[["PATHS", "Days"], ["FLOWS", "Trips"]]} value={show} onChange={setShow} className="w-full sm:w-52" />}
-          {show === "PATHS" && drawable && <Segments legend="Lines" name="trail" options={TRAILS} value={trail} onChange={setTrail} className="w-full sm:w-72" />}
+      <div className="panel p-3 pb-6 sm:p-4 sm:pb-6">
+        <div className="relative">
+        <div className="mb-3 flex flex-wrap items-center gap-3 lg:absolute lg:top-4 lg:left-4 lg:z-10 lg:mb-0">
+          {drawable && <Segments quiet legend="Show" name="show" options={[["PATHS", "Days"], ["FLOWS", "Trips"]]} value={show} onChange={setShow} className="w-full rounded-full sm:w-48 lg:shadow-float" />}
+          {show === "PATHS" && drawable && <Segments quiet legend="Lines" name="trail" options={TRAILS} value={trail} onChange={setTrail} className="w-full rounded-full sm:w-72 lg:shadow-float" />}
           {drawable && (
             <div role="group" aria-label="Look at it" className="flex flex-wrap gap-2">
-              {([["TILTED", "Tilted"], ["ABOVE", "From above"], ["SIDE", "From the south"]] as const).map(([name, text]) => <Button key={name} variant="outline" size="sm" onClick={() => setAngle({ name, asked: angle.asked + 1 })}>{text}</Button>)}
+              {([["TILTED", "Tilted"], ["ABOVE", "From above"], ["SIDE", "From the south"]] as const).map(([name, text]) => <Button key={name} variant="outline" size="sm" className="h-10 lg:shadow-float" onClick={() => setAngle({ name, asked: angle.asked + 1 })}>{text}</Button>)}
             </div>
           )}
         </div>
-        <div className={cn("relative isolate overflow-hidden rounded bg-ground", drawable ? "h-[34rem] lg:h-[42rem]" : "p-4")}>
+        <div className={cn("relative isolate overflow-hidden rounded-3xl bg-ground", drawable ? "h-[34rem] lg:h-[46rem]" : "p-4")}>
           {drawable ? <CubeMap scene={scene} streets={streets} bounds={bounds} angle={angle} /> : (
             <div className="mx-auto max-w-2xl"><CubeDrawing cube={{ ...cube, paths: cube.paths.filter((p) => shown.some((s) => s.label === p.label)) }} time={time} turn={turn} from={day[0]} to={day[1]} /></div>
           )}
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 px-3">
           <Button variant="outline" size="icon" aria-label={playing ? "Pause" : "Play the day"} onClick={() => { if (!playing && time >= day[1]) setTime(day[0]); setPlaying(!playing); }}>{playing ? <Pause aria-hidden /> : <Play aria-hidden />}</Button>
-          <label htmlFor="moment" className="flex min-w-64 flex-1 items-center gap-3"><span className="w-28 shrink-0">Time <b className="num text-lg">{clock(time)}</b></span>
+          <label htmlFor="moment" className="flex min-w-64 flex-1 items-center gap-3"><b className="num w-16 shrink-0 text-2xl tracking-tight"><span className="sr-only">Time </span>{clock(time)}</b>
             <input id="moment" type="range" min={day[0]} max={day[1]} step={60} value={time} aria-valuetext={clock(time)} onChange={(e) => { setPlaying(false); setTime(Number(e.target.value)); }} className="slider flex-1" />
           </label>
           {!drawable && <label htmlFor="cube-turn" className="flex min-w-52 items-center gap-3">Turn<input id="cube-turn" type="range" min={-180} max={180} step={2} value={turn} aria-valuetext={`${turn} degrees`} onChange={(e) => setTurn(Number(e.target.value))} className="slider slider-plain flex-1" /></label>}
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-3">
           <ModeLegend modes={modes} stays={show === "PATHS"} />
           <p className="text-sm text-muted">{drawable ? "Drag to move. Hold the right button or Ctrl to turn, on a phone use two fingers." : "This browser cannot draw in 3D (WebGL), so this is a flat drawing without the street map."}</p>
         </div>
       </div>
 
       <fieldset>
-        <legend className="mb-3 text-2xl font-bold tracking-tight">Who is in it</legend>
-        <div className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
+        <legend className="mb-5 text-3xl font-bold">Who is in it</legend>
+        <div className="panel grid p-6 gap-x-8 gap-y-1 sm:grid-cols-2">
           {people.map((p) => (
             <label key={p.id} className="flex cursor-pointer items-start gap-3 py-1.5">
               <input type="checkbox" checked={!hidden.includes(p.id)} disabled={shown.length === 1 && shown[0] === p} onChange={() => { setHidden(hidden.includes(p.id) ? hidden.filter((h) => h !== p.id) : [...hidden, p.id]); setChosen(null); }} className="mt-1 size-4.5 shrink-0 accent-ink" />
@@ -123,17 +125,17 @@ export function CubeExplorer({ people, cube, places, streets, bounds }: { city: 
 
       <section aria-labelledby="together" className="space-y-5">
         <div>
-          <h2 id="together" className="text-2xl font-bold tracking-tight">Together in time and space</h2>
+          <h2 id="together" className="text-3xl font-bold">Together in time and space</h2>
           <p className="mt-3 max-w-[74ch]">Hägerstrand called it a bundle: paths that run side by side because people are at one place at the same time. In the cube, a grey shade marks them. All days are laid on top of each other by the time of day.</p>
         </div>
         <Segments legend="Counts as together within" name="reach" options={REACH.map((m) => [String(m), `${m} m`] as const)} value={String(reach)} onChange={(v) => { setReach(Number(v)); setChosen(null); }} className="sm:w-80" />
         {meetings.length === 0 ? <p className="text-muted">Nobody is within {reach} m of anybody else for five minutes or more.{reach < 500 && " Try a wider circle."}</p> : (
-          <ul className="max-w-3xl divide-y border-y">
+          <ul className="panel max-w-4xl divide-y overflow-hidden">
             {meetings.map((m) => {
               const here = chosen !== null && m.from === chosen.from && m.who.join() === chosen.who.join();
               return (
                 <li key={`${m.from}-${m.who.join()}`}>
-                  <button type="button" aria-pressed={here} onClick={() => { setPlaying(false); setChosen(here ? null : m); if (!here) { setTime(m.to); setShow("PATHS"); } }} className={cn("grid w-full gap-x-6 px-2 py-2.5 text-left sm:grid-cols-[9rem_minmax(0,1fr)_auto]", here ? "bg-ground" : "hover:bg-ground")}>
+                  <button type="button" aria-pressed={here} onClick={() => { setPlaying(false); setChosen(here ? null : m); if (!here) { setTime(m.to); setShow("PATHS"); } }} className={cn("grid w-full gap-x-6 px-6 py-3.5 text-left sm:grid-cols-[9rem_minmax(0,1fr)_auto]", here ? "bg-ground" : "hover:bg-ground")}>
                     <span className="num text-muted">{clock(m.from)} to {clock(m.to)}</span>
                     <span><b className="font-semibold">{new Intl.ListFormat("en").format(m.who)}</b>, {placeOf(m)}</span>
                     <span className="num">{duration(m.to - m.from)}</span>
@@ -147,10 +149,10 @@ export function CubeExplorer({ people, cube, places, streets, bounds }: { city: 
 
       <section aria-labelledby="trips" className="space-y-5">
         <div>
-          <h2 id="trips" className="text-2xl font-bold tracking-tight">From where to where</h2>
+          <h2 id="trips" className="text-3xl font-bold">From where to where</h2>
           <p className="mt-3 max-w-[74ch]">{plural(trips.length, "trip")} between stays of ten minutes or more. Places and modes were found from positions and times, as under Activities, so they carry the same mistakes.{drawable && <> Choose &ldquo;Trips&rdquo; above to see them as arcs.</>}</p>
         </div>
-        <div role="region" aria-label="Trips" tabIndex={0} className="relative overflow-x-auto">
+        <div role="region" aria-label="Trips" tabIndex={0} className="sheet">
           <table className="w-full min-w-170 text-left">
             <thead><tr className="border-y text-sm text-muted">{["Who", "Leaves", "From", "To", "By", "Way"].map((h) => <th key={h} scope="col" className="py-2 pr-4 font-medium">{h}</th>)}</tr></thead>
             <tbody>{trips.map((t) => (

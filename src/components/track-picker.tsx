@@ -15,8 +15,8 @@ export function TrackPicker({ choices, chosen, path, className }: { choices: Tra
   const open = (id: string) => leave(() => router.push(`${path}?t=${id}`, { scroll: false }));
   return (
     <div aria-busy={leaving} className={cn("flex flex-wrap gap-3 transition-opacity", leaving && "opacity-60", className)}>
-      <div role="group" aria-label="City" className="grid w-full grid-cols-2 rounded border border-[#7d8a96] p-0.5 sm:w-64">
-        {CITIES.map((c: City) => <button key={c} type="button" aria-pressed={c === chosen.city} onClick={() => c !== chosen.city && open(choices.find((x) => x.city === c)!.id)} className={cn("h-9 rounded-[3px] font-semibold", c === chosen.city ? "bg-ink text-white" : "hover:bg-ground")}>{CITY_NAME[c]}</button>)}
+      <div role="group" aria-label="City" className="seg w-full grid-cols-2 sm:w-72">
+        {CITIES.map((c: City) => <button key={c} type="button" aria-pressed={c === chosen.city} onClick={() => c !== chosen.city && open(choices.find((x) => x.city === c)!.id)} className={cn("seg-item", c === chosen.city && "seg-on")}>{CITY_NAME[c]}</button>)}
       </div>
       <label className="min-w-0 flex-1 sm:min-w-72"><span className="sr-only">Trajectory</span>
         <select value={chosen.id} onChange={(e) => open(e.target.value)} className={cn(controlStyles, "h-11")}>

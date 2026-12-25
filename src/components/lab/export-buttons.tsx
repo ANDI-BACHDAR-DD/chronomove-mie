@@ -39,8 +39,8 @@ export function ExportButtons({ track, view, about }: { track: Track; view: LabV
         {about.simulated && <Button variant="outline" onClick={() => copy("link", window.location.href)}>{copied === "link" ? <Check aria-hidden /> : <Link2 aria-hidden />}Copy link</Button>}
       </div>
       <p role="status" className="text-sm text-muted">{copied === "table" ? "The table is on your clipboard. It needs the package booktabs." : copied === "link" ? "The link opens this trajectory with the same points hidden." : copied === "failed" ? "The browser did not allow copying. Open the table below and copy it by hand." : "The GeoJSON file holds the recorded line, the points that were left and one line for each method. The CSV file has one row for each point."}</p>
-      <details className="rounded border">
-        <summary className="px-4 py-2.5 font-medium">Show the LaTeX table</summary>
+      <details className="overflow-hidden rounded-3xl bg-ground">
+        <summary className="px-6 py-3.5 font-semibold">Show the LaTeX table</summary>
         <pre tabIndex={0} className="overflow-x-auto border-t bg-ground p-4 font-mono text-sm">{latex}</pre>
       </details>
     </div>

@@ -59,6 +59,15 @@ export function buildExample(trajectories: readonly PackedTrajectory[]): string 
   return toGpx(unpack(day).map((p) => ({ t: Date.parse(p.timestamp) / 1000, at: [p.lng, p.lat] as LngLat, ele: p.ele })), `${day.title} (simulated)`);
 }
 
+/** Three simulated people in one table, as an Indonesian data portal might hand it out: day and clock apart, day before month. */
+export function buildTableExample(trajectories: readonly PackedTrajectory[]): string {
+  const rows = trajectories.filter((t) => ["JOG-01", "JOG-02", "JOG-04"].includes(t.label)).flatMap((t) => unpack(t).map((p) => {
+    const local = new Date(Date.parse(p.timestamp) + 7 * 3_600_000).toISOString();
+    return [t.label, `${local.slice(8, 10)}/${local.slice(5, 7)}/${local.slice(0, 4)}`, local.slice(11, 19), p.lat, p.lng, p.ele].join(",");
+  }));
+  return `id_pengguna,tanggal,jam,lintang,bujur,ketinggian\n${rows.join("\n")}\n`;
+}
+
 /** The five people of a city, ready for the privacy sandbox. */
 export const residentsOf = (city: City, trajectories: readonly PackedTrajectory[]): Prepared[] =>
   trajectories.filter((t) => t.city === city).map((t) => prepare({ label: t.label, points: toTrack(unpack(t)) }, placesOf(city)));

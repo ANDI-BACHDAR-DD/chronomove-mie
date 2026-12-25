@@ -2,7 +2,7 @@ import { ACGI2 } from "@/lib/lab/reconstruct";
 
 /** What the five methods do, in the order of the tables. */
 export const MethodNotes = () => (
-  <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
+  <dl className="panel grid p-6 sm:p-8 gap-x-10 gap-y-5 sm:grid-cols-2">
     {[
       ["Straight line", "From the last point seen to the next one, at an even speed."],
       ["Nearest point", "Whichever of the two points is closer in time. This is how call records are often read."],

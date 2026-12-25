@@ -160,3 +160,11 @@ Module E: 3D Hägerstrand Space-Time Cube & Causal "What-If" Urban Simulator
 - The numbers of the research brief come from `briefNumbers()`. Never type one into the page. The tables on the simulator in the README are from the same functions: change them together.
 - A function that a server page calls must not be exported from a `"use client"` file.
 - Gemini gets the plain sentences to retell, not loose facts: with those it joined the metres before a change of mode with the minutes after it, and every single number was right. A step has one distance, and at a change the numbers belong to the way from there on.
+- Tables (CSV, XLSX): `src/lib/import/table.ts` reads cells, `columns.ts` guesses what they mean, `time.ts` reads dates, `people.ts` makes a GPS track. All errors a person can cause are `ImportError`. Tables are read in `src/components/tables/desk.worker.ts`, never on the page and never on the server.
+- Phone records: `src/lib/phone`, without a database, React or `fetch`. `desk.ts` is the only entrance and keeps the rows inside the worker. **No row, no name and no result of a phone record may be sent anywhere**: no server action, no log, no AI, no saved copy.
+- "ACGI-2 with habits" (`MIX` in `fill.ts`) is an experiment, designed on simulated files. The page and the README say so. Its two constants are choices: do not tune them on the example.
+- Homes and flows of fewer than `k` people are held back. The default stays 5.
+- `public/examples/**` is written by `npm run dataset`, and `test/fixtures/tracks.xlsx` by `scripts/fixtures-xlsx.py`. Never edit them. The numbers on phone records in the README come from the example files: after changing the simulation or `src/lib/phone`, change them too.
+- Look: the sky is the background because height is time. `skyAt()` in `src/lib/charts/sky.ts` gives its colours for a minute of the day, and it is only used behind a space-time cube, at the head of the workspace and at sign-in. White panels (`panel`, `sheet`) on `canvas`, pills for what can be pressed (`seg`, `Button`), `night` once on the landing page. Every page of the workspace starts with `PageHeader`.
+- The small pictures on tiles (`src/components/minis.tsx`) are drawn from the site's own data. Never put a decorative chart there.
+- Pictures were checked at 390, 1280 and 1440 px: no page may scroll sideways.

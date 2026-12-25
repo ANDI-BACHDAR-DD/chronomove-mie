@@ -6,6 +6,7 @@ import { briefNumbers } from "@/lib/brief";
 import { metres, percent } from "@/lib/format";
 import { formatCount } from "@/lib/utils";
 import { amount, change, share, spread } from "@/lib/whatif/report";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata: Metadata = { title: "Research brief" };
 
@@ -26,7 +27,7 @@ export default async function BriefPage() {
       found: <>ACGI-2 takes four journeys that fit the gap and answers with the place closest to all of them. On {formatCount(gaps)} gaps of {n.gaps.people} people it had never seen, it is off by {metres(byPerson.ACGI2)} on average. Map matching is off by {metres(byPerson.MAP_MATCH)}, and ACGI-2 is closer for {tests.MAP_MATCH.closer} of the {n.gaps.people} people.</>,
       limit: <>One dataset, mostly from Beijing and mostly recorded on the way. On the simulated days here, ACGI-2 and map matching draw.</>,
       next: <>Tracks from another city and from phones that record by themselves, with a street map that was not learned from tracks.</>,
-      open: [{ text: "Hide 95% of a day in blackouts", href: "/dashboard/reconstruction?rate=95&pattern=BLACKOUT_BLOCKS" }, { text: "All results on recorded tracks", href: "/dashboard/benchmark" }],
+      open: [{ text: "Hide 95% of a day in blackouts", href: "/dashboard/reconstruction?rate=95&pattern=BLACKOUT_BLOCKS" }, { text: "All results on recorded tracks", href: "/dashboard/benchmark" }, { text: "The same question for phone records", href: "/dashboard/phone-records" }],
       papers: [{ text: "Martin et al., 2023: Trackintel, an open-source Python library for human mobility analysis", doi: "10.1016/j.compenvurbsys.2023.101938" }],
     },
     {
@@ -68,15 +69,11 @@ export default async function BriefPage() {
   ];
 
   return (
-    <div className="space-y-14">
-      <header>
-        <h1 className="text-4xl font-bold tracking-tight">Research brief</h1>
-        <p className="mt-3 max-w-[70ch] text-lg text-muted">Five questions about how people move, what this workbench can say about each, and where it stops. Every number below is read from the calculation behind it.</p>
-        <nav aria-label="Questions" className="mt-6"><ol className="max-w-[74ch] list-decimal space-y-1 pl-6">{parts.map((p) => <li key={p.id}><a href={`#${p.id}`} className="underline underline-offset-4">{p.question}</a></li>)}</ol></nav>
-      </header>
+    <div className="space-y-5">
+      <PageHeader title="Research brief" controls={<nav aria-label="Questions"><ol className="max-w-[74ch] list-decimal space-y-1 pl-6">{parts.map((p) => <li key={p.id}><a href={`#${p.id}`} className="underline underline-offset-4">{p.question}</a></li>)}</ol></nav>}>Five questions about how people move, what this workbench can say about each, and where it stops. Every number below is read from the calculation behind it.</PageHeader>
 
       {parts.map((p) => (
-        <section key={p.id} aria-labelledby={p.id} className="border-t pt-8">
+        <section key={p.id} aria-labelledby={p.id} className="panel p-6 sm:p-10">
           <p className="text-muted">{p.field}</p>
           <h2 id={p.id} className="mt-1 text-3xl font-bold tracking-tight">{p.question}</h2>
           <div className="mt-6 grid gap-x-14 gap-y-7 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -94,8 +91,8 @@ export default async function BriefPage() {
         </section>
       ))}
 
-      <section aria-labelledby="together" className="max-w-[74ch] space-y-4 border-t pt-8">
-        <h2 id="together" className="text-2xl font-bold tracking-tight">What holds it together</h2>
+      <section aria-labelledby="together" className="max-w-[74ch] space-y-4 pt-4">
+        <h2 id="together" className="text-3xl font-bold">What holds it together</h2>
         <p>The five questions are one chain. A hole in a track is filled, the filled track is read as a day, and that day is what a home has to be hidden from. A mistake at the start travels along: a stay in the wrong place becomes a wrong trip, and a wrong trip a wrong share of a mode. The <Link href="/dashboard/spacetime" className="font-semibold underline underline-offset-4">space-time cube</Link> shows the chain at a glance.</p>
         <p>The <a href="https://mie-lab.ethz.ch/research-vision/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Mobility Information Engineering Lab at ETH Zurich</a> names three areas of its own: sustainable mobility, computational methods, and mobility and energy. ChronoMove touches the first two. It has nothing yet on charging, on vehicle-to-grid or on how fast new drives spread.</p>
         <p className="text-muted">This is an independent portfolio project by one person. The lab has no part in it and has not reviewed it. Most of the related reading comes from the lab and its chair. It is listed because it asks similar questions, not as support for the results here.</p>

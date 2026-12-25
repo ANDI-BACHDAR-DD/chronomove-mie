@@ -21,9 +21,9 @@ export function Scorecard({ view }: { view: LabView }) {
   return (
     <section aria-labelledby="score" className="space-y-10">
       <div>
-        <h2 id="score" className="text-2xl font-bold tracking-tight">Scorecard</h2>
+        <h2 id="score" className="text-3xl font-bold">Scorecard</h2>
         <p className="mt-2 max-w-[72ch] text-muted">{plural(result.hidden, "point")} hidden in {plural(result.gaps, "gap")}. Bold is the best in its column{complete.length < ORDER.length && ", among the methods that placed at least 99% of the points"}.</p>
-        <div role="region" aria-label="Scorecard" tabIndex={0} className="relative mt-5 overflow-x-auto">
+        <div role="region" aria-label="Scorecard" tabIndex={0} className="sheet mt-5">
           <table className="w-full min-w-190 text-left">
             <thead><tr className="border-y text-sm text-muted"><th scope="col" className="py-2 pr-4 font-medium">Method</th>{COLUMNS.map(([key, name]) => <th key={key} scope="col" className="py-2 pr-4 font-medium">{name}</th>)}</tr></thead>
             <tbody>
@@ -38,10 +38,10 @@ export function Scorecard({ view }: { view: LabView }) {
         </div>
         <p className="mt-3 max-w-[80ch] text-sm text-muted">DTW is dynamic time warping, in metres per step: it compares the shape and forgives a position that is right but early or late. TQI is defined on this site: 50 parts for the mean error, 30 for the shape, 20 for the coverage.</p>
       </div>
-      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-2">
+      <div className="grid items-start gap-5 xl:grid-cols-2">
         {spread && <SpreadPlot spread={spread} />}
-        <div>
-          <h3 className="text-xl font-bold tracking-tight">Is ACGI-2 different?</h3>
+        <div className="panel p-6 sm:p-8">
+          <h3 className="text-xl font-bold">Is ACGI-2 different?</h3>
           <p className="mt-2 text-muted">Two-sided Wilcoxon signed-rank test, one mean error for each gap with movement. Cliff&apos;s delta below zero means that ACGI-2 is closer.</p>
           <dl className="mt-4 divide-y border-y">
             {BASELINES.toReversed().map((b) => {
@@ -72,8 +72,8 @@ function SpreadPlot({ spread }: { spread: Record<string, Spread> }) {
   const x = (v: number) => LEFT + (Math.log10(Math.min(last, Math.max(1, v))) / Math.max(1, Math.log10(last))) * (W - LEFT - 26);
   const text = (s: Spread) => `median ${metres(s.p50)}, half of them between ${metres(s.p25)} and ${metres(s.p75)}, 80% between ${metres(s.p10)} and ${metres(s.p90)}`;
   return (
-    <figure>
-      <h3 className="text-xl font-bold tracking-tight">How the errors spread</h3>
+    <figure className="panel p-6 sm:p-8">
+      <h3 className="text-xl font-bold">How the errors spread</h3>
       <figcaption className="mt-2 text-muted">Hidden points on the move. The box holds the middle half of the errors with the median marked, the line the middle 80%. Each step of the scale is ten times the one before.</figcaption>
       <svg viewBox={`0 0 ${W} ${H + 34}`} className="mt-4 h-auto w-full" role="img" aria-label={`Spread of the errors. ${ORDER.map((m) => `${METHOD_NAME[m]}: ${text(spread[m]!)}`).join(". ")}.`}>
         {TICKS.filter((t) => t <= last).map((t) => <g key={t}><path d={`M${x(t)} 0V${H}`} stroke="var(--color-line)" /><text x={x(t)} y={H + 20} textAnchor="middle" fontSize="13" fill="var(--color-muted)">{t >= 1000 ? `${t / 1000} km` : `${t} m`}</text></g>)}

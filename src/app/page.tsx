@@ -1,94 +1,92 @@
 import Link from "next/link";
 import { DemoButton } from "@/components/auth-forms";
 import { Corridor } from "@/components/charts/corridor";
-import { ErrorTable } from "@/components/charts/error-table";
 import { RealGpsTable, RealGpsTests } from "@/components/charts/real-gps";
-import { SpaceTime } from "@/components/charts/space-time";
+import { SkyHero } from "@/components/charts/space-time";
 import { Logo } from "@/components/logo";
-import { MethodNotes } from "@/components/method-notes";
+import { CubeMini, DayMini, PhoneMini, PrivacyMini, WhatIfMini } from "@/components/minis";
 import { ModeLegend } from "@/components/mode";
 import { SiteFooter } from "@/components/site-footer";
+import { Tile } from "@/components/tile";
 import { Button } from "@/components/ui/button";
 import { lastLeg } from "@/lib/charts/example";
 import { pathOf } from "@/lib/charts/plan";
 import { benchmarkCubes } from "@/lib/charts/samples";
-import type { StoredBenchmark } from "@/lib/dataset/build";
-import generated from "@/lib/dataset/generated/benchmarks.json";
+import { skyAt, skyGradient } from "@/lib/charts/sky";
 import { MODES } from "@/lib/dataset/modes";
 import { routesOf } from "@/lib/dataset/source";
 import { metres } from "@/lib/format";
 import { REAL } from "@/lib/lab/real-gps";
-import { summarize } from "@/lib/lab/summary";
-
-const runs = generated as unknown as StoredBenchmark[];
+import { MODE_TEST } from "@/lib/semantics/check";
+import { formatCount } from "@/lib/utils";
 
 export default function LandingPage() {
   const ride = lastLeg("JOG-01", 0.95, "RANDOM");
-  const rows = summarize(runs);
+  const { tests, gaps } = REAL.sets.recorded;
   return (
     <>
-      <header className="mx-auto flex h-18 max-w-6xl items-center justify-between px-5 sm:px-8">
-        <Logo />
-        <Button asChild variant="outline" size="sm"><Link href="/login">Log in</Link></Button>
-      </header>
       <main>
-        <section className="mx-auto max-w-6xl px-5 pt-8 pb-16 sm:px-8 sm:pt-12">
-          <h1 className="max-w-[17ch] text-5xl font-bold tracking-[-0.03em] sm:text-7xl">What happens between two GPS points?</h1>
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
-            <p className="max-w-[56ch] text-lg sm:text-xl">Phones lose their signal, and call records only know some moments of a day. ChronoMove hides most of a track, brings it back with five methods, and measures how far off each one is, in Zurich and in Yogyakarta.</p>
-            <DemoButton size="lg" />
-          </div>
-          <div className="mt-12">
-            <SpaceTime cubes={benchmarkCubes()} />
-            <div className="mt-5"><ModeLegend modes={MODES} stays /></div>
-            <p className="mt-4 max-w-[78ch] text-muted">Ten simulated days on real streets. The ground is a map and height is the time of day, as the geographer Torsten Hägerstrand drew it: whoever stays goes straight up, and the flatter a line, the faster someone moves.</p>
-          </div>
+        <SkyHero cubes={benchmarkCubes()} legend={<ModeLegend modes={MODES} stays />}
+          header={<header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8"><Logo /><Button asChild variant="light" size="sm"><Link href="/login">Log in</Link></Button></header>}>
+          <h1 className="max-w-[12ch] text-[clamp(3.1rem,7.2vw,6rem)] leading-[0.95] font-bold tracking-[-0.05em]">What happens between two GPS points?</h1>
+          <p className="mt-7 max-w-[46ch] text-xl">Phones lose their signal, and call records only know some moments of a day. ChronoMove brings the rest back, and measures how far off it is.</p>
+          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4"><DemoButton size="lg" /><p className="text-ink/80">No account needed</p></div>
+        </SkyHero>
+
+        <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 sm:pt-28">
+          <p className="max-w-[34ch] text-3xl leading-[1.18] font-semibold tracking-[-0.025em] sm:text-[2.75rem]">Above, ten simulated days on real streets. The ground is a map, and height is the time of day. Whoever stays goes straight up, and the flatter a line, the faster someone moves.</p>
+          <p className="mt-6 text-lg text-muted">This is how the geographer Torsten Hägerstrand drew people&apos;s days, in 1970.</p>
         </section>
-        <section className="bg-ground">
-          <div className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-8 px-5 py-16 sm:px-8 lg:grid-cols-[2fr_3fr]">
+
+        <section className="px-3 pt-20 sm:px-5 sm:pt-28">
+          <div className="mx-auto grid max-w-[88rem] items-center gap-x-16 gap-y-10 rounded-[2.5rem] bg-night px-6 py-12 text-white sm:px-14 sm:py-20 lg:grid-cols-[5fr_6fr]">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">One ride home, with 95% of its points hidden</h2>
-              <p className="mt-4 text-lg">JOG-01 rides a motorcycle around the city of Yogyakarta. {ride.seen.length} of {ride.truth.length} points are left of the ride. A straight line between them cuts through the city. <span className="whitespace-nowrap">ACGI-2</span> leans towards the streets.</p>
-              <ul className="mt-6 space-y-2.5">
-                <li className="flex items-center gap-3"><svg viewBox="0 0 40 10" className="h-2.5 w-10 shrink-0" aria-hidden><path d="M0 5H40" stroke="#9aa8b9" strokeWidth="8" /></svg>The way that was hidden</li>
-                <li className="flex items-center gap-3"><svg viewBox="0 0 40 10" className="h-2.5 w-10 shrink-0" aria-hidden><path d="M0 5H40" stroke="var(--color-car)" strokeWidth="2.5" strokeDasharray="7 4" /></svg>Straight line, {metres(ride.linear.error)} off</li>
-                <li className="flex items-center gap-3"><svg viewBox="0 0 40 10" className="h-2.5 w-10 shrink-0" aria-hidden><path d="M0 5H40" stroke="var(--color-rail)" strokeWidth="3" /></svg>ACGI-2, {metres(ride.acgi2.error)} off</li>
-                <li className="flex items-center gap-3"><svg viewBox="0 0 40 14" className="h-3.5 w-10 shrink-0" aria-hidden><circle cx="20" cy="7" r="5.5" fill="var(--color-now)" stroke="var(--color-ink)" strokeWidth="2" /></svg>Points that were left</li>
-              </ul>
-              <p className="mt-5 text-muted">The points of ACGI-2 lie {metres(ride.acgi2.beside)} beside the way that was taken, those of the straight line {metres(ride.linear.beside)}. It could follow the street exactly, but it does not rely on that: in recorded tracks, the shortest way is often not the one that was taken. The rest of the error is time. Two points do not say where a rider waited at a red light.</p>
+              <h2 className="text-4xl font-bold sm:text-6xl">One ride home, with 95% of it gone</h2>
+              <p className="mt-6 max-w-[50ch] text-lg text-night-muted">JOG-01 rides a motorcycle around Yogyakarta. Of {ride.truth.length} points, {ride.seen.length} are left. A straight line between them cuts through the city. <span className="whitespace-nowrap">ACGI-2</span>, the method of this site, leans towards the streets.</p>
+              <dl className="mt-10 grid max-w-md grid-cols-2 gap-6">
+                <div><dt className="flex items-center gap-2.5 text-night-muted"><svg viewBox="0 0 28 8" className="w-7" aria-hidden><path d="M0 4H28" stroke="#ff9ac2" strokeWidth="3" strokeDasharray="7 4" /></svg>Straight line</dt><dd className="num mt-1 text-4xl font-bold tracking-tight sm:text-5xl">{metres(ride.linear.error)}</dd></div>
+                <div><dt className="flex items-center gap-2.5 text-night-muted"><svg viewBox="0 0 28 8" className="w-7" aria-hidden><path d="M0 4H28" stroke="#8fc1ff" strokeWidth="4" /></svg>ACGI-2</dt><dd className="num mt-1 text-4xl font-bold tracking-tight sm:text-5xl">{metres(ride.acgi2.error)}</dd></div>
+              </dl>
+              <p className="mt-3 text-night-muted">off on average, over the hidden points</p>
+              <p className="mt-8 max-w-[54ch] text-night-muted">ACGI-2 lies {metres(ride.acgi2.beside)} beside the way that was taken, the straight line {metres(ride.linear.beside)}. The rest of the error is time: two points do not say where a rider waited at a red light.</p>
             </div>
-            <Corridor streets={routesOf("JOG").map((r) => r.line)} focus={ride.truth} label="The hidden ride, the straight lines between the points that were left, and the way ACGI-2 found" maxHeight={640}>
+            <Corridor dark streets={routesOf("JOG").map((r) => r.line)} focus={ride.truth} label="The hidden ride, the straight lines between the points that were left, and the way ACGI-2 found" maxHeight={640}>
               {(f) => (
                 <>
-                  <path d={pathOf(f, ride.truth)} fill="none" stroke="#9aa8b9" strokeWidth="11" strokeLinejoin="round" strokeLinecap="round" />
-                  <path d={pathOf(f, ride.linear.line)} fill="none" stroke="var(--color-car)" strokeWidth="2.500" strokeDasharray="8 5" />
-                  <path d={pathOf(f, ride.acgi2.line)} fill="none" stroke="var(--color-rail)" strokeWidth="3" strokeLinejoin="round" />
-                  {ride.seen.map((p, i) => { const [x, y] = f.at(p); return <circle key={i} cx={x} cy={y} r="7" fill="var(--color-now)" stroke="var(--color-ink)" strokeWidth="2.500" />; })}
+                  <path d={pathOf(f, ride.truth)} fill="none" stroke="#5a6aa3" strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" />
+                  <path d={pathOf(f, ride.linear.line)} fill="none" stroke="#ff9ac2" strokeWidth="2.500" strokeDasharray="8 5" />
+                  <path d={pathOf(f, ride.acgi2.line)} fill="none" stroke="#8fc1ff" strokeWidth="4" strokeLinejoin="round" />
+                  {ride.seen.map((p, i) => { const [x, y] = f.at(p); return <circle key={i} cx={x} cy={y} r="8" fill="var(--color-now)" stroke="var(--color-night)" strokeWidth="3" />; })}
                 </>
               )}
             </Corridor>
           </div>
         </section>
-        <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-          <h2 className="max-w-[24ch] text-3xl font-bold tracking-tight sm:text-4xl">Closest on recorded GPS tracks</h2>
-          <p className="mt-4 max-w-[68ch] text-lg">ACGI-2 was designed on {REAL.designPeople} people of the Geolife data and then tried once on {REAL.people} others. It comes closer than the straight line for {REAL.sets.recorded.tests.LINEAR.closer} of them, and closer than map matching for {REAL.sets.recorded.tests.MAP_MATCH.closer}.</p>
-          <div className="mt-10 space-y-12"><RealGpsTable /><RealGpsTests /></div>
-          <h2 className="mt-20 text-3xl font-bold tracking-tight sm:text-4xl">Zurich and Yogyakarta, simulated</h2>
-          <p className="mt-4 max-w-[68ch] text-lg">The map has every street here, and the shortest way is nearly always the right one. So map matching and ACGI-2 share the first place. After long blackouts all five are far off.</p>
-          <div className="mt-10 space-y-12">
-            <ErrorTable rows={rows.filter((r) => r.city === "ZRH")} caption="Zurich, mean error of hidden points on the move" />
-            <ErrorTable rows={rows.filter((r) => r.city === "JOG")} caption="Yogyakarta, mean error of hidden points on the move" />
+
+        <section className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 sm:pt-32">
+          <div className="grid items-end gap-x-16 gap-y-6 lg:grid-cols-[3fr_2fr]">
+            <h2 className="max-w-[16ch] text-4xl font-bold sm:text-6xl">Closest on tracks that people recorded</h2>
+            <p className="text-lg text-muted">ACGI-2 was designed on {REAL.designPeople} people of the Geolife data and then tried once on {REAL.people} others, over {formatCount(gaps)} gaps. It comes closer than the straight line for {tests.LINEAR.closer} of them, and closer than map matching for {tests.MAP_MATCH.closer}.</p>
           </div>
-          <div className="mt-14"><MethodNotes /></div>
+          <div className="mt-12 space-y-5"><RealGpsTests /><RealGpsTable /></div>
+          <p className="mt-6 max-w-[74ch] text-muted">It was not compared with neural networks, and one dataset is not every city. On the simulated days, ACGI-2 and map matching draw.</p>
         </section>
-        <section className="border-t">
-          <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-            <h2 className="max-w-[24ch] text-3xl font-bold tracking-tight sm:text-4xl">Follow one traveller through the day</h2>
-            <p className="mt-4 max-w-[60ch] text-lg">The demo opens every trajectory, and goes on from there.</p>
-            <ul className="mt-7 grid max-w-5xl gap-x-12 gap-y-5 sm:grid-cols-2">
-              {([["In three dimensions", "Turn the space-time cube, stop it at any minute, and see who was together."], ["From positions alone", "What someone did all day and how they travelled, tried on 30 people the model had never seen."], ["Behind noise", "How much it takes to hide a home, and why a thousand noisy reports a day hide nothing."], ["In another city", "What cheaper trams, a cycle lane or a car-free campus would do to traffic and CO2, with the doubt that remains."]] as const).map(([title, text]) => <li key={title}><h3 className="font-bold">{title}</h3><p className="text-muted">{text}</p></li>)}
-            </ul>
-            <div className="mt-7"><DemoButton size="lg" /></div>
+
+        <section className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 sm:pt-32">
+          <h2 className="max-w-[18ch] text-4xl font-bold sm:text-6xl">What else a line on a map gives away</h2>
+          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+            <Tile title="The whole day in three dimensions" picture={<CubeMini />} className="lg:col-span-3 lg:row-span-2">Turn the space-time cube, stop it at any minute, and see who was where, and with whom.</Tile>
+            <Tile title="What someone did all day" picture={<DayMini />} className="lg:col-span-3">Home, tram, work: read from nothing but positions and times. Tried on {MODE_TEST.people} people the model had never seen.</Tile>
+            <Tile title="Where someone lives" picture={<PrivacyMini />} className="lg:col-span-3">Every report is moved by noise, and the middle of them still finds the home. See how much it takes to hide one.</Tile>
+            <Tile title="Your own phone records" picture={<PhoneMini />} className="lg:col-span-3">CDR and MPD files from CSV or Excel. Homes, flows and missing hours, calculated in your browser and sent nowhere.</Tile>
+            <Tile title="What a new policy would change" picture={<WhatIfMini />} className="lg:col-span-3">Cheaper trams, a cycle lane, a car-free campus. The effects are borrowed from published studies, and the doubt is shown.</Tile>
+          </div>
+        </section>
+
+        <section className="px-3 pt-24 pb-5 sm:px-5 sm:pt-32">
+          <div className="mx-auto max-w-[88rem] rounded-[2.5rem] px-6 py-20 text-center sm:py-28" style={{ background: skyGradient(skyAt(18.2 * 3600)) }}>
+            <h2 className="mx-auto max-w-[14ch] text-4xl font-bold sm:text-6xl">Follow one traveller through the day</h2>
+            <div className="mt-9 flex justify-center"><DemoButton size="lg" /></div>
           </div>
         </section>
       </main>

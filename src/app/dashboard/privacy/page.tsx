@@ -9,6 +9,7 @@ import generated from "@/lib/dataset/generated/privacy.json";
 import { placesOf, routesOf } from "@/lib/dataset/source";
 import { formatAgo } from "@/lib/utils";
 import { labChoices, savedPrivacy, viewLab } from "@/lib/workspace";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata: Metadata = { title: "Privacy" };
 
@@ -23,11 +24,7 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/dashboar
   const saved = await savedPrivacy(user, found.city);
   return (
     <div>
-      <header className="mb-8">
-        <h1 className="text-4xl font-bold tracking-tight">Privacy</h1>
-        <p className="mt-3 max-w-[70ch] text-lg text-muted">Move every position by random noise before it leaves the phone. How much is enough to hide a home, and what is the data still good for?</p>
-        <TrackPicker choices={choices} chosen={chosen} path="/dashboard/privacy" className="mt-7" />
-      </header>
+      <PageHeader title="Privacy" controls={<TrackPicker choices={choices} chosen={chosen} path="/dashboard/privacy" />}>Move every position by random noise before it leaves the phone. How much is enough to hide a home, and what is the data still good for?</PageHeader>
       <SandboxLoader city={found.city} label={found.label} simulated={found.simulated} points={toTrack(found.points).map((p) => [p.t, p.at[0], p.at[1], p.moving ? 1 : 0])} places={placesOf(found.city)} streets={routesOf(found.city).map((r) => r.line)}
         curves={(generated as unknown as PrivacyCurve[]).filter((c) => c.city === found.city)} saved={saved.map(({ createdAt, ...s }) => ({ ...s, ago: formatAgo(createdAt) }))} />
     </div>

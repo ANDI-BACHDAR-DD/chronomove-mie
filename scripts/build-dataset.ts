@@ -4,7 +4,9 @@
  * committed files are not what this script makes.
  */
 import { writeFileSync } from "node:fs";
-import { buildBenchmarks, buildExample, buildPrivacyCurves, buildTrajectories } from "../src/lib/dataset/build";
+import { mkdirSync } from "node:fs";
+import { buildPhoneExample } from "../src/lib/phone/example";
+import { buildBenchmarks, buildExample, buildTableExample, buildPrivacyCurves, buildTrajectories } from "../src/lib/dataset/build";
 
 const trajectories = buildTrajectories();
 writeFileSync("src/lib/dataset/generated/trajectories.json", JSON.stringify(trajectories));
@@ -19,3 +21,12 @@ console.log(`${runs.length} benchmark runs`);
 const curves = buildPrivacyCurves(trajectories);
 writeFileSync("src/lib/dataset/generated/privacy.json", JSON.stringify(curves));
 console.log(`${curves.length} privacy curves`);
+
+writeFileSync("public/examples/yogyakarta-simulated.csv", buildTableExample(trajectories));
+const phone = buildPhoneExample();
+mkdirSync("public/examples/phone", { recursive: true });
+writeFileSync("public/examples/phone/cdr-simulated.csv", phone.cdr);
+writeFileSync("public/examples/phone/towers-simulated.csv", phone.towerFile);
+writeFileSync("public/examples/phone/mpd-simulated.csv", phone.mpd);
+writeFileSync("public/examples/phone/truth.json", JSON.stringify(phone.truth));
+console.log(`${phone.people.length} phones, ${phone.towers.length} towers`);

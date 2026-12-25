@@ -63,12 +63,12 @@ export function Lab({ choices, chosen, seedKey, start, saved, points, streets }:
   const first = (city: City) => choices.find((c) => c.city === city)!;
 
   return (
-    <div className="space-y-14">
-      <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <div className="space-y-7">
+    <div className="space-y-12">
+      <div className="grid items-start gap-5 xl:grid-cols-[21rem_minmax(0,1fr)]">
+        <div className="panel space-y-7 p-6">
           <div className="space-y-3">
-            <div role="group" aria-label="City" className="grid grid-cols-2 rounded border border-[#7d8a96] p-0.5">
-              {CITIES.map((c) => <button key={c} type="button" aria-pressed={c === chosen.city} onClick={() => c !== chosen.city && open(first(c).id)} className={cn("h-9 rounded-[3px] font-semibold", c === chosen.city ? "bg-ink text-white" : "hover:bg-ground")}>{CITY_NAME[c]}</button>)}
+            <div role="group" aria-label="City" className="seg grid-cols-2">
+              {CITIES.map((c) => <button key={c} type="button" aria-pressed={c === chosen.city} onClick={() => c !== chosen.city && open(first(c).id)} className={cn("seg-item", c === chosen.city && "seg-on")}>{CITY_NAME[c]}</button>)}
             </div>
             <label className="block"><span className="sr-only">Trajectory</span>
               <select value={chosen.id} onChange={(e) => open(e.target.value)} className={cn(controlStyles, "h-11")}>
@@ -87,9 +87,9 @@ export function Lab({ choices, chosen, seedKey, start, saved, points, streets }:
           </div>
           <fieldset>
             <legend className="font-semibold">How they are lost</legend>
-            <div className="mt-2 grid grid-cols-2 rounded border border-[#7d8a96] p-0.5">
+            <div className="mt-2 seg grid-cols-2">
               {DROPOUT_PATTERNS.map((p) => (
-                <label key={p} className={cn("grid h-9 cursor-pointer place-items-center rounded-[3px] font-semibold has-focus-visible:outline-3 has-focus-visible:outline-rail", p === setup.pattern ? "bg-ink text-white" : "hover:bg-ground")}>
+                <label key={p} className={cn("seg-item", p === setup.pattern && "seg-on")}>
                   <input type="radio" name="pattern" value={p} checked={p === setup.pattern} onChange={() => setSetup({ ...setup, pattern: p })} className="sr-only" />{PATTERN_NAME[p]}
                 </label>
               ))}
@@ -102,17 +102,17 @@ export function Lab({ choices, chosen, seedKey, start, saved, points, streets }:
           </div>
         </div>
 
-        <div className="min-w-0">
-          <div aria-busy={busy || leaving} className="relative isolate h-[26rem] overflow-hidden rounded bg-ground lg:h-[34rem]">
+        <div className="panel min-w-0 p-3 pb-6 sm:p-4 sm:pb-6">
+          <div aria-busy={busy || leaving} className="relative isolate h-[28rem] overflow-hidden rounded-3xl bg-ground lg:h-[38rem]">
             {drawable ? <LabMap track={track} view={view} shown={lines} gap={index} onGap={(i) => shown && setGap({ of: shown, index: i })} /> : <Drawing track={track} view={view} lines={lines} gap={index} streets={streets} />}
-            {(busy || leaving) && <p role="status" className="absolute top-3 left-3 flex items-center gap-2 rounded bg-paper px-3 py-1.5 text-sm shadow-sm"><LoaderCircle className="size-4 animate-spin" aria-hidden />Calculating</p>}
+            {(busy || leaving) && <p role="status" className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-sm shadow-sm"><LoaderCircle className="size-4 animate-spin" aria-hidden />Calculating</p>}
           </div>
-          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2.5">
+          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2.5 px-3">
             {METHODS.toReversed().map((m) => (
               <li key={m}><label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={lines.includes(m)} onChange={() => setLines(lines.includes(m) ? lines.filter((l) => l !== m) : [...lines, m])} className="size-4 accent-ink" /><MethodMark method={m} />{METHOD_NAME[m]}</label></li>
             ))}
           </ul>
-          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-muted">
+          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 px-3 text-sm text-muted">
             <li className="flex items-center gap-2"><svg viewBox="0 0 34 12" className="h-3 w-8.5" aria-hidden><path d="M5 6H29" stroke="var(--color-ink)" strokeOpacity="0.24" strokeWidth="9" strokeLinecap="round" /></svg>The way {chosen.simulated ? "in the simulation" : "in your file"}</li>
             <li className="flex items-center gap-2"><svg viewBox="0 0 12 12" className="size-3" aria-hidden><circle cx="6" cy="6" r="4.5" fill="var(--color-now)" stroke="var(--color-ink)" strokeWidth="1.3" /></svg>Points that were left</li>
           </ul>
@@ -121,11 +121,11 @@ export function Lab({ choices, chosen, seedKey, start, saved, points, streets }:
 
       {failed && <FormMessage>The calculation stopped. Reload the page to start it again.</FormMessage>}
       {shown && view && (
-        <div className={cn("space-y-14 transition-opacity", busy && "opacity-60")}>
+        <div className={cn("space-y-12 transition-opacity", busy && "opacity-60")}>
           <Gaps key={view.seed} track={track} view={view} city={chosen.city} index={index} onGap={(i) => setGap(i === null ? null : { of: shown, index: i })} />
           <Scorecard view={view} />
-          <section aria-labelledby="take" className="space-y-5">
-            <h2 id="take" className="text-2xl font-bold tracking-tight">Take it with you</h2>
+          <section aria-labelledby="take" className="panel space-y-6 p-6 sm:p-8">
+            <h2 id="take" className="text-3xl font-bold">Take it with you</h2>
             <ExportButtons track={track} view={view} about={{ label: chosen.label, title: chosen.title, simulated: chosen.simulated, rate: shown.setup.rate / 100, pattern: shown.setup.pattern, seed: view.seed }} />
             <Saved saved={saved} trajectory={chosen.id} setup={shown.setup} seed={view.seed} busy={busy} onOpen={setSetup} />
           </section>
@@ -176,9 +176,9 @@ function Gaps({ track, view, city, index, onGap }: { track: Track; view: Shown["
   const errors = gap ? METHODS.toReversed().map((m) => [m, gap.error[m]] as const) : [];
   const [least, most] = [Math.min(...errors.map(([, e]) => e ?? Infinity)), Math.max(1, ...errors.map(([, e]) => e ?? 0))];
   return (
-    <section aria-labelledby="gaps">
+    <section aria-labelledby="gaps" className="panel p-6 sm:p-8">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <h2 id="gaps" className="text-2xl font-bold tracking-tight">Gap by gap</h2>
+        <h2 id="gaps" className="text-3xl font-bold">Gap by gap</h2>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" aria-label="Gap before" disabled={place === 0} onClick={() => onGap(place < 0 ? travelled.at(-1)! : travelled[place - 1]!)}><ChevronLeft aria-hidden /></Button>
           <span className="num min-w-24 text-center">{gap ? `${place + 1} of ${travelled.length}` : plural(travelled.length, "gap")}</span>
@@ -217,7 +217,7 @@ function Saved({ saved, trajectory, setup, seed, busy, onOpen }: { saved: SavedR
       </div>
       <FormMessage tone={message.error ? "error" : "success"}>{message.error ?? message.success}</FormMessage>
       {saved.length > 0 && (
-        <div role="region" aria-label="Saved experiments" tabIndex={0} className="relative overflow-x-auto">
+        <div role="region" aria-label="Saved experiments" tabIndex={0} className="sheet">
           <table className="w-full min-w-160 text-left">
             <caption className="pb-3 text-left font-bold">Saved with this trajectory</caption>
             <thead><tr className="border-y text-sm text-muted">{["Points hidden", "Draw", "ACGI-2, on the move", "Map matching", "Straight line", "Saved"].map((h) => <th key={h} scope="col" className="py-2 pr-4 font-medium">{h}</th>)}<th scope="col"><span className="sr-only">Actions</span></th></tr></thead>

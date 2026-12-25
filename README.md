@@ -1,19 +1,20 @@
 # ChronoMove
 
-A workbench for movement data, in Zurich and in Yogyakarta. It hides most of a GPS track and brings it back with five methods. It reads from positions alone what someone did all day. It measures how much noise it takes to hide a home. And it asks what cheaper trams, a cycle lane or a car-free campus would do to traffic and CO2.
+A workbench for movement data, in Zurich and in Yogyakarta. It hides most of a GPS track and brings it back with five methods. It reads from positions alone what someone did all day. It measures how much noise it takes to hide a home. It opens call records (CDR) and mobile positioning data (MPD) without sending them anywhere. And it asks what cheaper trams, a cycle lane or a car-free campus would do to traffic and CO2.
 
 **Live:** https://chronomove-mie.vercel.app
 
 **Try this:**
 - On the front page, move the yellow time slider. Ten people travel through two cities on the same day. Whoever stays draws a vertical line.
 - Press "Open the live demo", no sign-up needed. Open "Zurich", then "ZRH-01": a commuter's day with its stays, its tram ride by the real timetable, and what is left of it when 95% of the points are gone.
-- Open "Cube": the same days in 3D over a street map. Press play, or click on a line under "Together in time and space" to see who met where.
-- Open the "Lab" and drag the slider to 95%. Switch to blackouts, then press "The longest one" to see where each method went wrong.
-- Under "Your tracks", drop a GPX file from Zurich or Yogyakarta, or use the example.
+- Open "Space-time cube": the same days in 3D over a street map. Press play, or click on a line under "Together in time and space" to see who met where.
+- Open "Reconstruction" and drag the slider to 95%. Switch to blackouts, then press "The longest one" to see where each method went wrong.
+- Under "GPS tracks", drop a GPX, GeoJSON, CSV or Excel file from Zurich or Yogyakarta, or use an example.
+- Under "Phone records", press "Try simulated CDR". See homes, flows and one person's two weeks hour by hour, and how few moments give somebody away.
 - Under "Activities", see a day read from nothing but positions and times, with what the simulation really did below it. Then let Gemini tell the way by its landmarks.
 - Under "Privacy", move the slider until the attacker no longer finds the home. Then switch to "Once per place".
 - Under "What if", close a campus to cars, change the fare and the departures, and compare the two cities. Every scenario has an address you can share.
-- Under "Benchmark", read the results and the list of what limits them. "Brief" puts all five questions on one page.
+- Under "Benchmark", read the results and the list of what limits them. "Research brief" puts all questions on one page.
 
 An independent project. It is not affiliated with or endorsed by ETH Zurich or Universitas Gadjah Mada.
 
@@ -89,7 +90,8 @@ flowchart LR
   M --> F[(Files in the repository,<br/>checked by tests)]
   F -->|seeder| P[(PostgreSQL + PostGIS<br/>row-level security)]
   P --> W[Pages: cube, plans, tables]
-  G[Your GPX or GeoJSON file,<br/>read in the browser] --> L
+  G[Your GPS file: GPX, GeoJSON,<br/>CSV or Excel, read in the browser] --> L
+  PH[Your phone records: CDR or MPD] --> PW[Homes, flows, hidden hours,<br/>uniqueness: a web worker,<br/>nothing is sent]
   P --> L[Lab: the same code<br/>in a web worker]
   L -->|only the setup| V[Server calculates again] --> P
   P --> A[Activities:<br/>stays, places, modes]
@@ -151,7 +153,37 @@ There is no training. The settings were chosen on the design people. Changing fi
 - **Take it along.** A LaTeX table, a GeoJSON file with one line per method, a CSV file with every error, and the track as GPX. The GeoJSON file can be uploaded again.
 - **A map without a key.** MapLibre with open tiles from [OpenFreeMap](https://openfreemap.org). When the tiles do not arrive, the tracks are still drawn. Without WebGL there is a plan instead.
 
-**Your own tracks.** The file is read in the browser and never sent. Unless you say otherwise, everything within 200 m of the first and the last point is removed before the rest is stored, because that is often somebody's home. Stays are found as [Hariharan and Toyama (2004)](https://doi.org/10.1007/978-3-540-30231-5_8) describe: at least ten minutes in which no two points are more than 150 m apart. On the ten simulated days this finds every stay of ten minutes and nothing that was not a stop.
+**Your own tracks.** GPX, GeoJSON, CSV or Excel. For a table, the site guesses what each column holds from its name and its content, in English and in Indonesian, and you can change it. It copes with commas or semicolons, decimal commas, days or months first, seconds since 1970, and several people in one file. The file is read in the browser and never sent. Unless you say otherwise, everything within 200 m of the first and the last point is removed before the rest is stored, because that is often somebody's home. Stays are found as [Hariharan and Toyama (2004)](https://doi.org/10.1007/978-3-540-30231-5_8) describe: at least ten minutes in which no two points are more than 150 m apart. On the ten simulated days this finds every stay of ten minutes and nothing that was not a stop.
+
+## Phone records
+
+Call detail records (CDR) know a phone only when somebody calls, writes or goes online. Mobile positioning data (MPD) also has what the phone tells the network by itself. Both know the tower and not the place. This page opens either as CSV or Excel, with the towers in the same file or in a second one.
+
+**Nothing leaves the browser.** Such files are personal data of people who cannot be asked. The file is read and calculated in a web worker, there is no button to save it, and no request carries any of it.
+
+1. **Jumps.** A phone at the edge of two cells changes tower without moving. A record at another tower between two at the same one, all within five minutes, is left out.
+2. **Homes and work.** Home is the tower used on the most nights (22:00 to 6:00), on three at least. Work is the tower used on the most weekdays from 9:00 to 17:00, on three at least and more than 1 km from home. With fewer days, none is named. [Vanhoof et al. (2018)](https://doi.org/10.2478/jos-2018-0046) show how much such rules decide: other criteria move the home of up to about 40% of the users.
+3. **Flows.** Trips between squares of 2, 5 or 10 km, from one stay of ten minutes or more to the next. Homes and flows of fewer than five people are held back, unless you choose otherwise.
+4. **Hours without a record.** Six ways to fill them: the last tower, the nearest in time, the straight line, ACGI, the person's usual place at this hour, and *ACGI-2 with habits*.
+5. **A test on your own file.** Half of all stretches of 1, 4 or 12 hours are hidden, habits are learned from the rest, and each way has to say which tower was used. So the ranking is the one of your file and not of this one.
+6. **How few moments give somebody away.** The question of [de Montjoye et al. (2013)](https://doi.org/10.1038/srep01376), who found that four moments, by the hour and the cell, single out about 95% of 1.5 million people.
+
+**ACGI-2 with habits is an experiment.** It takes the idea of ACGI-2 to gaps of hours. The hypotheses are the towers before and after the gap, a place on the way between them at 15 km/h from door to door, and the places this person usually is at that hour, on weekdays or at weekends. The answer is the weighted geometric median. Habits count more the longer the gap $L$ is, with weight $L / (L + 6\,\mathrm{h})$. The six hours and the speed are choices, not results. It was designed on the simulated files below and **has never been tried on real phone records**.
+
+**The example files are simulated**: people, towers and records that do not exist, around Yogyakarta. What comes out of them shows that the code does what it should, and nothing about real people. The mean distance to the hidden tower:
+
+| Stretches of four hours hidden | CDR, 180 people, 14 days | MPD, 60 people, 7 days |
+|---|---|---|
+| Last tower | 2,900 m | 2,306 m |
+| Nearest in time | 2,664 m | 1,665 m |
+| Straight line | 2,562 m | 1,758 m |
+| ACGI | 2,664 m | 1,665 m |
+| Usual place at this hour | 1,684 m | 1,277 m |
+| ACGI-2 with habits | 1,638 m | 1,093 m |
+
+Simulated people are creatures of habit, which flatters the last two rows. Measured against where the simulated people really were, at every hour and not only at records, the experiment is closer than the straight line on the CDR file (1,280 against 1,685 m) and not on the MPD file (726 against 709 m). Of 180 people, 131 get a home from their CDR, and 130 of those are within 1.5 km of the true one.
+
+**Limits.** Files up to 60 MB and 500,000 rows. Old `.xls` files have to be saved again as `.xlsx`. A tower stands for its whole cell, so directions and sizes of cells are not used.
 
 ## Activities and landmarks
 
@@ -246,6 +278,7 @@ All links and notes are in `src/lib/whatif/sources.ts` and on the page.
 - For Geolife, the streets were learned from the tracks of the design people and not taken from OpenStreetMap. Map matching with a full map could do better, and so could ACGI-2.
 - The test copies the spacing of the points in the 2026 paper, not its data. That data is not public here.
 - The network holds the streets of 19 routes, not whole cities. There are fewer ways to go wrong than in reality.
+- Nothing under "Phone records" was tested on records of a real network. The page can test the ways of filling gaps on your file, but it cannot know where people really were.
 - Five trajectories per city show how methods behave. They say nothing about a city.
 - 60 runs with four tests each: at p < .05, a few differences appear by chance. No correction was made, and the counts above should be read with that in mind.
 
@@ -277,6 +310,7 @@ All links and notes are in `src/lib/whatif/sources.ts` and on the page.
 | No table for the network | `network_lines` | Map matching needs one |
 | Four methods, ACGI with slope and network | Five: ACGI as published, and ACGI-2 | The published method and its successor should not share a name |
 | Upload any trajectory | Only within 60 km of the two corridors | Elsewhere the site knows no streets, and the comparison would not be fair to map matching |
+| No phone records | CDR and MPD from CSV or Excel | They are what much of this research works with, and their gaps are longer than those of any GPS track |
 | Upload the file | The file is read in the browser, both ends are cut off | A track says where someone lives |
 | Statistics for each hidden point | One value for each gap with movement | Points within a gap depend on each other |
 | Benchmark snapshots before the methods (phase 2) | The methods are already here | A result has to be calculated by something |
@@ -317,7 +351,8 @@ npm run dev
 
 ```bash
 npm test            # against a throwaway database built from the real migrations
-npm run dataset     # simulate and calculate everything again, about 15 seconds
+npm run dataset     # simulate and calculate everything again, example files included, about 15 seconds
+python scripts/fixtures-xlsx.py   # the Excel file of the tests, written by openpyxl
 python research/acgi2/evaluate.py "/path/to/Geolife Trajectories 1.3/Data"   # the test on recorded tracks
 python research/modes/evaluate.py "/path/to/Geolife Trajectories 1.3/Data"   # the ways of travelling
 ```

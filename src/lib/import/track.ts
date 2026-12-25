@@ -3,9 +3,10 @@ import type { City, Mode } from "../dataset/modes";
 import type { Point } from "../dataset/simulate";
 import { haversine, type LngLat } from "../geo/coords";
 import { findStays } from "../semantics/stays";
+import { fail, ImportError } from "./error";
 
-/** Its message is written for the person who chose the file. */
-export class ImportError extends Error {}
+export { ImportError };
+
 
 /** A position with its time in seconds since 1970. */
 export type Fix = { t: number; lng: number; lat: number; ele: number };
@@ -24,17 +25,18 @@ export const CENTRE: Record<City, LngLat> = { ZRH: [8.5203, 47.3612], JOG: [110.
 export function readTrack(text: string, fileName: string): Reading {
   const start = text.replace(/^\uFEFF/, "").trimStart();
   const { name, fixes, withoutTime } = start.startsWith("<") ? fromGpx(start) : start.startsWith("{") ? fromGeoJson(start) : fail("This is neither a GPX nor a GeoJSON file.");
+  return readingOf(name || fileName.replace(/\.(gpx|geojson|json|xml)$/i, ""), fixes, withoutTime);
+}
+
+/** Puts points in order, one a second at most, and not more than the lab can compare. */
+export function readingOf(name: string, fixes: readonly Fix[], withoutTime = 0): Reading {
   if (fixes.length === 0) fail(withoutTime > 0 ? "The points in this file have no time. Without it, nobody can say how far off a position is. Export the track again as a recorded activity, not as a planned route." : "No track was found in this file.");
 
   const sorted = fixes.map((f) => ({ ...f, t: Math.round(f.t) })).sort((a, b) => a.t - b.t);
   const distinct = sorted.filter((f, i) => i === 0 || f.t > sorted[i - 1]!.t);
   const kept = thin(distinct, LIMITS.points);
-  const title = (name || fileName.replace(/\.(gpx|geojson|json|xml)$/i, "")).replace(/\s+/g, " ").trim().slice(0, 120);
+  const title = name.replace(/\s+/g, " ").trim().slice(0, 120);
   return { name: title || "My track", fixes: kept, left: { withoutTime, sameSecond: sorted.length - distinct.length, thinned: distinct.length - kept.length } };
-}
-
-function fail(message: string): never {
-  throw new ImportError(message);
 }
 
 /** Every so many points, with the first and the last. */

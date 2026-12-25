@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Corridor, runsOf } from "@/components/charts/corridor";
 import { ErrorTable } from "@/components/charts/error-table";
-import { SpaceTime } from "@/components/charts/space-time";
+import { SkyStage } from "@/components/charts/space-time";
 import { ModeLegend, ModeMark } from "@/components/mode";
 import { requireMember } from "@/lib/auth";
 import { buildCube, secondsOfDay } from "@/lib/charts/cube";
@@ -63,25 +63,25 @@ export default async function TrajectoryPage({ params }: PageProps<"/dashboard/t
   const climb = moving.reduce((sum, p, i) => sum + Math.max(0, i ? p.ele - moving[i - 1]!.ele : 0), 0);
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-10">
       <header>
         <p><Link href={`/dashboard/cities/${CITY_SLUG[city]}`} className="underline underline-offset-4">{CITY_NAME[city]}</Link></p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl"><span className="mr-3 text-muted">{t.label}</span>{t.title}</h1>
+        <h1 className="mt-2 max-w-[24ch] text-4xl font-bold sm:text-5xl"><span className="mr-3 text-muted">{t.label}</span>{t.title}</h1>
         <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-3">
           {[["Day", dayIn(city, t.startedAt)], ["Distance", kilometres(t.metres)], ["Time with all stays", duration(t.seconds)], ["Points", points.length.toLocaleString("en-US")], ["Origin", t.source === "SIMULATED" ? "Simulated on real streets" : "Uploaded"]].map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
         </dl>
-        <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">{[["reconstruction", "Hide points of it in the lab"], ["semantics", "Find its activities"], ["privacy", "Add noise to it"]].map(([page, text]) => <Link key={page} href={`/dashboard/${page}?t=${t.id}`} className="font-semibold underline underline-offset-4">{text}</Link>)}</p>
+        <p className="mt-6 flex flex-wrap gap-2.5">{[["reconstruction", "Hide points of it in the lab"], ["semantics", "Find its activities"], ["privacy", "Add noise to it"]].map(([page, text]) => <Link key={page} href={`/dashboard/${page}?t=${t.id}`} className="inline-flex h-10 items-center rounded-full bg-paper px-5 font-semibold shadow-panel transition duration-200 hover:shadow-float">{text}</Link>)}</p>
       </header>
-      <div className="grid items-start gap-10 lg:grid-cols-2">
-        <figure>
+      <div className="grid items-start gap-5 xl:grid-cols-2">
+        <figure className="panel p-4 sm:p-6">
           <Corridor streets={t.streets} focus={moving.map(at)} places={t.places.filter((p) => p.category !== "HOME")} tracks={[{ label: t.label, runs }]} label={`Plan of the way of ${t.label}`} maxHeight={620} />
           <figcaption className="mt-3"><ModeLegend modes={modes} /></figcaption>
         </figure>
-        <SpaceTime cubes={[cube]} from={from} to={to} start={to} />
+        <SkyStage cubes={[cube]} from={from} to={to} end={to} />
       </div>
-      <div className="grid items-start gap-x-10 gap-y-12 lg:grid-cols-2">
-        <section aria-labelledby="day">
-          <h2 id="day" className="text-2xl font-bold tracking-tight">The day in order</h2>
+      <div className="grid items-start gap-5 xl:grid-cols-2">
+        <section aria-labelledby="day" className="panel p-6 sm:p-8">
+          <h2 id="day" className="text-3xl font-bold">The day in order</h2>
           <ol className="mt-4">
             {day.map((leg) => {
               const way = chainage(points.slice(Math.max(0, leg.from - 1), leg.to + 1).map(at)).at(-1)!;
@@ -95,11 +95,11 @@ export default async function TrajectoryPage({ params }: PageProps<"/dashboard/t
             })}
           </ol>
         </section>
-        <section aria-labelledby="height">
-          <h2 id="height" className="text-2xl font-bold tracking-tight">Height along the way</h2>
+        <section aria-labelledby="height" className="panel p-6 sm:p-8">
+          <h2 id="height" className="text-3xl font-bold">Height along the way</h2>
           <p className="mt-2 text-muted">Between {relief.low} m and {relief.high} m, {Math.round(climb)} m of climbing in all.</p>
           <svg viewBox={`-54 -14 ${W + 58} ${H + 40}`} className="mt-4 h-auto w-full" role="img" aria-label={`Height profile from ${relief.low} to ${relief.high} metres over ${kilometres(t.metres)}`}>
-            <path d={`M0 ${H}L${moving.map((_, i) => relief.at(i).map((v) => v.toFixed(1)).join(" ")).join("L")}L${W} ${H}Z`} fill="#dbe3ec" />
+            <path d={`M0 ${H}L${moving.map((_, i) => relief.at(i).map((v) => v.toFixed(1)).join(" ")).join("L")}L${W} ${H}Z`} fill="#d5e0ef" />
             <path d={`M${moving.map((_, i) => relief.at(i).map((v) => v.toFixed(1)).join(" ")).join("L")}`} fill="none" stroke="var(--color-ink)" strokeWidth="2" />
             <path d={`M0 ${H}H${W}`} stroke="var(--color-muted)" />
             <text x="-8" y={H + 4} textAnchor="end" fontSize="13" fill="var(--color-muted)">{relief.low} m</text>
@@ -111,9 +111,9 @@ export default async function TrajectoryPage({ params }: PageProps<"/dashboard/t
       </div>
       {t.runs.length > 0 && (
         <section aria-labelledby="runs" className="space-y-8">
-          <h2 id="runs" className="text-2xl font-bold tracking-tight">Hidden and brought back</h2>
+          <h2 id="runs" className="text-3xl font-bold">Hidden and brought back</h2>
           <ErrorTable rows={summarize(t.runs)} caption="Mean error of hidden points on the move" />
-          <div role="region" aria-label="Tests against each method" tabIndex={0} className="relative overflow-x-auto">
+          <div role="region" aria-label="Tests against each method" tabIndex={0} className="sheet">
             <table className="w-full min-w-200 text-left">
               <caption className="pb-3 text-left"><b>Is ACGI-2 different?</b> <span className="text-muted">Wilcoxon signed-rank test over the gaps with movement in them, and Cliff&apos;s delta. A delta below zero means that ACGI-2 is closer.</span></caption>
               <thead><tr className="border-y text-sm text-muted"><th scope="col" className="py-2 pr-4 font-medium">Points hidden</th>{BASELINES.map((b) => <th key={b} scope="col" className="py-2 pr-4 font-medium">Against {b === "ACGI" ? METHOD_NAME[b] : METHOD_NAME[b].toLowerCase()}</th>)}</tr></thead>

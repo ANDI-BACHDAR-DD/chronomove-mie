@@ -24,7 +24,7 @@ function lookFrom(map: MapLibre, [w, s, e, n]: Bounds, name: Angle, duration: nu
   if (name === "ABOVE") return map.fitBounds([w, s, e, n], { ...ANGLES.ABOVE, padding: Math.min(width, height) * 0.16, duration });
   const metres = Math.max(haversine([w, s], [e, s]), haversine([w, s], [w, n]));
   const pixels = // Close to the horizon, whatever is in front looks much bigger.
-    name === "SIDE" ? Math.min(width * 0.32, height * 0.42) : Math.min(width * 0.78, height * 0.68);
+    name === "SIDE" ? Math.min(width * 0.32, height * 0.42) : Math.min(width * (width < 600 ? 0.48 : 0.62), height * 0.6);
   const metresPerPixel = 40_075_017 * Math.cos((((s + n) / 2) * Math.PI) / 180) / 512;
   map.easeTo({ center: [(w + e) / 2, (s + n) / 2], zoom: Math.log2((metresPerPixel * pixels) / metres), ...ANGLES[name], offset: [0, height * (name === "SIDE" ? 0.24 : 0.17)], duration });
 }

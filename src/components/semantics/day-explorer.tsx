@@ -24,9 +24,9 @@ export function DayExplorer({ entries, line, streets, places, truth, from, to }:
   const rows = [{ name: "Found", y: 14, runs: entries.map((e) => ({ mode: (e.kind === "STAY" ? "STAY" : e.mode) as PointMode, starts: e.starts, ends: e.ends })) }, ...(truth ? [{ name: "Simulated", y: 62, runs: truth }] : [])];
   const height = truth ? 128 : 80;
   return (
-    <div className="space-y-10">
-      <figure>
-        <div role="region" aria-label="Timeline" tabIndex={0} className="relative overflow-x-auto">
+    <div className="space-y-5">
+      <figure className="panel p-5 sm:p-7">
+        <div role="region" aria-label="Timeline" tabIndex={0} className="sheet">
           <svg viewBox={`0 0 ${W} ${height}`} className="h-auto w-full min-w-180" role="img" aria-label={`The day from ${clock(from)} to ${clock(to)}: ${entries.map((e) => `${clock(e.starts)} ${e.kind === "STAY" ? ACTIVITY_NAME[e.activity] : FOUND_NAME[e.mode]}`).join(", ")}`}>
             {hourMarks(from, to).map((t) => <g key={t}><path d={`M${x(t)} 6V${height - 24}`} stroke="var(--color-line)" /><text x={x(t)} y={height - 6} textAnchor="middle" fontSize="14" fill="var(--color-muted)">{clock(t)}</text></g>)}
             {rows.map((row, r) => (
@@ -51,23 +51,23 @@ export function DayExplorer({ entries, line, streets, places, truth, from, to }:
           </svg>
         </div>
       </figure>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-2">
-        <ol className="divide-y border-y">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-2">
+        <ol className="panel divide-y overflow-hidden">
           {entries.map((e, i) => (
             <li key={i} className={cn(i === chosen && "bg-ground")}>
-              <button type="button" aria-expanded={i === chosen} onClick={() => setChosen(i === chosen ? null : i)} className="grid w-full grid-cols-[3.4rem_1.9rem_1fr] items-center gap-3 px-2 py-2.5 text-left">
+              <button type="button" aria-expanded={i === chosen} onClick={() => setChosen(i === chosen ? null : i)} className="grid w-full grid-cols-[3.4rem_1.9rem_1fr] items-center gap-3 px-5 py-3 text-left">
                 <span className="num text-sm text-muted">{clock(e.starts)}</span>
                 <span className="flex justify-center"><ModeMark mode={e.kind === "STAY" ? "STAY" : e.mode} vertical={e.kind === "STAY"} /></span>
                 <span>
                   {e.kind === "STAY" ? <><b>{ACTIVITY_NAME[e.activity]}</b>{e.place && e.activity !== "HOME" && `, ${e.place.place.name}`}, {duration(e.ends - e.starts)}</> : <><b>{FOUND_NAME[e.mode]}</b>, {kilometres(e.metres)} in {duration(e.seconds)}</>}
-                  {e.right === false && <span className="ml-2 rounded bg-danger-soft px-1.5 py-0.5 text-sm text-danger">wrong</span>}
+                  {e.right === false && <span className="ml-2 rounded-full bg-danger-soft px-2.5 py-0.5 text-sm text-danger">wrong</span>}
                 </span>
               </button>
-              {i === chosen && <div className="px-2 pb-4 pl-[6.3rem] text-sm">{e.kind === "STAY" ? <p>{e.why}</p> : <Evidence leg={e} />}{e.truth && <p className="mt-2">{e.right ? "The simulation agrees" : "In the simulation"}: {e.truth}.</p>}</div>}
+              {i === chosen && <div className="px-5 pb-5 pl-[7.3rem] text-sm">{e.kind === "STAY" ? <p>{e.why}</p> : <Evidence leg={e} />}{e.truth && <p className="mt-2">{e.right ? "The simulation agrees" : "In the simulation"}: {e.truth}.</p>}</div>}
             </li>
           ))}
         </ol>
-        <figure className="lg:sticky lg:top-6">
+        <figure className="panel p-4 sm:p-6 xl:sticky xl:top-6">
           <Corridor streets={streets} places={places.filter((p) => p.category !== "HOME")} focus={line} label="Plan of the day as it was found" width={560} maxHeight={520}>
             {(f) => (
               <>

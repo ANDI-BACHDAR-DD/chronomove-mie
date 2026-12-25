@@ -37,10 +37,10 @@ export function Ways({ trajectory, ways, streets, ready }: { trajectory: string;
   return (
     <div className="space-y-6">
       <div role="group" aria-label="Way" className="flex flex-wrap gap-2">
-        {ways.map((w, i) => <button key={i} type="button" aria-pressed={i === index} onClick={() => { setIndex(i); setError(null); }} className={cn("rounded border px-3.5 py-1.5 text-left font-medium", i === index ? "border-ink bg-ink text-white" : "border-[#7d8a96] hover:bg-ground")}>{w.title}</button>)}
+        {ways.map((w, i) => <button key={i} type="button" aria-pressed={i === index} onClick={() => { setIndex(i); setError(null); }} className={cn("rounded-3xl px-4.5 py-2 text-left font-semibold transition-colors duration-200", i === index ? "bg-ink text-white" : "bg-paper shadow-panel hover:bg-ground")}>{w.title}</button>)}
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-2">
-        <div className="space-y-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-2">
+        <div className="panel space-y-5 p-6 sm:p-8">
           <p className="text-muted">{kilometres(way.metres)} in {duration(way.minutes * 60)}, with {plural(way.turns, "turn")} and {plural(way.landmarks.length, "landmark")} worth naming.</p>
           <ol className="space-y-3" aria-live="polite">
             {way.steps.map((step, i) => {
@@ -71,7 +71,7 @@ export function Ways({ trajectory, ways, streets, ready }: { trajectory: string;
             </div>
           )}
         </div>
-        <div className="space-y-6">
+        <div className="panel space-y-6 p-4 sm:p-6">
           <Corridor streets={streets} focus={[...line, ...way.landmarks.map((l) => l.at)]} places={way.landmarks.map((l) => ({ name: l.name, category: "LANDMARK" as PlaceCategory, at: l.at, salience: l.salience.total }))} label={`Plan of the way ${way.title}`} width={560} maxHeight={420}>
             {(f) => (
               <>
@@ -81,7 +81,7 @@ export function Ways({ trajectory, ways, streets, ready }: { trajectory: string;
             )}
           </Corridor>
           {way.landmarks.length > 0 ? (
-            <div role="region" aria-label="Why these landmarks" tabIndex={0} className="relative overflow-x-auto">
+            <div role="region" aria-label="Why these landmarks" tabIndex={0} className="sheet">
               <table className="w-full min-w-104 text-left">
                 <caption className="pb-2 text-left font-bold">Why these landmarks</caption>
                 <thead><tr className="border-y text-sm text-muted">{["Landmark", "Well known", "At a turn", "Close by", "Together"].map((h) => <th key={h} scope="col" className="py-2 pr-3 font-medium">{h}</th>)}</tr></thead>

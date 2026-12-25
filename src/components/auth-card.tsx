@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { Logo } from "./logo";
 
 export const AuthCard = ({ title, children }: { title: string; children: ReactNode }) => (
-  <main className="min-h-dvh bg-ground px-4 py-10">
+  <main className="min-h-dvh bg-[linear-gradient(#a9cffb,#dcebff_55%,#fff1dd)] px-4 py-10 sm:py-16">
     <div className="mx-auto max-w-md">
       <Logo />
-      <div className="mt-8 space-y-6 rounded border bg-paper p-6 sm:p-8">
-        <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+      <div className="mt-8 space-y-6 panel p-6 sm:p-9">
+        <h1 className="text-4xl font-bold">{title}</h1>
         {children}
       </div>
     </div>

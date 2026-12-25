@@ -8,6 +8,7 @@ import { placesOf, routesOf } from "@/lib/dataset/source";
 import { CITY_NAME } from "@/lib/format";
 import { readSetup } from "@/lib/whatif/setup";
 import { FACTS } from "@/lib/whatif/sources";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata: Metadata = { title: "What if" };
 
@@ -27,10 +28,7 @@ export default async function SimulationPage({ searchParams }: PageProps<"/dashb
   };
   return (
     <div>
-      <header className="mb-10">
-        <h1 className="text-4xl font-bold tracking-tight">What if?</h1>
-        <p className="mt-3 max-w-[70ch] text-lg text-muted">Close a campus to cars, make trams and buses cheaper, or build a cycle lane. Who would change, and how much CO2 would that save?</p>
-      </header>
+      <PageHeader title="What if?">Close a campus to cars, make trams and buses cheaper, or build a cycle lane. Who would change, and how much CO2 would that save?</PageHeader>
       <Simulator start={start} maps={Object.fromEntries(CITIES.map((c) => [c, map(c)])) as Record<City, React.ReactNode>} />
     </div>
   );

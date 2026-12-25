@@ -64,17 +64,17 @@ export function ModeShift({ result }: { result: Result }) {
   const modes = TRAVEL.filter((m) => result.today.trips[m] > 0 || result.after.trips[m].mean > 0.0005);
   const max = Math.max(...modes.flatMap((m) => [result.today.trips[m], result.after.trips[m].high]));
   return (
-    <div role="region" aria-label="Trips by mode" tabIndex={0} className="relative overflow-x-auto">
+    <div role="region" aria-label="Trips by mode" tabIndex={0} className="sheet">
       <table className="w-full text-left">
-        <thead><tr className="border-y text-sm text-muted">{["Mode", "Today above, after below", "Today", "After", "Change in points"].map((h, i) => <th key={h} scope="col" className={cn("py-2 pr-4 font-medium", i === 1 && "hidden w-2/5 sm:table-cell")}>{h}</th>)}</tr></thead>
+        <thead><tr className="border-y text-sm text-muted">{["Mode", "Today above, after below", "Today", "After", "Change in points"].map((h, i) => <th key={h} scope="col" className={cn("py-2 pr-2.5 font-medium sm:pr-4", i === 1 && "hidden w-2/5 sm:table-cell")}>{h}</th>)}</tr></thead>
         <tbody>{modes.map((m) => {
           const [before, after] = [result.today.trips[m], result.after.trips[m]];
           return (
             <tr key={m} className="border-b">
-              <th scope="row" className="py-2.5 pr-4 font-semibold whitespace-nowrap">{TRAVEL_NAME[m]}</th>
+              <th scope="row" className="py-2.5 pr-2.5 font-semibold sm:pr-4 sm:whitespace-nowrap">{TRAVEL_NAME[m]}</th>
               <td className="hidden py-2.5 pr-4 sm:table-cell"><svg viewBox="0 0 100 20" preserveAspectRatio="none" className="block h-6 w-full" aria-hidden><rect y="1" width={(100 * before) / max} height="8" fill={COLOR[m]} opacity="0.4" /><rect y="11" width={(100 * after.mean) / max} height="8" fill={COLOR[m]} /></svg></td>
               <td className="py-2.5 pr-4">{before === 0 ? <span className="text-sm text-muted">not counted</span> : share(before)}</td><td className="py-2.5 pr-4 font-bold">{share(after.mean)}</td>
-              <td className="py-2.5 whitespace-nowrap">{points(after.mean - before)} <span className="block text-sm text-muted sm:inline">{points(after.low - before)} to {points(after.high - before)}</span></td>
+              <td className="py-2.5 whitespace-nowrap">{points(after.mean - before)} <span className="block text-xs text-muted sm:inline sm:text-sm">{points(after.low - before)} to {points(after.high - before)}</span></td>
             </tr>
           );
         })}</tbody>
@@ -91,7 +91,7 @@ export function Tornado({ swings, middle }: { swings: Swing[]; middle: number })
   const [from, to] = [Math.min(...all), Math.max(...all)];
   const x = (v: number) => 1 + (98 * (v - from)) / (to - from || 1);
   return (
-    <div role="region" aria-label="What decides the answer" tabIndex={0} className="relative overflow-x-auto">
+    <div role="region" aria-label="What decides the answer" tabIndex={0} className="sheet">
       <table className="w-full text-left">
         <thead><tr className="border-y text-sm text-muted">{["If this is not known exactly", "the change lies between, in kg a day", ""].map((h, i) => <th key={h || "range"} scope="col" className={cn("py-2 font-medium", i < 2 && "pr-4", i === 1 && "w-1/2", i === 2 && "hidden sm:table-cell")}>{h || <span className="sr-only">Range</span>}</th>)}</tr></thead>
         <tbody>{swings.map((s) => (

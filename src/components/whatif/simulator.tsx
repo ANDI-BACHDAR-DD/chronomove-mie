@@ -40,9 +40,9 @@ export function Simulator({ start, maps }: { start: Setup; maps: Record<City, Re
   };
 
   return (
-    <div className="space-y-16">
-      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[21rem_minmax(0,1fr)]">
-        <div className="space-y-8">
+    <div className="space-y-12">
+      <div className="grid items-start gap-5 xl:grid-cols-[23rem_minmax(0,1fr)]">
+        <div className="panel space-y-8 p-6">
           <Segments legend="City" name="city" options={CITIES.map((c) => [c, CITY_NAME[c]] as const)} value={setup.city} onChange={(city: City) => set({ city, km: START[city].km })} />
           <fieldset className="space-y-4">
             <legend className="font-semibold">Measures</legend>
@@ -63,10 +63,10 @@ export function Simulator({ start, maps }: { start: Setup; maps: Record<City, Re
           </fieldset>
         </div>
 
-        <div className={cn("min-w-0 space-y-8 transition-opacity", steady !== setup && "opacity-60")}>
+        <div className={cn("panel min-w-0 space-y-8 p-6 transition-opacity sm:p-9", steady !== setup && "opacity-60")}>
           <div role="status" aria-live="polite">
             <p className="text-lg">Change in CO2</p>
-            <p className="num text-5xl font-bold tracking-tight sm:text-6xl">{change(result.change.mean)} kg <span className="text-2xl font-semibold tracking-normal sm:text-3xl">a day</span></p>
+            <p className="num text-6xl font-bold tracking-[-0.05em] sm:text-8xl">{change(result.change.mean)} kg <span className="text-2xl font-semibold tracking-tight sm:text-4xl">a day</span></p>
             <p className="num mt-2 text-lg">{change(result.percent.mean)}%, or {change(result.tonnes.mean)} tonnes a year. Nine of ten draws lie between {change(result.change.low)} and {change(result.change.high)} kg a day.</p>
           </div>
           <Waterfall setup={steady} result={result} />
@@ -79,26 +79,26 @@ export function Simulator({ start, maps }: { start: Setup; maps: Record<City, Re
       </div>
 
       <section aria-labelledby="shift">
-        <h2 id="shift" className="text-2xl font-bold tracking-tight">Who changes to what</h2>
+        <h2 id="shift" className="text-3xl font-bold">Who changes to what</h2>
         <p className="mt-3 mb-6 max-w-[74ch]">In percent of today&rsquo;s trips. {result.after.lost.mean > 0.0005 && <>{amount(steady.trips * result.after.lost.mean)} trips a day are no longer made here. </>}{result.after.gained.mean > 0.0005 && <>{amount(steady.trips * result.after.gained.mean)} trips a day are new.</>}</p>
-        <div className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <ModeShift result={result} />
-          <figure>{maps[setup.city]}<figcaption className="mt-2 text-sm text-muted">The cycle lane, {facts.corridor.name}, and the campus of the zone.</figcaption></figure>
+          <figure className="panel p-4">{maps[setup.city]}<figcaption className="mt-2 text-sm text-muted">The cycle lane, {facts.corridor.name}, and the campus of the zone.</figcaption></figure>
         </div>
       </section>
 
       {ranked.length > 0 && (
         <section aria-labelledby="unknown">
-          <h2 id="unknown" className="text-2xl font-bold tracking-tight">What decides the answer</h2>
+          <h2 id="unknown" className="text-3xl font-bold">What decides the answer</h2>
           <p className="mt-3 mb-6 max-w-[74ch]">Each bar moves one unknown from its lowest to its highest value and leaves the others in the middle. The longest bar is where better data would help most.</p>
           <Tornado swings={ranked} middle={middle} />
         </section>
       )}
 
       <section aria-labelledby="basis">
-        <h2 id="basis" className="text-2xl font-bold tracking-tight">Where the numbers come from</h2>
+        <h2 id="basis" className="text-3xl font-bold">Where the numbers come from</h2>
         <p className="mt-3 mb-6 max-w-[74ch]">Nothing here was measured by this site. The simulator takes effects that others published and applies them to the city. {formatCount(DRAWS)} times it draws one value for each unknown, evenly between low and high.</p>
-        <div role="region" aria-label="Assumptions and sources" tabIndex={0} className="relative overflow-x-auto">
+        <div role="region" aria-label="Assumptions and sources" tabIndex={0} className="sheet">
           <table className="w-full min-w-190 text-left">
             <thead><tr className="border-y text-sm text-muted">{["Unknown", "Between", "Rests on", "What it is"].map((h) => <th key={h} scope="col" className="py-2 pr-6 font-medium">{h}</th>)}</tr></thead>
             <tbody>{UNKNOWNS.map((u) => (
@@ -121,15 +121,15 @@ function Basis({ city }: { city: City }) {
   const link = (k: keyof typeof SOURCES) => <a href={SOURCES[k].url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{SOURCES[k].short}</a>;
   const { grams, scope } = FACTS[city];
   return (
-    <div className="mt-8 grid gap-x-14 gap-y-6 lg:grid-cols-2">
-      <div className="space-y-3">
+    <div className="mt-5 grid gap-5 xl:grid-cols-2">
+      <div className="panel space-y-3 p-6 sm:p-8">
         <h3 className="text-lg font-bold">Today, in {CITY_NAME[city]}</h3>
         {city === "ZRH"
           ? <p>Trips that start or end in the city in 2021: 71.5% on foot, by bicycle and by public transport, so 28.5% by car ({link("zurich2023")}). Public transport has 33% ({link("zurichReport")}) and the bicycle 9% ({link("zurich2025")}), which leaves 29.5% on foot. The city itself warns that 2021 was a year of the pandemic, with fewer people on trams.</p>
           : <p>Persons counted at four crossings on weekdays in March 2020 ({link("risdiyanto")}). Motorcycles for hire are counted with the private ones, lorries and coaches are left out. Nobody counted pedestrians, so they are missing here as well.</p>}
         <p>One person makes {grams.CAR.toFixed(0)} g of CO2 over a kilometre by car{city === "JOG" && <> and {grams.MOTO.toFixed(0)} g by motorcycle</>}, and {grams.PT[0].toFixed(0)} to {grams.PT[1].toFixed(0)} g by public transport. Counted is the {scope} ({city === "ZRH" ? link("zhaw2023") : link("wri")}). {city === "JOG" && "A bus with five people on board makes more for each of them than a motorcycle. "}The two cities count differently, so their tonnes must not be compared.</p>
       </div>
-      <div className="space-y-3">
+      <div className="panel space-y-3 p-6 sm:p-8">
         <h3 className="text-lg font-bold">What it cannot tell</h3>
         <ul className="list-disc space-y-1.5 pl-5">
           <li>This is a calculation with borrowed effects and no forecast. {city === "JOG" ? "Nearly all of them were measured in Europe, where few people ride motorcycles." : "Most of them were measured in cities where fewer people ride public transport than here."}</li>
@@ -173,7 +173,7 @@ function NumberField({ name, label, value, onChange }: { name: AmountKey; label:
       <label className="flex items-center justify-between gap-4">{label}
         <input type="number" inputMode="decimal" min={min} max={max} step={name === "km" ? step : 1} value={text ?? value} aria-invalid={!fits} aria-describedby={fits ? undefined : `${name}-limits`} onBlur={() => setText(null)}
           onChange={(e) => { setText(e.target.value); const n = Number(e.target.value); if (e.target.value.trim() !== "" && n >= min && n <= max) onChange(name === "km" ? Math.round(n * 10) / 10 : Math.round(n)); }}
-          className="num h-10 w-32 rounded border border-[#7d8a96] bg-paper px-3 text-right aria-invalid:border-danger" />
+          className="num h-11 w-32 rounded-2xl border border-edge bg-paper px-3 text-right aria-invalid:border-danger" />
       </label>
       {!fits && <p id={`${name}-limits`} className="mt-1 text-right text-sm text-danger">Between {formatCount(min)} and {formatCount(max)}.</p>}
     </div>
