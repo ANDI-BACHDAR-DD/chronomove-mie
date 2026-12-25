@@ -21,6 +21,7 @@ import { drawOf, DRAWS, queryOf, RATE, type LabSetup } from "@/lib/lab/setup";
 import { METHOD_NAME, PATTERN_NAME } from "@/lib/lab/summary";
 import type { TrackChoice } from "@/lib/workspace";
 import { cn, plural } from "@/lib/utils";
+import { canDraw } from "../map/can-draw";
 import { ExportButtons } from "./export-buttons";
 import { boxOfGap, methodLines } from "./map-lines";
 import { METHOD_STYLE, MethodMark } from "./method-style";
@@ -28,7 +29,6 @@ import { Scorecard } from "./scorecard";
 import { useLab, type Shown } from "./use-lab";
 
 const LabMap = dynamic(() => import("./lab-map"), { ssr: false, loading: () => <p role="status" className="grid h-full place-items-center text-muted">Loading the map.</p> });
-const canDraw = () => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } };
 
 export type SavedRun = { id: string; rate: number; pattern: DropoutPattern; seed: string; metrics: Benchmark["metrics"]; ago: string };
 type Props = {

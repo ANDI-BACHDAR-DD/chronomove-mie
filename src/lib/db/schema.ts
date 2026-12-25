@@ -2,6 +2,7 @@ import { boolean, doublePrecision, integer, jsonb, pgSchema, text, timestamp, uu
 import type { City, Mode, PlaceCategory } from "../dataset/modes";
 import type { Point } from "../dataset/simulate";
 import type { Benchmark } from "../lab/benchmark";
+import type { Reporting } from "../privacy/sandbox";
 import type { DropoutPattern } from "../lab/dropout";
 
 // Mirrors supabase/migrations, which is the source of truth. Geometry never travels through Drizzle: it is written and read
@@ -42,5 +43,6 @@ export const benchmarkRuns = chronomove.table("benchmark_runs", {
 
 export const privacyExperiments = chronomove.table("privacy_experiments", {
   id: uuid("id").primaryKey().defaultRandom(), studyAreaId: uuid("study_area_id").notNull(), epsilon: doublePrecision("epsilon").notNull(), adaptiveMode: boolean("adaptive_mode").notNull(),
-  reidentificationRiskPct: doublePrecision("reidentification_risk_pct").notNull(), utilityRetentionPct: doublePrecision("utility_retention_pct").notNull(), ...owned,
+  reidentificationRiskPct: doublePrecision("reidentification_risk_pct").notNull(), utilityRetentionPct: doublePrecision("utility_retention_pct").notNull(),
+  reporting: text("reporting").$type<Reporting>().notNull(), seed: text("seed").notNull(), ...owned,
 });

@@ -10,6 +10,9 @@ const schema = z.object({
   APP_URL: optional,
   // Password of demo@chronomove.research, the shared account behind the demo button.
   DEMO_PASSWORD: optional,
+  // For the wayfinding texts. Without it, everything else works.
+  GEMINI_API_KEY: optional,
+  GEMINI_MODEL: optional,
 });
 
 export type Env = z.infer<typeof schema>;

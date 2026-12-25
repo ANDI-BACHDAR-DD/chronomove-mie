@@ -4,7 +4,7 @@ import { cache } from "react";
 import type { PlanPlace, PlanZone } from "@/components/charts/corridor";
 import type { City, Mode, PlaceCategory } from "./dataset/modes";
 import { asUser, type Tx } from "./db/client";
-import { benchmarkRuns, studyAreas, trajectories } from "./db/schema";
+import { benchmarkRuns, privacyExperiments, studyAreas, trajectories } from "./db/schema";
 import type { LngLat } from "./geo/coords";
 import type { Run } from "./lab/summary";
 import type { User } from "./auth";
@@ -84,3 +84,7 @@ export const ownTracks = cache((user: User) =>
   asUser(user, async (tx): Promise<OwnTrack[]> => (await tx.select({ id: trajectories.id, label: trajectories.agentLabel, title: trajectories.title, mode: trajectories.primaryMode, points: trajectories.pointCount, metres: trajectories.totalDistanceM, seconds: trajectories.durationSeconds, startedAt: trajectories.startedAt, city: studyAreas.cityCode,
     saved: sql<number>`(select count(*)::int from chronomove.benchmark_runs r where r.trajectory_id = "chronomove"."trajectories"."id")` })
     .from(trajectories).innerJoin(studyAreas, eq(studyAreas.id, trajectories.studyAreaId)).where(eq(trajectories.source, "UPLOADED")).orderBy(desc(trajectories.createdAt)))));
+
+export const savedPrivacy = cache((user: User, city: City) =>
+  asUser(user, (tx) => tx.select({ id: privacyExperiments.id, epsilon: privacyExperiments.epsilon, adaptive: privacyExperiments.adaptiveMode, reporting: privacyExperiments.reporting, risk: privacyExperiments.reidentificationRiskPct, utility: privacyExperiments.utilityRetentionPct, createdAt: privacyExperiments.createdAt })
+    .from(privacyExperiments).innerJoin(studyAreas, eq(studyAreas.id, privacyExperiments.studyAreaId)).where(eq(studyAreas.cityCode, city)).orderBy(desc(privacyExperiments.createdAt)).limit(50)));

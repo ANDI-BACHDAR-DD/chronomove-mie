@@ -42,6 +42,8 @@ export default async function OverviewPage() {
         <p className="mt-5 max-w-[70ch]">Against map matching there is no clear winner here, because the simulated travellers nearly always take the shortest way and the map has every street. On recorded GPS tracks that is not so, and ACGI-2 is closer. After long blackouts no method gets close: the way someone took is no longer in the data.</p>
         <p className="mt-3"><Link href="/dashboard/benchmark" className="font-semibold underline underline-offset-4">See the results on recorded tracks, and what limits them</Link></p>
         <p className="mt-2"><Link href="/dashboard/reconstruction" className="font-semibold underline underline-offset-4">Hide points yourself in the reconstruction lab</Link></p>
+        <p className="mt-2"><Link href="/dashboard/semantics" className="font-semibold underline underline-offset-4">Read a day from its positions alone</Link></p>
+        <p className="mt-2"><Link href="/dashboard/privacy" className="font-semibold underline underline-offset-4">Try to hide a home behind noise</Link></p>
       </section>
       <ErrorTable rows={rows.filter((r) => r.rate === 0.8 && r.pattern === "RANDOM").flatMap((r) => r)} caption="Mean error on the move with 80% of the points hidden, Zurich above Yogyakarta" />
     </div>

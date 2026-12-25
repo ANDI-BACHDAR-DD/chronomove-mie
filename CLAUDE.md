@@ -142,3 +142,15 @@ Module E: 3D Hägerstrand Space-Time Cube & Causal "What-If" Urban Simulator
 - "Best" is said only of methods that placed at least 99% of the points: `comparable()`.
 - MapLibre loads its worker by address: `scripts/copy-map-worker.mjs` copies it to `public/maplibre` before dev and build. Import map code only through `dynamic(..., { ssr: false })`, and add sources on `style.load`, which also fires without tiles.
 - `public/examples/zurich-simulated.gpx` is written by `npm run dataset`.
+- Phase 3, activities: `src/lib/semantics`. `inferDay()` must never read `mode` of a point or a home from the samples: those are the truth it is compared with (`check.ts`). Truth of a stay comes from `PLANS` through `trueStay()`.
+- `research/modes/model.json`, `results.json` and `src/lib/dataset/generated/privacy.json` are written by scripts. Never edit them. The mode model exists twice, `src/lib/semantics/modes.ts` and `research/modes/modes.py`: change both and run `parity.py`.
+- The 30 odd-numbered labelled people of Geolife have been looked at once for the modes. A new model needs new people, or has to say that it reused these. The number to quote is 77.5%, not the cross-validation.
+- `placeAt()` in `places.ts` and `place_at` in SQL follow the same rule. Change both.
+- Landmarks and texts: `src/lib/wayfinding`. `facts.ts` measures and writes the plain sentences, `narrate.ts` asks Gemini. Facts for Gemini hold no coordinates, no times of day and no names of people. Every sentence passes `fault()`, or the plain one is shown. `looks` cannot be checked and stays labelled.
+- After changing the instructions or the checks, raise `PROMPT_VERSION`, or old answers come back from `chronomove_private.ai_answers`.
+- Models are `gemini-3.5-flash-lite` and `gemini-3.6-flash` as fallback. Tests never call Gemini.
+- Privacy: `src/lib/privacy`. `lambert.ts` and `laplace.ts` are the mechanism, `sandbox.ts` the reporting, the attacker and the usefulness. A draw of noise is made for ε = 1 and scaled, so the slider moves the same draw.
+- With adaptive noise the guarantee is lost. Never write that it is ε-geo-indistinguishable.
+- `saveSetting` calculates on the server. Never accept a result from the browser.
+- Heavy work in the browser goes through `useLatest()` and `serve()` in `src/components`: a worker that only answers the latest question. Maps start with `openMap()` in `src/components/map/base-map.ts`, and `canDraw()` decides whether the plan is shown instead.
+- A function that a server page calls must not be exported from a `"use client"` file.

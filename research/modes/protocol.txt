@@ -1,0 +1,15 @@
+Written before the test people were looked at, on 25 December 2026.
+
+Question   How often does the model name the right way of travelling, for people it has never seen?
+Data       Geolife 1.3, the 69 people who labelled their trips. Even numbers (34 people): design. Odd numbers (30 people with usable
+           labels): test. Labels: walk; bike; and bus, car, taxi, subway, train, motorcycle together as "in a vehicle". Times with labels
+           that contradict each other, or with another mode, are left out.
+Method     modes.py. Positions every 10 s. Half-widths of the windows: 6 and 12 ticks. Features: median speed, 90th percentile of speed,
+           mean absolute change of speed, straightness. Weight of the evidence 0.1, cost of a switch 8. Counts from all design people.
+           Chosen by five-fold cross-validation over the design people from 180 settings. The best ones were within 0.002 of each other.
+           The model sees whole recordings, also the parts without a label, and gets no hint where a trip begins or ends.
+Measure    Recall of each mode: the share of a person's labelled time in that mode that got the right name, averaged over the people with
+           at least 10 minutes of it. Main number: the mean of the three recalls. Intervals: 95%, bootstrap over people (2,000 draws).
+Compared   (a) Two thresholds on the median speed, chosen on the design people. (b) The same evidence without memory of the ticks before.
+           Test: Wilcoxon signed-rank over people, on each person's mean recall over the modes they have, Holm-corrected for two.
+Look       Once. If something has to be changed after that, the README says so.

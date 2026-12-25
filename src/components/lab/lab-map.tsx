@@ -1,38 +1,13 @@
 "use client";
 
-import "maplibre-gl/dist/maplibre-gl.css";
-import type { ExpressionSpecification, GeoJSONSource, Map as MapLibre, StyleSpecification } from "maplibre-gl";
-import * as maplibregl from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibre } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Track } from "@/lib/lab/benchmark";
 import { METHODS, type Method } from "@/lib/lab/reconstruct";
 import type { LabView } from "@/lib/lab/view";
+import { INK, NOW, openMap, zoomed } from "../map/base-map";
 import { boxOf, boxOfGap, gapLines, methodLines, seenPoints, truthLine } from "./map-lines";
 import { METHOD_STYLE } from "./method-style";
-
-maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
-
-const [INK, NOW] = ["#16202e", "#ffd028"];
-const zoomed = (far: number, near: number): ExpressionSpecification => ["interpolate", ["linear"], ["zoom"], 10, far, 16, near];
-const ROADS = ["motorway", "trunk", "primary", "secondary", "tertiary", "minor", "service"];
-/** A quiet street map from open data, without a key. If its tiles do not arrive, the tracks are still drawn. */
-const STYLE: StyleSpecification = {
-  version: 8,
-  glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
-  sources: { land: { type: "vector", url: "https://tiles.openfreemap.org/planet" } },
-  layers: [
-    { id: "ground", type: "background", paint: { "background-color": "#edf1f6" } },
-    { id: "wood", type: "fill", source: "land", "source-layer": "landcover", filter: ["in", ["get", "class"], ["literal", ["wood", "grass"]]], paint: { "fill-color": "#dfe9df", "fill-opacity": 0.8 } },
-    { id: "water", type: "fill", source: "land", "source-layer": "water", paint: { "fill-color": "#c6d8e8" } },
-    { id: "rivers", type: "line", source: "land", "source-layer": "waterway", paint: { "line-color": "#c6d8e8", "line-width": zoomed(0.6, 3) } },
-    { id: "buildings", type: "fill", source: "land", "source-layer": "building", minzoom: 14, paint: { "fill-color": "#dde3eb" } },
-    { id: "paths", type: "line", source: "land", "source-layer": "transportation", minzoom: 13, filter: ["in", ["get", "class"], ["literal", ["path", "track"]]], paint: { "line-color": "#c3ccd8", "line-width": 1, "line-dasharray": [2, 1.5] } },
-    { id: "roads", type: "line", source: "land", "source-layer": "transportation", filter: ["in", ["get", "class"], ["literal", ROADS]], layout: { "line-cap": "round" }, paint: { "line-color": "#ffffff", "line-width": zoomed(0.7, 7) } },
-    { id: "rails", type: "line", source: "land", "source-layer": "transportation", minzoom: 11, filter: ["in", ["get", "class"], ["literal", ["rail", "transit"]]], paint: { "line-color": "#b4bfcd", "line-width": zoomed(0.6, 1.6) } },
-    { id: "streets", type: "symbol", source: "land", "source-layer": "transportation_name", minzoom: 14.5, layout: { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 11 }, paint: { "text-color": "#66748a", "text-halo-color": "#ffffff", "text-halo-width": 1.4 } },
-    { id: "names", type: "symbol", source: "land", "source-layer": "place", filter: ["in", ["get", "class"], ["literal", ["city", "town", "village", "suburb", "quarter", "neighbourhood"]]], layout: { "text-field": ["coalesce", ["get", "name:latin"], ["get", "name"]], "text-font": ["Noto Sans Regular"], "text-size": zoomed(11, 14), "text-max-width": 8 }, paint: { "text-color": "#566273", "text-halo-color": "#ffffff", "text-halo-width": 1.5 } },
-  ],
-};
 
 /** From the bottom up: the wide solid line first and the dashed ones on it, so that two methods that agree are both seen. */
 const ORDER: Method[] = ["ACGI2", "NEAREST", "ACGI", "LINEAR", "MAP_MATCH"];
@@ -48,19 +23,7 @@ export default function LabMap({ track, view, shown, gap, onGap }: Props) {
   useEffect(() => { pick.current = onGap; }, [onGap]);
 
   useEffect(() => {
-    const phone = window.matchMedia("(max-width: 1023px)").matches;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const m = new maplibregl.Map({
-      container: box.current!, style: STYLE, bounds: boxOf(track.map((p) => p.at)), fitBoundsOptions: { padding: 36 }, maxZoom: 18.5,
-      // Where the page scrolls, one finger scrolls it and two move the map.
-      cooperativeGestures: phone, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, ...(calm && { fadeDuration: 0 }),
-    });
-    m.touchZoomRotate.disableRotation();
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-    m.addControl(new maplibregl.ScaleControl({ maxWidth: 110 }), "bottom-left");
-    // Missing tiles are no reason to fill the console: the tracks do not depend on them.
-    m.on("error", () => {});
-    m.on("style.load", () => {
+    const m = openMap(box.current!, boxOf(track.map((p) => p.at)), (m) => {
       const round = { "line-join": "round", "line-cap": "round" } as const;
       m.addSource("truth", { type: "geojson", data: truthLine(track) });
       m.addLayer({ id: "truth", type: "line", source: "truth", layout: round, paint: { "line-color": INK, "line-opacity": 0.24, "line-width": zoomed(6, 14) } });

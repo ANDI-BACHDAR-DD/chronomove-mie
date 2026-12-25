@@ -2,8 +2,9 @@ import type { LngLat } from "../geo/coords";
 import { benchmark, rounded, type Benchmark, type Track } from "../lab/benchmark";
 import { DROPOUT_PATTERNS, type DropoutPattern } from "../lab/dropout";
 import { toGpx } from "../lab/export";
+import { evaluate, GRID, prepare, REPORTING, type Outcome, type Prepared, type Reporting } from "../privacy/sandbox";
 import { seedOf } from "../lab/setup";
-import { MODES, type City, type Mode, type PointMode } from "./modes";
+import { CITIES, MODES, type City, type Mode, type PointMode } from "./modes";
 import { PLANS } from "./plan";
 import { simulate, type Point } from "./simulate";
 import { heightsOf, networkOf, placesOf, routesOf } from "./source";
@@ -57,3 +58,19 @@ export function buildExample(trajectories: readonly PackedTrajectory[]): string 
   const day = trajectories.find((t) => t.label === "ZRH-05")!;
   return toGpx(unpack(day).map((p) => ({ t: Date.parse(p.timestamp) / 1000, at: [p.lng, p.lat] as LngLat, ele: p.ele })), `${day.title} (simulated)`);
 }
+
+/** The five people of a city, ready for the privacy sandbox. */
+export const residentsOf = (city: City, trajectories: readonly PackedTrajectory[]): Prepared[] =>
+  trajectories.filter((t) => t.city === city).map((t) => prepare({ label: t.label, points: toTrack(unpack(t)) }, placesOf(city)));
+
+export type PrivacyCurve = { city: City; reporting: Reporting; adaptive: boolean; points: (Outcome & { epsilon: number })[] };
+/** Risk against usefulness from one end of the slider to the other, for both ways of reporting and both kinds of noise. */
+export const buildPrivacyCurves = (trajectories: readonly PackedTrajectory[]): PrivacyCurve[] =>
+  CITIES.flatMap((city) => {
+    const people = residentsOf(city, trajectories);
+    return REPORTING.flatMap((reporting) =>
+      [false, true].map((adaptive) => ({
+        city, reporting, adaptive,
+        points: rounded(evaluate(city, people, placesOf(city), GRID.map((epsilon) => ({ epsilon, adaptive, reporting })))).map((o, i) => ({ epsilon: GRID[i]!, ...o })),
+      })));
+  });

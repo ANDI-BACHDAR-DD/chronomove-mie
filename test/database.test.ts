@@ -7,7 +7,12 @@ import { benchmarkRuns, networkLines, spatialPois, studyAreas, trajectories } fr
 import { areaId, seedDemo, trajectoryId } from "@/lib/demo/seed";
 import { deleteTrack, saveTrack } from "@/lib/import/save";
 import { deleteExperiment, saveExperiment } from "@/lib/lab/save";
-import { labChoices, ownTracks, sampleRuns, viewLab, viewTrajectory } from "@/lib/workspace";
+import { placesOf } from "@/lib/dataset/source";
+import { shift } from "@/lib/geo/coords";
+import { outcomeOf } from "@/lib/privacy/outcome";
+import { deletePrivacy, savePrivacy } from "@/lib/privacy/save";
+import { placeAt } from "@/lib/semantics/places";
+import { labChoices, ownTracks, sampleRuns, savedPrivacy, viewLab, viewTrajectory } from "@/lib/workspace";
 import { admin, CHECK, DENIED, failsWith, signUp } from "./support/fixtures";
 
 let demo: string;
@@ -219,5 +224,43 @@ describe("the workbench", () => {
     for (let i = 0; i < 10; i++) await saveTrack(budi, { title: `Walk ${i}`, mode: "WALK", fixes: walk() });
     await expect(saveTrack(budi, { title: "One more", mode: "WALK", fixes: walk() })).rejects.toMatchObject({ status: 409 });
     expect((await ownTracks({ ...person, id: budi })).map((t) => t.label).sort()).toEqual(Array.from({ length: 10 }, (_, i) => `GPS-${String(i + 1).padStart(2, "0")}`));
+  });
+});
+
+describe("phase 3 in the database", () => {
+  const setting = { city: "ZRH" as const, epsilon: 0.0123456, adaptive: true, reporting: "ONE_PER_PLACE" as const };
+
+  it("saves a privacy setting with the results of the server, once, for its owner only", async () => {
+    const { id, isNew } = await savePrivacy(anna, setting);
+    expect(isNew).toBe(true);
+    expect(await savePrivacy(anna, setting)).toEqual({ id, isNew: false });
+    const [row] = await savedPrivacy({ ...person, id: anna }, "ZRH");
+    const { riskPct, utilityPct } = outcomeOf("ZRH", { epsilon: 0.0123, adaptive: true, reporting: "ONE_PER_PLACE" });
+    expect(row).toMatchObject({ id, epsilon: 0.0123, adaptive: true, reporting: "ONE_PER_PLACE", risk: riskPct, utility: utilityPct });
+    expect(await savedPrivacy({ ...person, id: anna }, "JOG")).toEqual([]);
+    expect(await savedPrivacy({ ...person, id: budi }, "ZRH")).toEqual([]);
+    expect(await deletePrivacy(budi, id)).toBe(false);
+    expect(await deletePrivacy(anna, id)).toBe(true);
+    await expect(savePrivacy(anna, { ...setting, epsilon: 1 })).rejects.toThrow();
+  });
+
+  it("finds the same place in the browser as in the database, for every stay", async () => {
+    for (const city of CITIES) {
+      const places = placesOf(city);
+      const around = places.flatMap((p) => [p.at, shift(p.at, 90, 40), shift(p.at, -250, 130), shift(p.at, 600, 0)]);
+      for (const [lng, lat] of around) {
+        const [row] = await asUser(anna, (tx) => tx.execute<{ name: string }>(sql`select name from chronomove.place_at(${areaId(city)}, extensions.st_setsrid(extensions.st_makepoint(${lng}, ${lat}), 4326))`));
+        expect(placeAt(places, [lng, lat])?.place.name).toBe(row?.name);
+      }
+    }
+  });
+
+  it("keeps AI texts for the server alone", async () => {
+    const key = "k".repeat(43);
+    await asServer((tx) => tx.execute(sql`select chronomove_private.keep_ai_answer(${key}, '{"a":1}'::jsonb)`));
+    expect((await asServer((tx) => tx.execute(sql`select chronomove_private.ai_answer(${key}) as answer`)))[0]).toEqual({ answer: { a: 1 } });
+    expect(await failsWith(asUser(anna, (tx) => tx.execute(sql`select chronomove_private.ai_answer(${key})`)))).toBe(DENIED);
+    expect(await failsWith(asUser(anna, (tx) => tx.execute(sql`select * from chronomove_private.ai_answers`)))).toBe(DENIED);
+    expect(await failsWith(asServer((tx) => tx.execute(sql`select * from chronomove_private.ai_answers`)))).toBe(DENIED);
   });
 });

@@ -1,6 +1,6 @@
 # ChronoMove
 
-A benchmark for sparse movement data. It hides most of a GPS track, brings it back with five methods, and measures how far off each one is, in Zurich and in Yogyakarta.
+A workbench for movement data, in Zurich and in Yogyakarta. It hides most of a GPS track and brings it back with five methods. It reads from positions alone what someone did all day. And it measures how much noise it takes to hide a home.
 
 **Live:** https://chronomove-mie.vercel.app
 
@@ -9,9 +9,11 @@ A benchmark for sparse movement data. It hides most of a GPS track, brings it ba
 - Press "Open the live demo", no sign-up needed. Open "Zurich", then "ZRH-01": a commuter's day with its stays, its tram ride by the real timetable, and what is left of it when 95% of the points are gone.
 - Open the "Reconstruction lab" and drag the slider to 95%. Switch to blackouts, then press "The longest one" to see where each method went wrong.
 - Under "Your tracks", drop a GPX file from Zurich or Yogyakarta, or use the example.
+- Under "Activities", see a day read from nothing but positions and times, with what the simulation really did below it. Then let Gemini tell the way by its landmarks.
+- Under "Privacy", move the slider until the attacker no longer finds the home. Then switch to "Once per place".
 - Under "Benchmark", read the results and the list of what limits them.
 
-These are phases 1 and 2 of 4: the data, the methods, the results, and a lab for experiments of your own. Next come activities, landmarks and location privacy, and then a simulator of transport policy.
+These are phases 1 to 3 of 4: the data, the methods, a lab for experiments of your own, activities and landmarks, and location privacy. Next comes a simulator of transport policy.
 
 An independent project. It is not affiliated with or endorsed by ETH Zurich or Universitas Gadjah Mada.
 
@@ -42,6 +44,20 @@ It is the closest in all five classes of gap length, from under a minute to over
 
 Against map matching it is a draw here. The map has every street the travellers used, and the shortest way is nearly always the right one. Recorded tracks are not like that. After long blackouts no method gets close: the way someone took is no longer in the data.
 
+**How someone travels, on recorded tracks.** A model learned from 34 people of Geolife who wrote down how they travelled, and was then tried once on 30 others. It named 77.5% of their time correctly (95% interval 70 to 84, mean of the three classes): 87.5% on foot, 79.1% in a vehicle and 65.8% on a bicycle. Two limits on the speed reach 71.7%. Protocol and code: [research/modes](research/modes).
+
+**Hiding a home.** With ε = 0.0098 per metre, a position moves by 204 m on average. The three simulated homes in Zurich, 100 draws of noise:
+
+| What is sent | Homes found | Usefulness kept |
+|---|---|---|
+| One single report | 26% | |
+| Every point, with fresh noise | 99% | 77% |
+| The same, adaptive | 70% | 76% |
+| One answer per place | 27% | 52% |
+| One answer per place, adaptive | 10% | 55% |
+
+Noise that is new each time cancels out while someone sits at home. The mechanism does what it promises, but it promises it for one report, and a phone sends a thousand a day.
+
 ## How it fits together
 
 ```mermaid
@@ -65,6 +81,11 @@ flowchart LR
   G[Your GPX or GeoJSON file,<br/>read in the browser] --> L
   P --> L[Lab: the same code<br/>in a web worker]
   L -->|only the setup| V[Server calculates again] --> P
+  P --> A[Activities:<br/>stays, places, modes]
+  GL[Geolife, 34 people] -->|counts| A
+  A --> K[Ways and landmarks<br/>as facts]
+  K -->|names, sides, distances| GE[Gemini] -->|each sentence checked| K
+  P --> X[Privacy sandbox:<br/>noise, attacker, usefulness]
 ```
 
 **Nothing is typed in.** The results are calculated by `npm run dataset` from the same code the site uses. A test runs it again and fails when the files in the repository are not what it makes.
@@ -115,6 +136,35 @@ There is no training. The settings were chosen on the design people. Changing fi
 
 **Your own tracks.** The file is read in the browser and never sent. Unless you say otherwise, everything within 200 m of the first and the last point is removed before the rest is stored, because that is often somebody's home. Stays are found as [Hariharan and Toyama (2004)](https://doi.org/10.1007/978-3-540-30231-5_8) describe: at least ten minutes in which no two points are more than 150 m apart. On the ten simulated days this finds every stay of ten minutes and nothing that was not a stop.
 
+## Activities and landmarks
+
+Everything on this page is worked out from positions and times. The mode and the home that the simulation knows are only used to say what was right.
+
+1. **Stays.** At least ten minutes in which no two points are more than 150 m apart (Hariharan and Toyama, 2004).
+2. **What for.** A stay belongs to the known place whose zone or surroundings it lies in: work or study, a station, recreation, a sight. If the day begins and ends there, and the place is residential or not known, it is called home.
+3. **How.** A hidden Markov model over four features of the movement, every ten seconds: median speed, 90th percentile of speed, change of speed, straightness. The Viterbi algorithm finds the most likely sequence, and every switch has a cost.
+4. **Rails.** A vehicle that stays within 25 m of a known rail line for at least 80% of its way is rail or tram. Any other is a car or motorcycle.
+
+On the ten simulated days, 27 of 29 stays get the right place and 95% of the travelling time the right mode. That is easier than reality. The mistakes: a terrace beside ETH is taken for ETH, a viewpoint is not known, and parts of a trail run look like cycling.
+
+**Landmarks.** People find their way by landmarks. [Raubal and Winter (2002)](https://doi.org/10.1007/3-540-45799-2_17) describe what makes one: how it looks, what it means, and where it stands in the network. Here a landmark gets the mean of three numbers between 0 and 1: how well known it is (its importance in OpenStreetMap's Nominatim), whether it stands at a turn, and how close the way passes. How it looks is not measured, because the map does not say.
+
+**Gemini tells the way, and is checked.** It gets the names of the places, the sides, rounded distances and minutes. It gets no coordinates and no time of day. Each sentence is then compared with its facts: the right place and no other, left and right as measured, no number and no direction that was not given. A sentence that fails is replaced by the plain one, and the page says so. What Gemini says about how a landmark looks comes from its own memory and is labelled as unchecked.
+
+## Location privacy
+
+**Planar Laplace noise** ([Andrés et al., 2013](https://doi.org/10.1145/2508859.2516735)). A position is moved in a uniformly random direction by
+
+$$r = -\frac{1}{\varepsilon}\left(W_{-1}\!\left(\frac{p - 1}{e}\right) + 1\right), \qquad p \sim U(0, 1)$$
+
+where $W_{-1}$ is the lower branch of the Lambert W function. Then, for any two places $d$ metres apart, any report is at most $e^{\varepsilon d}$ times as likely from one as from the other. The function is written here from its series and Halley's method, and agrees with 40-digit reference values from mpmath, also next to the branch point, where SciPy's version loses digits.
+
+**Adaptive noise** uses ε/2 in residential quarters and 2ε at stations and campuses. In the chart it does better. But the amount of noise now depends on where someone really is, so the promise above no longer holds: a report far from everything gives away that they were in a quiet quarter. The page says so. [Chatzikokolakis et al. (2015)](https://doi.org/10.1515/popets-2015-0023) repair this by building the surroundings into the promise itself.
+
+**One answer per place** draws the noise for a place once and sends the same moved position for the whole stay and every return. That takes away the average, and some of the use.
+
+**The attacker** takes the reports of the first and last ten minutes of a day and looks at their geometric median. A home counts as found within 100 m. **Usefulness** is the mean of two shares: trips whose two ends still belong to the right known places, and travelling points that stay in the right square of 500 m. Both are choices of this project. A smarter attacker would find more, and another purpose would lose more or less.
+
 ## The measures
 
 - **Error:** great-circle distance between a hidden point and where a method put it. The tables show the mean over points on the move. Everyone is easy to place at a desk.
@@ -127,6 +177,9 @@ There is no training. The settings were chosen on the design people. Changing fi
 
 - In the simulation, map matching and ACGI-2 know a network that contains every street the travellers used. Real maps have holes.
 - Geolife was recorded by volunteers with GPS loggers, mostly while they were on their way. Passive phone data has more people who stay in one place. In a second version of the test, where a hole in the recording counts as a stay when it starts and ends at the same place, the order of the methods is the same.
+- For the ways of travelling, the held-out test is the number to go by: cross-validation over the design people had given about 86%. A map of rails could not be tested on recorded tracks.
+- The privacy results rest on five homes and on days that a simulator made. Real days are less regular, and an attacker with several days of data would do better.
+- Landmarks come from the 29 places of the site. A way that passes none of them has little to tell.
 - For Geolife, the streets were learned from the tracks of the design people and not taken from OpenStreetMap. Map matching with a full map could do better, and so could ACGI-2.
 - The test copies the spacing of the points in the 2026 paper, not its data. That data is not public here.
 - The network holds the streets of 19 routes, not whole cities. There are fewer ways to go wrong than in reality.
@@ -142,7 +195,8 @@ There is no training. The settings were chosen on the design people. Changing fi
 | `network_lines` | Streets, paths and rails |
 | `trajectories` | Points as JSON, and what PostGIS works out from them |
 | `benchmark_runs` | Results with the seed that says which points were hidden. They can be deleted, never edited |
-| `privacy_experiments` | For phase 3 |
+| `privacy_experiments` | Settings of the privacy sandbox with the server's results |
+| `ai_answers` | Texts of Gemini, kept for 90 days, in a schema that no signed-in role can read |
 
 **One source for each fact.** Only the points of a trajectory are written. A trigger checks them (in order of time, on the globe, with a known mode) and works out the count, the length, the duration and the `LineStringZ`. A length that disagrees with its points cannot be stored.
 
@@ -163,6 +217,11 @@ There is no training. The settings were chosen on the design people. Changing fi
 | Upload the file | The file is read in the browser, both ends are cut off | A track says where someone lives |
 | Statistics for each hidden point | One value for each gap with movement | Points within a gap depend on each other |
 | Benchmark snapshots before the methods (phase 2) | The methods are already here | A result has to be calculated by something |
+| Gemini 2.5 Flash | `gemini-3.5-flash-lite`, then `gemini-3.6-flash` | Google no longer offers 2.5 to new keys |
+| Car as a class of its own | "Car or motorcycle" | The model was only taught "in a vehicle" |
+| Landmarks by visual, structural and semantic salience | Structural and semantic, plus closeness | The map does not say how a building looks |
+| Adaptive noise as the better version | Offered, with the promise it breaks | A guarantee that is lost has to be said |
+| Privacy chart with Recharts | SVG drawn by the site | One curve chart needs no library |
 
 ## Run it yourself
 
@@ -184,12 +243,14 @@ npm run dev
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Sign-in |
 | `DATABASE_URL` | yes | The `chronomove_app` role, through the transaction pooler |
 | `DEMO_PASSWORD` | for the demo | The shared demo account, which also owns the samples |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | no | Texts by Gemini. Without a key the site tells the way in its own words |
 | `APP_URL`, `NEXT_PUBLIC_GOOGLE_LOGIN` | no | A domain of your own, Google sign-in |
 
 ```bash
 npm test            # against a throwaway database built from the real migrations
 npm run dataset     # simulate and calculate everything again, about 15 seconds
 python research/acgi2/evaluate.py "/path/to/Geolife Trajectories 1.3/Data"   # the test on recorded tracks
+python research/modes/evaluate.py "/path/to/Geolife Trajectories 1.3/Data"   # the ways of travelling
 ```
 
 ## Data and credits

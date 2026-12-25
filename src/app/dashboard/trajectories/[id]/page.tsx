@@ -70,7 +70,7 @@ export default async function TrajectoryPage({ params }: PageProps<"/dashboard/t
         <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-3">
           {[["Day", dayIn(city, t.startedAt)], ["Distance", kilometres(t.metres)], ["Time with all stays", duration(t.seconds)], ["Points", points.length.toLocaleString("en-US")], ["Origin", t.source === "SIMULATED" ? "Simulated on real streets" : "Uploaded"]].map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
         </dl>
-        <p className="mt-5"><Link href={`/dashboard/reconstruction?t=${t.id}`} className="font-semibold underline underline-offset-4">Hide points of it in the lab</Link></p>
+        <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">{[["reconstruction", "Hide points of it in the lab"], ["semantics", "Find its activities"], ["privacy", "Add noise to it"]].map(([page, text]) => <Link key={page} href={`/dashboard/${page}?t=${t.id}`} className="font-semibold underline underline-offset-4">{text}</Link>)}</p>
       </header>
       <div className="grid items-start gap-10 lg:grid-cols-2">
         <figure>
