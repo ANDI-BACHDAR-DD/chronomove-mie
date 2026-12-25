@@ -84,12 +84,12 @@ export function Ways({ trajectory, ways, streets, ready }: { trajectory: string;
             <div role="region" aria-label="Why these landmarks" tabIndex={0} className="relative overflow-x-auto">
               <table className="w-full min-w-120 text-left">
                 <caption className="pb-2 text-left font-bold">Why these landmarks</caption>
-                <thead><tr className="border-y text-sm text-muted">{["Landmark", "Well known", "At a turn", "Close by", "Together"].map((h) => <th key={h} scope="col" className="py-2 pr-4 font-medium">{h}</th>)}</tr></thead>
+                <thead><tr className="border-y text-sm text-muted">{["Landmark", "Well known", "At a turn", "Close by", "Together"].map((h) => <th key={h} scope="col" className="py-2 pr-3 font-medium">{h}</th>)}</tr></thead>
                 <tbody>
                   {[...way.landmarks].sort((a, b) => b.salience.total - a.salience.total).map((l) => (
                     <tr key={l.key} className="border-b">
-                      <th scope="row" className="py-2 pr-4 font-normal">{l.name}</th>
-                      <td className="py-2 pr-4">{l.salience.semantic.toFixed(2)}</td><td className="py-2 pr-4">{l.salience.structural ? "yes" : "no"}</td><td className="py-2 pr-4 whitespace-nowrap">{metres(l.metres)}</td><td className="py-2 font-bold">{l.salience.total.toFixed(2)}</td>
+                      <th scope="row" className="py-2 pr-3 font-normal">{l.name}</th>
+                      <td className="py-2 pr-3">{l.salience.semantic.toFixed(2)}</td><td className="py-2 pr-3">{l.salience.structural ? "yes" : "no"}</td><td className="py-2 pr-3 whitespace-nowrap">{metres(l.metres)}</td><td className="py-2 font-bold">{l.salience.total.toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>

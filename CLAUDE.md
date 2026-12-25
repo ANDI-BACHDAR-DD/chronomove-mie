@@ -154,3 +154,4 @@ Module E: 3D Hägerstrand Space-Time Cube & Causal "What-If" Urban Simulator
 - `saveSetting` calculates on the server. Never accept a result from the browser.
 - Heavy work in the browser goes through `useLatest()` and `serve()` in `src/components`: a worker that only answers the latest question. Maps start with `openMap()` in `src/components/map/base-map.ts`, and `canDraw()` decides whether the plan is shown instead.
 - A function that a server page calls must not be exported from a `"use client"` file.
+- Gemini gets the plain sentences to retell, not loose facts: with those it joined the metres before a change of mode with the minutes after it, and every single number was right. A step has one distance, and at a change the numbers belong to the way from there on.

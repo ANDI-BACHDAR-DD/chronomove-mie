@@ -149,7 +149,7 @@ On the ten simulated days, 27 of 29 stays get the right place and 95% of the tra
 
 **Landmarks.** People find their way by landmarks. [Raubal and Winter (2002)](https://doi.org/10.1007/3-540-45799-2_17) describe what makes one: how it looks, what it means, and where it stands in the network. Here a landmark gets the mean of three numbers between 0 and 1: how well known it is (its importance in OpenStreetMap's Nominatim), whether it stands at a turn, and how close the way passes. How it looks is not measured, because the map does not say.
 
-**Gemini tells the way, and is checked.** It gets the names of the places, the sides, rounded distances and minutes. It gets no coordinates and no time of day. Each sentence is then compared with its facts: the right place and no other, left and right as measured, no number, no direction and no way of travelling that was not given, and at a change the numbers after the place they start from. A sentence that fails is replaced by the plain one, and the page says so. What Gemini says about how a landmark looks comes from its own memory and is labelled as unchecked.
+**Gemini tells the way, and is checked.** It gets the plain sentences of the site, with names of places, sides, rounded distances and minutes, and says them the way a person would. It gets no coordinates and no time of day. Each sentence is then compared with its facts: the right place and no other, left and right as measured, no number, no direction and no way of travelling that was not given, and at a change the numbers after the place they start from. A sentence that fails is replaced by the plain one, and the page says so. What Gemini says about how a landmark looks comes from its own memory and is labelled as unchecked.
 
 ## Location privacy
 

@@ -1,5 +1,5 @@
 import { chainage, closestOnSegment, haversine, toPlane, type LngLat } from "../geo/coords";
-import { FOUND_NAME, type Day, type FoundMode, type Leg, type Stay } from "../semantics/infer";
+import type { Day, FoundMode, Leg, Stay } from "../semantics/infer";
 import type { KnownPlace } from "../semantics/places";
 
 export type Side = "left" | "right";
@@ -135,7 +135,6 @@ export function waysOf(day: Day, points: readonly { at: LngLat }[], places: read
 export const spoken = (metres: number) => (metres < 975 ? `${Math.max(1, Math.round(metres / 50)) * 50} m` : `${(metres / 1000).toFixed(1)} km`);
 const GO: Record<FoundMode, string> = { WALK: "walk", BIKE: "ride", RAIL_TRANSIT: "take the tram or train", CAR: "drive" };
 const ON: Record<FoundMode, string> = { WALK: "go on foot", BIKE: "go by bicycle", RAIL_TRANSIT: "take the tram or train", CAR: "drive on" };
-export const modeName = (mode: FoundMode) => FOUND_NAME[mode].toLowerCase();
 
 /** A plain sentence for every step, from the facts alone. */
 export function sentence(step: Step): string {
