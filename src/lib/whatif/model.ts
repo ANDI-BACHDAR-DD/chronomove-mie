@@ -29,7 +29,7 @@ export const UNKNOWNS = [
   { key: "bike", name: "Growth of cycling", range: () => [0.11, 0.48], unit: "percent", measure: "BIKE", evidence: "strong", sources: ["kraus"], note: "Pop-up lanes in 106 European cities, compared with cities that built fewer. In a pandemic." },
   { key: "toBike", name: "Where new cyclists come from", range: () => [0, 1], unit: "mix", measure: "BIKE", evidence: "fair", sources: ["dunkerley", "bigazzi"], note: "From bicycles in British cities (0) to e-bikes in 24 studies (1)." },
   { key: "pt", name: "CO2 of public transport", range: (s) => FACTS[s.city].grams.PT, unit: "grams", measure: "ALL", evidence: "fair", sources: ["zhaw2023", "zhaw2026", "wri", "risdiyanto"], note: "Two editions of one Swiss list, or a medium and a big bus in Indonesia." },
-  { key: "newBike", name: "CO2 of a new bicycle trip", range: (s) => FACTS[s.city].grams.NEW_BIKE, unit: "grams", measure: "BIKE", evidence: "fair", sources: ["zhaw2023"], note: "From a bicycle to an e-bike." },
+  { key: "newBike", name: "CO2 of a new bicycle trip", range: (s) => FACTS[s.city].grams.NEW_BIKE, unit: "grams", measure: "BIKE", evidence: "fair", sources: ["zhaw2023"], note: "From a bicycle to an e-bike. Zero in Yogyakarta, where only fuel burnt on the road is counted." },
 ] as const satisfies readonly Unknown[];
 export type UnknownKey = (typeof UNKNOWNS)[number]["key"];
 /** A position between low and high for each: 0 is low, 1 is high. */

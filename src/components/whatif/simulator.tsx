@@ -67,7 +67,7 @@ export function Simulator({ start, maps }: { start: Setup; maps: Record<City, Re
           <div role="status" aria-live="polite">
             <p className="text-lg">Change in CO2</p>
             <p className="num text-5xl font-bold tracking-tight sm:text-6xl">{change(result.change.mean)} kg <span className="text-2xl font-semibold tracking-normal sm:text-3xl">a day</span></p>
-            <p className="num mt-2 text-lg">{change(result.percent.mean)}%, or {change(result.tonnes.mean)} tonnes a year. Nine of ten draws lie between {spread(result.change)} kg a day.</p>
+            <p className="num mt-2 text-lg">{change(result.percent.mean)}%, or {change(result.tonnes.mean)} tonnes a year. Nine of ten draws lie between {change(result.change.low)} and {change(result.change.high)} kg a day.</p>
           </div>
           <Waterfall setup={steady} result={result} />
           <ul className="max-w-[74ch] list-disc space-y-1.5 pl-5">{readings(steady, result).map((text) => <li key={text}>{text}</li>)}</ul>
