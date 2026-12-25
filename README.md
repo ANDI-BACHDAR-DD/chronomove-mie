@@ -181,7 +181,7 @@ Call detail records (CDR) know a phone only when somebody calls, writes or goes 
 | Usual place at this hour | 1,684 m | 1,277 m |
 | ACGI-2 with habits | 1,638 m | 1,093 m |
 
-Simulated people are creatures of habit, which flatters the last two rows. Measured against where the simulated people really were, at every hour and not only at records, the experiment is closer than the straight line on the CDR file (1,280 against 1,685 m) and not on the MPD file (726 against 709 m). Of 180 people, 131 get a home from their CDR, and 130 of those are within 1.5 km of the true one.
+Simulated people are creatures of habit, which flatters the last two rows. Between these two the experiment wins on average but not for most people: on the CDR file it is closer for 85 of 180. Measured against where the simulated people really were, at every hour and not only at records, the experiment is closer than the straight line on the CDR file (1,280 against 1,685 m) and not on the MPD file (726 against 709 m). Of 180 people, 131 get a home from their CDR, and 130 of those are within 1.5 km of the true one.
 
 **Limits.** Files up to 60 MB and 500,000 rows. Old `.xls` files have to be saved again as `.xlsx`. A tower stands for its whole cell, so directions and sizes of cells are not used.
 
