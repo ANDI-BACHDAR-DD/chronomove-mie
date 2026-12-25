@@ -8,7 +8,7 @@ import { CITIES, type City } from "@/lib/dataset/modes";
 import { CITY_NAME } from "@/lib/format";
 import { cn, formatCount } from "@/lib/utils";
 import { DRAWS, MIDDLE, outcome, simulate, swings, UNKNOWNS, type Horizon, type Measure, type Setup } from "@/lib/whatif/model";
-import { amount, change, MEASURE_NAME, readings, spread, toCsv } from "@/lib/whatif/report";
+import { amount, change, MEASURE_NAME, readings, toCsv } from "@/lib/whatif/report";
 import { LIMITS, START, writeSetup, type Amount as AmountKey } from "@/lib/whatif/setup";
 import { FACTS, SOURCES, type Range } from "@/lib/whatif/sources";
 import { ModeShift, Tornado, Waterfall } from "./charts";
