@@ -4,7 +4,10 @@ import type { ExpressionSpecification, GeoJSONSource, Map as MapLibre } from "ma
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Track } from "@/lib/lab/benchmark";
 import { METHODS, type Method } from "@/lib/lab/reconstruct";
+import type { LabDetail } from "@/lib/lab/pick";
 import type { LabView } from "@/lib/lab/view";
+import type { Pick } from "@/lib/traces/detail";
+import { MapDetail } from "../detail/map-detail";
 import { INK, NOW, openMap, zoomed } from "../map/base-map";
 import { boxOf, boxOfGap, gapLines, methodLines, seenPoints, truthLine } from "./map-lines";
 import { METHOD_STYLE } from "./method-style";
@@ -13,14 +16,13 @@ import { METHOD_STYLE } from "./method-style";
 const ORDER: Method[] = ["ACGI2", "NEAREST", "ACGI", "LINEAR", "MAP_MATCH"];
 const EMPTY = { type: "FeatureCollection" as const, features: [] };
 
-type Props = { track: Track; view: LabView | null; shown: readonly Method[]; gap: number | null; onGap: (gap: number) => void };
+type Props = { track: Track; view: LabView | null; shown: readonly Method[]; gap: number | null; pick: Pick; detail: LabDetail | null; onDetail: (detail: LabDetail | null) => void };
 
-export default function LabMap({ track, view, shown, gap, onGap }: Props) {
+export default function LabMap({ track, view, shown, gap, pick, detail, onDetail }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
-  const [ready, setReady] = useState(false);
-  const pick = useRef(onGap);
-  useEffect(() => { pick.current = onGap; }, [onGap]);
+  const [live, setLive] = useState<MapLibre | null>(null);
+  const ready = live !== null;
 
   useEffect(() => {
     const m = openMap(box.current!, boxOf(track.map((p) => p.at)), (m) => {
@@ -36,20 +38,12 @@ export default function LabMap({ track, view, shown, gap, onGap }: Props) {
       }
       m.addSource("seen", { type: "geojson", data: EMPTY });
       m.addLayer({ id: "seen", type: "circle", source: "seen", paint: { "circle-color": NOW, "circle-radius": zoomed(2.4, 6), "circle-stroke-color": INK, "circle-stroke-width": zoomed(0.8, 1.6) } });
-      // Wider than the line, so that a finger can hit it.
-      m.addLayer({ id: "hit", type: "line", source: "gaps", paint: { "line-color": INK, "line-opacity": 0, "line-width": 22 } });
-      setReady(true);
+      setLive(m);
     });
-    m.on("click", "hit", (e) => {
-      const index = e.features?.[0]?.properties?.gap as number | undefined;
-      if (index !== undefined) pick.current(index);
-    });
-    m.on("mouseenter", "hit", () => { m.getCanvas().style.cursor = "pointer"; });
-    m.on("mouseleave", "hit", () => { m.getCanvas().style.cursor = ""; });
     map.current = m;
     return () => {
       map.current = null;
-      setReady(false);
+      setLive(null);
       m.remove();
     };
   }, [track]);
@@ -77,5 +71,10 @@ export default function LabMap({ track, view, shown, gap, onGap }: Props) {
     map.current?.fitBounds(target ?? boxOf(track.map((p) => p.at)), { padding: target ? 70 : 36, maxZoom: 17, duration: 900 });
   }, [ready, gap, target, track]);
 
-  return <div ref={box} className="size-full" role="region" aria-label="Map of the recorded track, the points that were left and the reconstructions" />;
+  return (
+    <div className="relative size-full">
+      <div ref={box} className="size-full overflow-hidden rounded-3xl" role="region" aria-label="Map of the recorded track, the points that were left and the reconstructions" />
+      <MapDetail map={live} pick={pick} detail={detail} onDetail={onDetail} />
+    </div>
+  );
 }

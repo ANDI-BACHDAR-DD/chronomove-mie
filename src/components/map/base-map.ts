@@ -30,6 +30,9 @@ const STYLE: StyleSpecification = {
   ],
 };
 
+/** A colour of the theme as the map wants it, which knows no CSS variables. */
+export const plainColor = (css: string) => (css.startsWith("var(") ? getComputedStyle(document.documentElement).getPropertyValue(css.slice(4, -1)).trim() : css);
+
 /** The map that every page with one starts from. `tilted`: it may be turned and tilted. Sources go in on `style.load`, which also comes when the tiles do not. */
 export function openMap(container: HTMLElement, bounds: LngLatBoundsLike, onStyle: (map: MapLibre) => void, tilted = false): MapLibre {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

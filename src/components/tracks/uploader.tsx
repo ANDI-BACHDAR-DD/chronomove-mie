@@ -1,7 +1,7 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
-import { useCallback, useEffect, useId, useState, useTransition } from "react";
+import { useCallback, useEffect, useId, useMemo, useState, useTransition } from "react";
 import { uploadTrack } from "@/app/dashboard/tracks/actions";
 import { ModeLegend } from "@/components/mode";
 import { Corridor, runsOf } from "@/components/charts/corridor";
@@ -13,11 +13,13 @@ import { Button } from "@/components/ui/button";
 import { controlStyles, Field, FormMessage, Input } from "@/components/ui/field";
 import { MODE_NAME, MODES, type City, type Mode } from "@/lib/dataset/modes";
 import type { Point } from "@/lib/dataset/simulate";
-import { CITY_NAME, dayIn, duration, kilometres, timeIn } from "@/lib/format";
+import { CITY_NAME, dayIn, duration, kilometres, offsetOf, timeIn } from "@/lib/format";
 import type { FormState } from "@/lib/form";
 import { chainage } from "@/lib/geo/coords";
 import type { Matching } from "@/lib/import/columns";
 import { cityFor, ImportError, LIMITS, readTrack, toPoints, withoutEnds, type Fix, type Reading } from "@/lib/import/track";
+import type { Detail } from "@/lib/traces/detail";
+import { pickTrace, traceOf } from "@/lib/traces/trace";
 import { cn, formatCount, plural } from "@/lib/utils";
 
 /** What the track looks like with the choices made so far, or why it cannot be used. */
@@ -124,6 +126,9 @@ function Seen({ city, points, left }: { city: City; points: Point[]; left: Readi
   const [first, last] = [points[0]!, points.at(-1)!].map((p) => new Date(p.timestamp));
   const stays = points.filter((p, i) => p.mode === "STAY" && points[i - 1]?.mode !== "STAY").length;
   const runs = runsOf(points);
+  const trace = useMemo(() => traceOf({ label: "Your track", title: "As it will be saved", simulated: false, day: dayIn(city, new Date(points[0]!.timestamp)), utcOffset: offsetOf(city, new Date(points[0]!.timestamp)), points }, 1), [city, points]);
+  const pick = useMemo(() => pickTrace([trace]), [trace]);
+  const [picked, setPicked] = useState<{ of: typeof trace; detail: Detail } | null>(null);
   const notes = [
     left.withoutTime > 0 && `${plural(left.withoutTime, "point")} without a time left out.`,
     left.sameSecond > 0 && `${plural(left.sameSecond, "point")} from the same second as another left out.`,
@@ -131,7 +136,7 @@ function Seen({ city, points, left }: { city: City; points: Point[]; left: Readi
   ].filter(Boolean);
   return (
     <figure>
-      <Corridor streets={[]} focus={points.map((p) => [p.lng, p.lat])} tracks={[{ label: "Your track", runs }]} label="Plan of your track" width={560} maxHeight={380} />
+      <Corridor streets={[]} focus={points.map((p) => [p.lng, p.lat])} tracks={[{ label: "Your track", runs }]} label="Plan of your track" width={560} maxHeight={380} picking={{ pick, detail: picked?.of === trace ? picked.detail : null, onDetail: (d) => setPicked(d && { of: trace, detail: d }), hint: true }} />
       <figcaption className="mt-3 space-y-2">
         <ModeLegend modes={MODES.filter((m) => runs.some((r) => r.mode === m))} />
         <p>{CITY_NAME[city]}, {dayIn(city, first!)}, {timeIn(city, first!)} to {timeIn(city, last!)}. {plural(points.length, "point")} over {kilometres(chainage(points.map((p) => [p.lng, p.lat])).at(-1)!)} and {duration((last!.getTime() - first!.getTime()) / 1000)}, with {plural(stays, "stay")} of ten minutes or more.</p>

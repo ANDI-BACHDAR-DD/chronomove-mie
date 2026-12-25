@@ -8,6 +8,7 @@ import { benchmarkRuns, privacyExperiments, studyAreas, trajectories } from "./d
 import type { LngLat } from "./geo/coords";
 import type { Run } from "./lab/summary";
 import type { User } from "./auth";
+import type { Point } from "./dataset/simulate";
 
 /** What the pages read. Everything runs as the signed-in person, so row-level security decides what comes back. */
 
@@ -30,6 +31,14 @@ async function placesOf(tx: Tx, area: string): Promise<{ places: Place[]; zones:
   };
 }
 
+type StayRow = { id: string; from_seq: number; to_seq: number; place: string | null };
+/** The days of a corridor with all their points, for a map on which every one of them can be clicked. */
+async function daysOf(tx: Tx, area: string): Promise<{ id: string; points: Point[]; stays: { from: number; to: number; place: string | null }[] }[]> {
+  const rows = await tx.select({ id: trajectories.id, points: trajectories.pointsJson }).from(trajectories).where(eq(trajectories.studyAreaId, area));
+  const stays = await tx.execute<StayRow>(sql`select t.id, s.from_seq, s.to_seq, s.place from chronomove.trajectories t cross join lateral chronomove.marked_stays(t.id) s where t.study_area_id = ${area}`);
+  return rows.map((r) => ({ ...r, stays: stays.filter((s) => s.id === r.id).map((s) => ({ from: s.from_seq, to: s.to_seq, place: s.place })) }));
+}
+
 export type TrajectoryLine = { id: string; label: string; title: string; mode: Mode; points: number; metres: number; seconds: number; startedAt: Date; simulated: boolean; line: LngLat[] };
 async function trajectoriesOf(tx: Tx, area: string): Promise<TrajectoryLine[]> {
   const rows = await tx.execute<Omit<TrajectoryLine, "line" | "startedAt"> & { line: { coordinates: LngLat[] }; startedAt: string }>(sql`
@@ -48,7 +57,7 @@ export const viewCity = cache((user: User, city: City) =>
   asUser(user, async (tx) => {
     const area = await areaOf(tx, city);
     if (!area) return null;
-    return { area, streets: await streetsOf(tx, area.id, 8), ...(await placesOf(tx, area.id)), trajectories: await trajectoriesOf(tx, area.id) };
+    return { area, streets: await streetsOf(tx, area.id, 8), ...(await placesOf(tx, area.id)), trajectories: await trajectoriesOf(tx, area.id), days: await daysOf(tx, area.id) };
   }));
 
 export const viewTrajectory = cache((user: User, id: string) =>

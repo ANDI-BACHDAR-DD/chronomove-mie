@@ -16,6 +16,8 @@ import { offsetOf } from "@/lib/format";
 import { stayIsRight, trueStay, worldOf } from "@/lib/semantics/check";
 import { inferDay, rightFor } from "@/lib/semantics/infer";
 import { sentence, waysOf } from "@/lib/wayfinding/facts";
+import { placesOfStays } from "@/lib/spacetime/people";
+import { traceOfDay } from "@/lib/traces/build";
 import { labChoices, viewLab } from "@/lib/workspace";
 import { PageHeader } from "@/components/ui/page-header";
 
@@ -34,6 +36,7 @@ export default async function SemanticsPage({ searchParams }: PageProps<"/dashbo
   const world = worldOf(found.city);
   const day = inferDay(track, world);
   const line = track.map((p) => p.at);
+  const trace = traceOfDay(found.city, found, { modes: day.modes, stays: placesOfStays(day.events), every: 2 });
   const streets = routesOf(found.city).map((r) => r.line);
   const midnight = secondsOfDay(found.points[0]!.timestamp, offsetOf(found.city, new Date(found.points[0]!.timestamp))) - track[0]!.t;
   const at = (i: number) => track[Math.min(track.length - 1, i)]!.t + midnight;
@@ -72,12 +75,12 @@ export default async function SemanticsPage({ searchParams }: PageProps<"/dashbo
   return (
     <div className="space-y-10">
       <PageHeader title="Activities" controls={<TrackPicker choices={choices} chosen={chosen} path="/dashboard/semantics" />}>What someone did all day and how they travelled, read from nothing but positions and times.{found.simulated && " What the simulation really did stands below it."}</PageHeader>
-      <DayExplorer key={found.id} entries={entries} line={line} streets={streets} places={world.places.map(({ name, category, at, salience }) => ({ name, category, at, salience }))} truth={found.simulated ? truth : null} from={from} to={to} />
+      <DayExplorer key={found.id} entries={entries} line={line} streets={streets} places={world.places.map(({ name, category, at, salience }) => ({ name, category, at, salience }))} trace={trace} truth={found.simulated ? truth : null} from={from} to={to} />
       {ways.length > 0 && (
         <section aria-labelledby="ways">
           <h2 id="ways" className="text-3xl font-bold">How to tell someone the way</h2>
           <p className="mt-3 mb-6 max-w-[72ch]">People find their way by landmarks, not by metres. These are the ones along each way of this day, chosen by how well known they are, whether they stand at a turn, and how close the way passes.</p>
-          <Ways key={found.id} trajectory={found.id} ways={ways} streets={streets} ready={aiReady()} />
+          <Ways key={found.id} trajectory={found.id} ways={ways} trace={trace} streets={streets} ready={aiReady()} />
         </section>
       )}
       <ModeTest />

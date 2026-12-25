@@ -13,6 +13,7 @@ import { lastLeg } from "@/lib/charts/example";
 import { pathOf } from "@/lib/charts/plan";
 import { benchmarkCubes } from "@/lib/charts/samples";
 import { skyAt, skyGradient } from "@/lib/charts/sky";
+import { benchmarkTraces } from "@/lib/traces/build";
 import { MODES } from "@/lib/dataset/modes";
 import { routesOf } from "@/lib/dataset/source";
 import { metres } from "@/lib/format";
@@ -26,7 +27,7 @@ export default function LandingPage() {
   return (
     <>
       <main>
-        <SkyHero cubes={benchmarkCubes()} legend={<ModeLegend modes={MODES} stays />}
+        <SkyHero cubes={benchmarkCubes()} traces={benchmarkTraces()} legend={<ModeLegend modes={MODES} stays />}
           header={<header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8"><Logo /><Button asChild variant="light" size="sm"><Link href="/login">Log in</Link></Button></header>}>
           <h1 className="max-w-[12ch] text-[clamp(3.1rem,7.2vw,6rem)] leading-[0.95] font-bold tracking-[-0.05em]">What happens between two GPS points?</h1>
           <p className="mt-7 max-w-[46ch] text-xl">Phones lose their signal, and call records only know some moments of a day. ChronoMove brings the rest back, and measures how far off it is.</p>

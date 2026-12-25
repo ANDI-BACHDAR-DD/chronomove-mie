@@ -13,7 +13,11 @@ import { kilometres, metres, percent } from "@/lib/format";
 import { ImportError } from "@/lib/import/error";
 import type { PhoneView, Truth } from "@/lib/phone/desk";
 import { FILL_NAME, FILLS, type Fill, type FillTest } from "@/lib/phone/fill";
+import { haversine } from "@/lib/geo/coords";
+import { hourCards, KIND_NAME, kindOf, pickPhone, type About, type RecordKind } from "@/lib/phone/pick";
+import type { Detail } from "@/lib/traces/detail";
 import { cn, formatCount, plural } from "@/lib/utils";
+import { SourceBadge } from "../detail/detail-card";
 import { canDraw } from "../map/can-draw";
 import { HourGrid } from "./hour-grid";
 import { PhonePlan } from "./phone-plan";
@@ -42,6 +46,7 @@ export function PhoneResults({ call, view, example }: { call: Call; view: PhoneV
   const [index, setIndex] = useState(() => Math.max(0, people.findIndex((p) => p.home && p.work)));
   const [fill, setFill] = useState<Fill>("MIX");
   const [hours, setHours] = useState<(typeof HOURS)[number]>("4");
+  const [kind, setKind] = useState<RecordKind>(() => (example ? (example.toUpperCase() as RecordKind) : kindOf(q.eventsPerDay)));
   const [saving, setSaving] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -58,10 +63,10 @@ export function PhoneResults({ call, view, example }: { call: Call; view: PhoneV
 
   const scene = useMemo((): PhoneScene => {
     const most = sites.reduce((m, s) => Math.max(m, s.records), 1);
-    const quiet = sites.map((s) => ({ at: s.at, size: 0 }));
-    if (layer === "RECORDS") return { ...EMPTY, towers: sites.map((s) => ({ at: s.at, size: Math.sqrt(s.records / most) })) };
-    if (layer === "HOMES") { const zones = homes.value?.zones ?? []; return { ...EMPTY, towers: quiet, squares: zones.map((z) => ({ ring: z.zone.ring, share: z.people / zones[0]!.people })) }; }
-    if (layer === "FLOWS") { const list = flows.value?.flows.slice(0, 300) ?? []; return { ...EMPTY, towers: quiet, flows: list.map((f) => ({ line: arc(f.from.at, f.to.at), share: f.trips / list[0]!.trips })) }; }
+    const quiet = sites.map((s) => ({ ...s, size: 0 }));
+    if (layer === "RECORDS") return { ...EMPTY, towers: sites.map((s) => ({ ...s, size: Math.sqrt(s.records / most) })) };
+    if (layer === "HOMES") { const zones = homes.value?.zones ?? []; return { ...EMPTY, towers: quiet, squares: zones.map((z) => ({ ring: z.zone.ring, at: z.zone.at, people: z.people, share: z.people / zones[0]!.people })) }; }
+    if (layer === "FLOWS") { const list = flows.value?.flows.slice(0, 300) ?? []; return { ...EMPTY, towers: quiet, flows: list.map((f) => ({ line: arc(f.from.at, f.to.at), metres: haversine(f.from.at, f.to.at), trips: f.trips, people: f.people, share: f.trips / list[0]!.trips })) }; }
     return { ...EMPTY, towers: quiet, way: person.value?.way ?? [], home: person.value?.home ?? null, work: person.value?.work ?? null };
   }, [layer, sites, homes.value, flows.value, person.value]);
 
@@ -80,12 +85,21 @@ export function PhoneResults({ call, view, example }: { call: Call; view: PhoneV
   };
 
   const someone = people[index]!;
+  // Whoever looks at single people has chosen to. Everywhere else, a few people stay a few people.
+  const about = useMemo((): About => ({ kind, example: example !== null, person: someone.name, fill: FILL_NAME[fill], km, least: Number(least), colors: { flow: FLOW, square: SQUARE, home: HOUR_COLOR.HOME, work: HOUR_COLOR.WORK, elsewhere: HOUR_COLOR.ELSEWHERE } }), [kind, example, someone, fill, km, least]);
+  const pick = useMemo(() => pickPhone(scene, about), [scene, about]);
+  const [picked, setPicked] = useState<{ of: PhoneScene; detail: Detail } | null>(null);
+  const detail = picked?.of === scene ? picked.detail : null;
+  const onDetail = (d: Detail | null) => setPicked(d && { of: scene, detail: d });
   const withHome = people.filter((p) => p.home).length;
   const squares = layer === "HOMES" || layer === "FLOWS";
   return (
     <div className="space-y-12">
       <section aria-labelledby="inside" className="space-y-5">
-        <h2 id="inside" className="text-3xl font-bold">What is in it</h2>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div><h2 id="inside" className="text-3xl font-bold">What is in it</h2><p className="mt-2 flex items-center gap-2.5 text-muted"><SourceBadge kind={kind} />{example ? `Simulated ${KIND_NAME[kind].toLowerCase()}` : `${KIND_NAME[kind]}${kind === kindOf(q.eventsPerDay) ? ", a guess from the number of records a day" : ""}`}</p></div>
+          {!example && <Segments legend="This file holds" name="kind" options={[["CDR", "CDR"], ["MPD", "MPD"]] as const} value={kind} onChange={setKind} hint="Only the name changes, not the calculation." className="w-72" />}
+        </div>
         <dl className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <Stat name="People" value={formatCount(q.people)}>{plural(q.events, "record")}, {day.format(q.first * 1000)} to {day.format(q.last * 1000)}</Stat>
           <Stat name="Records a day" value={q.eventsPerDay < 10 ? q.eventsPerDay.toFixed(1) : formatCount(q.eventsPerDay)}>for the person in the middle, usually {minutes(q.gapMinutes)} apart</Stat>
@@ -100,7 +114,7 @@ export function PhoneResults({ call, view, example }: { call: Call; view: PhoneV
         <div className="panel p-3 pb-6 sm:p-4 sm:pb-6">
           <div className="relative">
             <div className="mb-3 lg:absolute lg:top-4 lg:left-4 lg:z-10 lg:mb-0"><Segments quiet legend="Show" name="layer" options={LAYERS} value={layer} onChange={setLayer} className="rounded-full sm:w-md lg:shadow-float" /></div>
-            <div className="relative isolate h-[28rem] overflow-hidden rounded-3xl bg-ground lg:h-[40rem]">{drawable ? <PhoneMap scene={scene} /> : <PhonePlan scene={scene} />}</div>
+            <div className="relative isolate h-[28rem] rounded-3xl bg-ground has-[[role=dialog]]:z-20 lg:h-[40rem]">{drawable ? <PhoneMap scene={scene} pick={pick} detail={detail} onDetail={onDetail} /> : <PhonePlan scene={scene} pick={pick} detail={detail} onDetail={onDetail} />}</div>
           </div>
           <div className="mt-5 space-y-5 px-3">
             {squares && (
@@ -132,7 +146,7 @@ export function PhoneResults({ call, view, example }: { call: Call; view: PhoneV
               <select value={fill} onChange={(e) => setFill(e.target.value as Fill)} className={cn(controlStyles, "h-11")}>{FILLS.toReversed().map((f) => <option key={f} value={f}>{FILL_NAME[f]}</option>)}</select>
             </label>
           </div>
-          {person.value && <div className={cn("transition-opacity", person.busy && "opacity-60")}><HourGrid person={person.value} /><p className="mt-5 text-muted">The network saw {someone.name} in {percent(100 * person.value.seenShare)} of these hours. {!someone.home && "On fewer than three nights at one tower, so no home is named. "}{someone.home && !someone.work && "No other tower was used on three weekdays between 9:00 and 17:00, so no place of work is named."}</p></div>}
+          {person.value && <div className={cn("transition-opacity", person.busy && "opacity-60")}><HourGrid person={person.value} cards={hourCards(person.value, about)} /><p className="mt-5 text-muted">The network saw {someone.name} in {percent(100 * person.value.seenShare)} of these hours. {!someone.home && "On fewer than three nights at one tower, so no home is named. "}{someone.home && !someone.work && "No other tower was used on three weekdays between 9:00 and 17:00, so no place of work is named."}</p></div>}
           <FormMessage>{person.problem}</FormMessage>
         </div>
       </section>

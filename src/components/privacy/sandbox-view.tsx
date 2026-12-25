@@ -15,8 +15,10 @@ import { CITY_NAME, metres, percent } from "@/lib/format";
 import type { FormState } from "@/lib/form";
 import { haversine, type LngLat } from "@/lib/geo/coords";
 import { meanRadius, radius } from "@/lib/privacy/laplace";
+import { pickPrivacy } from "@/lib/privacy/pick";
 import { CELL_M, DRAWS, EPSILON, freshReports, HIT_M, LEVEL, middleOf, noiseFor, prepare, PRIVACY_START, REPORTING, reportsOf, singleRisk, type Outcome, type PrivacySetup, type Reporting } from "@/lib/privacy/sandbox";
 import type { KnownPlace } from "@/lib/semantics/places";
+import type { Detail, Pick } from "@/lib/traces/detail";
 import { cn, formatCount } from "@/lib/utils";
 import { canDraw } from "../map/can-draw";
 import { useLatest } from "../use-latest";
@@ -62,6 +64,11 @@ export function SandboxView({ city, label, simulated, points, places, streets, c
     });
     return { truth, sent, circles, home: person.home, guess: person.home && middleOf(person.habit.map((i) => sent[i]!)) };
   }, [person, noise, setup, truth]);
+  // A card belongs to one draw of noise. When the slider moves it, the card is gone.
+  const [picked, setPicked] = useState<{ of: Scene; detail: Detail } | null>(null);
+  const detail = picked?.of === scene ? picked.detail : null;
+  const onDetail = (d: Detail | null) => setPicked(d && { of: scene, detail: d });
+  const pick = useMemo(() => pickPrivacy({ ...scene, times: person.person.points.map((p) => p.t), city, label, simulated, epsilon: (i) => setup.epsilon * (setup.adaptive ? LEVEL[person.surroundings[i]!] : 1), color: SENT }), [scene, person, city, label, simulated, setup]);
   const off = scene.home && scene.guess ? haversine(scene.home, scene.guess) : null;
   const fresh = freshReports(person, setup.reporting);
   // With adaptive noise, a home lies where there is more of it.
@@ -82,8 +89,8 @@ export function SandboxView({ city, label, simulated, points, places, streets, c
           <Button variant="outline" onClick={() => setDraw((draw + 1) % DRAWS)}><Shuffle aria-hidden />Draw other noise</Button>
         </div>
         <div className="panel min-w-0 p-3 pb-6 sm:p-4 sm:pb-6">
-          <div className="relative isolate h-[28rem] overflow-hidden rounded-3xl bg-ground lg:h-[38rem]">
-            {drawable ? <PrivacyMap scene={scene} /> : <Drawing scene={scene} streets={streets} />}
+          <div className="relative isolate h-[28rem] rounded-3xl bg-ground has-[[role=dialog]]:z-20 lg:h-[38rem]">
+            {drawable ? <PrivacyMap scene={scene} pick={pick} detail={detail} onDetail={onDetail} /> : <Drawing scene={scene} streets={streets} pick={pick} detail={detail} onDetail={onDetail} />}
           </div>
           <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 px-3 text-sm">
             <Key d={<path d="M1 6H33" stroke="var(--color-ink)" strokeWidth="3" />}>True way of {label}</Key>
@@ -140,11 +147,11 @@ export function SandboxView({ city, label, simulated, points, places, streets, c
 const Key = ({ d, children }: { d: React.ReactNode; children: React.ReactNode }) => <li className="flex items-center gap-2"><svg viewBox="0 0 34 12" className="h-3 w-8.5" aria-hidden>{d}</svg>{children}</li>;
 
 /** Without WebGL there is no map, but the noise can still be drawn. */
-function Drawing({ scene, streets }: { scene: Scene; streets: LngLat[][] }) {
+function Drawing({ scene, streets, ...picking }: { scene: Scene; streets: LngLat[][]; pick: Pick; detail: Detail | null; onDetail: (detail: Detail | null) => void }) {
   const [w, s, e, n] = roomAround(scene.truth);
   return (
-    <div className="flex size-full items-center overflow-hidden [&_svg]:max-h-full">
-      <Corridor streets={streets} focus={[[w, s], [e, n]]} label="Plan of the true way and of what is sent instead" width={760} maxHeight={540}>
+    <div className="fit-box">
+      <Corridor streets={streets} focus={[[w, s], [e, n]]} label="Plan of the true way and of what is sent instead" width={760} maxHeight={540} picking={{ ...picking, hint: true }}>
         {(f) => (
           <>
             {scene.circles.map((c, i) => { const [cx, cy] = f.at(c.at); return <circle key={i} cx={cx} cy={cy} r={c.metres / f.metresPerPixel} fill={SENT} fillOpacity="0.06" stroke={SENT} strokeWidth="1.4" strokeDasharray="5 3" />; })}

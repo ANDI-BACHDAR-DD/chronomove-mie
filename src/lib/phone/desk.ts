@@ -16,11 +16,11 @@ import { uniquenessOf, type Uniqueness } from "./unique";
 export type TableView = { name: string; columns: string[]; sample: string[][]; rows: number; cut: number; sheets: string[]; sheet: string | null; guess: Matching };
 export type PhoneView = {
   quality: Quality; left: Left; repeated: number; jumps: number; unknownTowers: number;
-  sites: { at: LngLat; records: number }[]; people: { name: string; records: number; home: boolean; work: boolean }[];
+  sites: { at: LngLat; records: number; /** How many different people used it. */ people: number }[]; people: { name: string; records: number; home: boolean; work: boolean }[];
 };
 /** What the hours of a person were: known from a record or worked out, and where. */
 export type HourKind = "HOME" | "WORK" | "ELSEWHERE";
-export type PersonView = { hours: { day: number; hour: number; kind: HourKind; seen: boolean }[]; way: { at: LngLat; seen: boolean }[]; home: LngLat | null; work: LngLat | null; seenShare: number };
+export type PersonView = { hours: { day: number; hour: number; kind: HourKind; seen: boolean }[]; way: { t: number; at: LngLat; seen: boolean }[]; home: LngLat | null; work: LngLat | null; seenShare: number };
 export type Truth = { id: string; home: LngLat; work: LngLat | null }[];
 export type TruthCheck = { homes: { right: number; found: number; all: number }; works: { right: number; found: number; all: number } };
 
@@ -69,8 +69,10 @@ export function createDesk() {
       phone = { sites: raw.sites, people, anchors };
       const count = Array<number>(raw.sites.length).fill(0);
       for (const p of raw.people) for (const s of p.site) count[s]!++;
+      const users = Array<number>(raw.sites.length).fill(0);
+      for (const p of raw.people) for (const s of new Set(p.site)) users[s]!++;
       return {
-        quality: qualityOf(raw), left, repeated, jumps, unknownTowers, sites: raw.sites.map((s, i) => ({ at: s.at, records: count[i]! })),
+        quality: qualityOf(raw), left, repeated, jumps, unknownTowers, sites: raw.sites.map((s, i) => ({ at: s.at, records: count[i]!, people: users[i]! })),
         people: people.map((p, i) => ({ name: p.name, records: raw.people[i]!.t.length, home: anchors[i]!.home !== null, work: anchors[i]!.work !== null })),
       };
     },
@@ -85,7 +87,7 @@ export function createDesk() {
       const places = hourlyPlaces(person, sites, fill);
       const near = (a: LngLat, b: LngLat | null) => b !== null && haversine(a, b) <= NEAR_M;
       return {
-        home, work, seenShare: places.length ? places.filter((p) => p.seen).length / places.length : 1, way: places.map(({ at, seen }) => ({ at, seen })),
+        home, work, seenShare: places.length ? places.filter((p) => p.seen).length / places.length : 1, way: places.map(({ t, at, seen }) => ({ t, at, seen })),
         hours: places.map(({ t, at, seen }) => ({ day: dayOf(t), hour: hourOf(t), kind: near(at, home) ? "HOME" : near(at, work) ? "WORK" : "ELSEWHERE", seen })),
       };
     },

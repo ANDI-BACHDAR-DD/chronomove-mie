@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Corridor } from "@/components/charts/corridor";
+import { LaneMap } from "@/components/whatif/lane-map";
 import { Simulator } from "@/components/whatif/simulator";
 import { requireMember } from "@/lib/auth";
-import { pathOf } from "@/lib/charts/plan";
 import { CITIES, type City } from "@/lib/dataset/modes";
 import { placesOf, routesOf } from "@/lib/dataset/source";
 import { CITY_NAME } from "@/lib/format";
@@ -19,12 +18,7 @@ export default async function SimulationPage({ searchParams }: PageProps<"/dashb
     const { corridor } = FACTS[city];
     const lane = routesOf(city).find((r) => r.id === corridor.route)!.line;
     const campus = placesOf(city).find((p) => p.key === corridor.zone)!;
-    return (
-      <Corridor streets={routesOf(city).map((r) => r.line)} zones={[{ name: campus.zone!, ring: campus.polygon! }]} places={placesOf(city).filter((p) => p.category !== "HOME").map(({ name, category, at, salience }) => ({ name, category, at, salience }))}
-        focus={[...lane, ...campus.polygon!]} width={420} maxHeight={420} label={`Plan of the corridor in ${CITY_NAME[city]}: ${corridor.name}`}>
-        {(f) => <><path d={`${pathOf(f, campus.polygon!)}Z`} fill="var(--color-car)" fillOpacity="0.14" stroke="var(--color-car)" strokeWidth="2" strokeDasharray="6 4" /><path d={pathOf(f, lane)} fill="none" stroke="var(--color-bike)" strokeWidth="4.500" strokeLinejoin="round" /></>}
-      </Corridor>
-    );
+    return <LaneMap key={city} name={corridor.name} label={`Plan of the corridor in ${CITY_NAME[city]}: ${corridor.name}`} lane={lane} zone={{ name: campus.zone!, ring: campus.polygon! }} streets={routesOf(city).map((r) => r.line)} places={placesOf(city).filter((p) => p.category !== "HOME").map(({ name, category, at, salience }) => ({ name, category, at, salience }))} />;
   };
   return (
     <div>

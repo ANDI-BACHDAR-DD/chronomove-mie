@@ -1,25 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { Corridor } from "@/components/charts/corridor";
+import { useMemo, useState } from "react";
 import { MODE_STYLE, ModeMark, strokeOf } from "@/components/mode";
 import { clock, hourMarks } from "@/lib/charts/cube";
-import { pathOf } from "@/lib/charts/plan";
 import type { PointMode } from "@/lib/dataset/modes";
 import { duration, kilometres, percent } from "@/lib/format";
 import type { LngLat } from "@/lib/geo/coords";
 import { ACTIVITY_NAME, FOUND_NAME, type Leg, type Stay } from "@/lib/semantics/infer";
+import type { Detail } from "@/lib/traces/detail";
+import type { Trace } from "@/lib/traces/trace";
 import { cn } from "@/lib/utils";
+import { TraceField } from "../traces/trace-field";
 
 export type Entry = (Stay | Leg) & { /** Seconds since midnight of the first day. */ starts: number; ends: number; right: boolean | null; truth: string | null };
 export type TrueRun = { mode: PointMode; starts: number; ends: number };
-type Props = { entries: Entry[]; line: LngLat[]; streets: LngLat[][]; places: { name: string; category: "HOME" | "WORK_EDU" | "TRANSIT_HUB" | "RECREATION" | "LANDMARK"; at: LngLat; salience: number }[]; truth: TrueRun[] | null; from: number; to: number };
+type Props = { entries: Entry[]; /** The same day with the times of its points. */ trace: Trace; line: LngLat[]; streets: LngLat[][]; places: { name: string; category: "HOME" | "WORK_EDU" | "TRANSIT_HUB" | "RECREATION" | "LANDMARK"; at: LngLat; salience: number }[]; truth: TrueRun[] | null; from: number; to: number };
 
 const [W, LEFT] = [1040, 92];
 
-export function DayExplorer({ entries, line, streets, places, truth, from, to }: Props) {
+export function DayExplorer({ entries, trace, line, streets, places, truth, from, to }: Props) {
   const [chosen, setChosen] = useState<number | null>(null);
-  const entry = chosen === null ? null : entries[chosen]!;
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const known = useMemo(() => places.filter((p) => p.category !== "HOME"), [places]);
+  const traces = useMemo(() => [trace], [trace]);
+  /** A click on the plan opens the same part in the list. */
+  const onDetail = (d: Detail | null) => {
+    setDetail(d);
+    const t = d?.moment?.t;
+    if (t !== undefined) setChosen(Math.max(0, entries.findLastIndex((e) => e.starts <= t)));
+  };
+  const mark = useMemo(() => (chosen === null ? undefined : line.slice(Math.max(0, entries[chosen]!.from - 1), entries[chosen]!.to + 2)), [chosen, entries, line]);
+  const choose = (i: number | null) => { setChosen(i); setDetail(null); };
   const x = (t: number) => LEFT + ((t - from) / (to - from)) * (W - LEFT - 26);
   const rows = [{ name: "Found", y: 14, runs: entries.map((e) => ({ mode: (e.kind === "STAY" ? "STAY" : e.mode) as PointMode, starts: e.starts, ends: e.ends })) }, ...(truth ? [{ name: "Simulated", y: 62, runs: truth }] : [])];
   const height = truth ? 128 : 80;
@@ -38,7 +49,7 @@ export function DayExplorer({ entries, line, streets, places, truth, from, to }:
                   const e = r === 0 ? entries[i]! : null;
                   const name = e?.kind === "STAY" ? ACTIVITY_NAME[e.activity] : "";
                   return (
-                    <g key={i} {...(e && { onClick: () => setChosen(chosen === i ? null : i), className: "cursor-pointer" })}>
+                    <g key={i} {...(e && { onClick: () => choose(chosen === i ? null : i), className: "cursor-pointer" })}>
                       {e && <title>{`${clock(run.starts)} to ${clock(run.ends)}, ${name || FOUND_NAME[(e as Leg).mode]}`}</title>}
                       {e && chosen === i && <rect x={a - 4} y={row.y - 5} width={b - a + 8} height="40" rx="4" fill="var(--color-now)" />}
                       {stays ? <rect x={a} y={row.y} width={b - a} height="30" rx="3" fill={r === 0 ? "var(--color-ink)" : "#8593a5"} /> : <><rect x={a} y={row.y} width={b - a} height="30" fill={MODE_STYLE[run.mode].color} fillOpacity="0.16" /><path d={`M${a} ${row.y + 15}H${b}`} {...strokeOf(run.mode, 1.5)} /></>}
@@ -55,7 +66,7 @@ export function DayExplorer({ entries, line, streets, places, truth, from, to }:
         <ol className="panel divide-y overflow-hidden">
           {entries.map((e, i) => (
             <li key={i} className={cn(i === chosen && "bg-ground")}>
-              <button type="button" aria-expanded={i === chosen} onClick={() => setChosen(i === chosen ? null : i)} className="grid w-full grid-cols-[3.4rem_1.9rem_1fr] items-center gap-3 px-5 py-3 text-left">
+              <button type="button" aria-expanded={i === chosen} onClick={() => choose(i === chosen ? null : i)} className="grid w-full grid-cols-[3.4rem_1.9rem_1fr] items-center gap-3 px-5 py-3 text-left">
                 <span className="num text-sm text-muted">{clock(e.starts)}</span>
                 <span className="flex justify-center"><ModeMark mode={e.kind === "STAY" ? "STAY" : e.mode} vertical={e.kind === "STAY"} /></span>
                 <span>
@@ -67,17 +78,9 @@ export function DayExplorer({ entries, line, streets, places, truth, from, to }:
             </li>
           ))}
         </ol>
-        <figure className="panel p-4 sm:p-6 xl:sticky xl:top-6">
-          <Corridor streets={streets} places={places.filter((p) => p.category !== "HOME")} focus={line} label="Plan of the day as it was found" width={560} maxHeight={520}>
-            {(f) => (
-              <>
-                {entry?.kind === "LEG" && <path d={pathOf(f, line.slice(Math.max(0, entry.from - 1), entry.to + 1))} fill="none" stroke="var(--color-now)" strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" />}
-                {entries.map((e, i) => e.kind === "LEG" && <path key={i} d={pathOf(f, line.slice(Math.max(0, e.from - 1), e.to + 1))} {...strokeOf(e.mode, 1.1)} />)}
-                {entries.map((e, i) => { if (e.kind !== "STAY") return null; const [cx, cy] = f.at(e.at); return <circle key={i} cx={cx} cy={cy} r={i === chosen ? 11 : 7} fill={i === chosen ? "var(--color-now)" : "var(--color-ink)"} stroke={i === chosen ? "var(--color-ink)" : "#fff"} strokeWidth="2" />; })}
-              </>
-            )}
-          </Corridor>
-          <figcaption className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+        <figure className="panel p-3 pb-5 sm:p-4 sm:pb-6 xl:sticky xl:top-6">
+          <TraceField traces={traces} places={known} streets={streets} label="Map of the day as it was found" detail={detail} onDetail={onDetail} {...(mark && { mark })} className="h-[24rem] lg:h-[32rem]" />
+          <figcaption className="mt-4 flex px-3 flex-wrap gap-x-5 gap-y-1.5 text-sm">
             {[...new Set(entries.flatMap((e) => (e.kind === "LEG" ? [e.mode] : [])))].map((m) => <span key={m} className="flex items-center gap-2"><ModeMark mode={m} />{FOUND_NAME[m]}</span>)}
             <span className="flex items-center gap-2"><svg viewBox="0 0 12 12" className="size-3" aria-hidden><circle cx="6" cy="6" r="6" fill="var(--color-ink)" /></svg>Stay of ten minutes or more</span>
           </figcaption>

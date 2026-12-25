@@ -7,6 +7,7 @@ A workbench for movement data, in Zurich and in Yogyakarta. It hides most of a G
 **Try this:**
 - On the front page, move the yellow time slider. Ten people travel through two cities on the same day. Whoever stays draws a vertical line.
 - Press "Open the live demo", no sign-up needed. Open "Zurich", then "ZRH-01": a commuter's day with its stays, its tram ride by the real timetable, and what is left of it when 95% of the points are gone.
+- Click any line or point, on any map or cube. A card says when, how far, how fast, and which data it comes from: GPS, CDR or MPD. The arrows on it walk through the day.
 - Open "Space-time cube": the same days in 3D over a street map. Press play, or click on a line under "Together in time and space" to see who met where.
 - Open "Reconstruction" and drag the slider to 95%. Switch to blackouts, then press "The longest one" to see where each method went wrong.
 - Under "GPS tracks", drop a GPX, GeoJSON, CSV or Excel file from Zurich or Yogyakarta, or use an example.
@@ -151,6 +152,7 @@ There is no training. The settings were chosen on the design people. Changing fi
 - **Every experiment has an address.** Trajectory, rate, pattern and draw are in the URL, and the seed made from them decides which points are hidden.
 - **Saved results are the server's.** The browser sends the setup, never the numbers. The server hides the same points and calculates them itself.
 - **Take it along.** A LaTeX table, a GeoJSON file with one line per method, a CSV file with every error, and the track as GPX. The GeoJSON file can be uploaded again.
+- **Everything answers to a click.** Points that were left, points that were hidden, and the line of every method, each with its time and its error at that spot.
 - **A map without a key.** MapLibre with open tiles from [OpenFreeMap](https://openfreemap.org). When the tiles do not arrive, the tracks are still drawn. Without WebGL there is a plan instead.
 
 **Your own tracks.** GPX, GeoJSON, CSV or Excel. For a table, the site guesses what each column holds from its name and its content, in English and in Indonesian, and you can change it. It copes with commas or semicolons, decimal commas, days or months first, seconds since 1970, and several people in one file. The file is read in the browser and never sent. Unless you say otherwise, everything within 200 m of the first and the last point is removed before the rest is stored, because that is often somebody's home. Stays are found as [Hariharan and Toyama (2004)](https://doi.org/10.1007/978-3-540-30231-5_8) describe: at least ten minutes in which no two points are more than 150 m apart. On the ten simulated days this finds every stay of ten minutes and nothing that was not a stop.
@@ -221,6 +223,12 @@ The ground is the street map and height is the time of day, as Hägerstrand drew
 - **Together.** For every minute, everyone within 100, 250 or 500 m of somebody else belongs to one group, also through a third person. A meeting lasts as long as the group stays the same, and at least five minutes. All days are laid on top of each other by the time of day. In Zurich, two commuters share a campus for most of the day and a visitor joins them for half an hour.
 - **Trips.** What lies between two stays of ten minutes or more, with the places and modes found under Activities. Trips between the same places by the same mode become one arc.
 - **Without WebGL** the page shows a flat drawing of the same cube.
+
+## The card behind every point
+
+A click on a map, a plan, a cube or a table of hours opens a card, and all of them are made by one model, `Detail` in `src/lib/traces/detail.ts`. It has to say what it is, when, how far, and from which kind of data. A value on a card is always one from the data: a click between two points gets the closer one, never something in between. What was worked out and not measured is called so.
+
+A place that was passed twice offers both times, and other people who came by. On the map of phone records, a tower that fewer than five people used says only that. The search is plain geometry in `src/lib/traces`, `src/lib/lab/pick.ts`, `src/lib/privacy/pick.ts` and `src/lib/phone/pick.ts`, without a map library, so the tests can click.
 
 ## What if
 

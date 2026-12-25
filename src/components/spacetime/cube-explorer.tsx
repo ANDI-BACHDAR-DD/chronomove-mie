@@ -2,7 +2,7 @@
 
 import { Pause, Play } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CubeDrawing } from "@/components/charts/space-time";
 import { Button } from "@/components/ui/button";
 import { clock, type Cube } from "@/lib/charts/cube";
@@ -12,6 +12,7 @@ import type { LngLat } from "@/lib/geo/coords";
 import { findMeetings, type Meeting } from "@/lib/spacetime/meetings";
 import { flowsOf, type Person } from "@/lib/spacetime/people";
 import { FOUND_NAME } from "@/lib/semantics/infer";
+import type { Detail } from "@/lib/traces/detail";
 import { cn, plural } from "@/lib/utils";
 import { canDraw } from "../map/can-draw";
 import { ModeLegend, ModeMark } from "../mode";
@@ -43,9 +44,13 @@ export function CubeExplorer({ people, cube, places, streets, bounds }: { city: 
   const [angle, setAngle] = useState<{ name: Angle; asked: number }>({ name: "TILTED", asked: 0 });
   const [turn, setTurn] = useState(-32);
   const [playing, setPlaying] = useState(false);
+  const [detail, setDetail] = useState<Detail | null>(null);
   const [drawable] = useState(canDraw);
 
   const shown = useMemo(() => people.filter((p) => !hidden.includes(p.id)), [people, hidden]);
+  const traces = useMemo(() => shown.map((p) => p.trace), [shown]);
+  // Whoever looks at something wants it to hold still.
+  const onDetail = useCallback((d: Detail | null) => { setPlaying(false); setDetail(d); }, []);
   const meetings = useMemo(() => findMeetings(shown.map((p) => p.path), { metres: reach, least: LEAST }), [shown, reach]);
   const trips = useMemo(() => shown.flatMap((p) => p.trips).sort((a, b) => a.leaves - b.leaves), [shown]);
   const scene = useMemo((): CubeScene => ({
@@ -84,7 +89,7 @@ export function CubeExplorer({ people, cube, places, streets, bounds }: { city: 
       <div className="panel p-3 pb-6 sm:p-4 sm:pb-6">
         <div className="relative">
         <div className="mb-3 flex flex-wrap items-center gap-3 lg:absolute lg:top-4 lg:left-4 lg:z-10 lg:mb-0">
-          {drawable && <Segments quiet legend="Show" name="show" options={[["PATHS", "Days"], ["FLOWS", "Trips"]]} value={show} onChange={setShow} className="w-full rounded-full sm:w-48 lg:shadow-float" />}
+          {drawable && <Segments quiet legend="Show" name="show" options={[["PATHS", "Days"], ["FLOWS", "Trips"]]} value={show} onChange={(v) => { setShow(v); setDetail(null); }} className="w-full rounded-full sm:w-48 lg:shadow-float" />}
           {show === "PATHS" && drawable && <Segments quiet legend="Lines" name="trail" options={TRAILS} value={trail} onChange={setTrail} className="w-full rounded-full sm:w-72 lg:shadow-float" />}
           {drawable && (
             <div role="group" aria-label="Look at it" className="flex flex-wrap gap-2">
@@ -92,9 +97,9 @@ export function CubeExplorer({ people, cube, places, streets, bounds }: { city: 
             </div>
           )}
         </div>
-        <div className={cn("relative isolate overflow-hidden rounded-3xl bg-ground", drawable ? "h-[34rem] lg:h-[46rem]" : "p-4")}>
-          {drawable ? <CubeMap scene={scene} streets={streets} bounds={bounds} angle={angle} /> : (
-            <div className="mx-auto max-w-2xl"><CubeDrawing cube={{ ...cube, paths: cube.paths.filter((p) => shown.some((s) => s.label === p.label)) }} time={time} turn={turn} from={day[0]} to={day[1]} /></div>
+        <div className={cn("relative isolate rounded-3xl bg-ground has-[[role=dialog]]:z-20", drawable ? "h-[34rem] lg:h-[46rem]" : "p-4")}>
+          {drawable ? <CubeMap scene={scene} traces={traces} streets={streets} bounds={bounds} angle={angle} detail={detail} onDetail={onDetail} /> : (
+            <div className="mx-auto max-w-2xl"><CubeDrawing cube={{ ...cube, paths: cube.paths.filter((p) => shown.some((s) => s.label === p.label)) }} time={time} turn={turn} from={day[0]} to={day[1]} traces={traces} detail={detail} onDetail={onDetail} hint /></div>
           )}
         </div>
         </div>

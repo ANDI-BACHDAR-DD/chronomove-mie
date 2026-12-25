@@ -7,8 +7,11 @@ import { routesOf } from "../dataset/source";
 import { CITY_NAME } from "../format";
 import { buildCube, type Cube } from "./cube";
 
+/** The ten days of the committed dataset, with their points. */
+export const benchmarkTracks = cache(() => (generated as unknown as PackedTrajectory[]).map((t) => ({ city: t.city, label: t.label, title: t.title, points: unpack(t) })));
+
 /** The two cities of the benchmark as space-time cubes, straight from the committed dataset. */
 export const benchmarkCubes = cache((): Cube[] =>
   CITIES.map((city) => buildCube(CITY_NAME[city],
-    (generated as unknown as PackedTrajectory[]).filter((t) => t.city === city).map((t) => ({ label: t.label, title: t.title, utcOffset: UTC_OFFSET[city], points: unpack(t) })),
+    benchmarkTracks().filter((t) => t.city === city).map((t) => ({ ...t, utcOffset: UTC_OFFSET[city] })),
     routesOf(city).map((r) => r.line))));

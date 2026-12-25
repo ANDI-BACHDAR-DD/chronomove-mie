@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Corridor } from "@/components/charts/corridor";
 import { ErrorTable } from "@/components/charts/error-table";
-import { ModeLegend, ModeMark } from "@/components/mode";
+import { CityExplorer } from "@/components/traces/city-explorer";
 import { requireMember } from "@/lib/auth";
-import { CATEGORY_NAME, MODES, PLACE_CATEGORIES } from "@/lib/dataset/modes";
-import { CITY_NAME, cityOf, dayIn, duration, kilometres } from "@/lib/format";
+import { CATEGORY_NAME, PLACE_CATEGORIES } from "@/lib/dataset/modes";
+import { CITY_NAME, cityOf } from "@/lib/format";
 import { summarize } from "@/lib/lab/summary";
+import { traceOfDay } from "@/lib/traces/build";
 import { sampleRuns, viewCity } from "@/lib/workspace";
 import { PageHeader } from "@/components/ui/page-header";
 
@@ -23,31 +22,12 @@ export default async function CityPage({ params }: PageProps<"/dashboard/cities/
   const { user } = await requireMember(`/dashboard/cities/${slug}`);
   const [view, runs] = await Promise.all([viewCity(user, city), sampleRuns(user)]);
   if (!view) notFound();
-  const { area, streets, zones, places, trajectories } = view;
-  const modes = MODES.filter((m) => trajectories.some((t) => t.mode === m));
+  const { area, streets, zones, places, trajectories, days } = view;
+  const traces = trajectories.map((t) => { const { points, stays } = days.find((d) => d.id === t.id)!; return traceOfDay(city, { ...t, points }, { stays, every: 2 }); });
   return (
     <div className="space-y-10">
       <PageHeader title={area.name}>{area.description}</PageHeader>
-      <div className="grid items-start gap-5 xl:grid-cols-2">
-        <figure className="panel p-4 sm:p-6">
-          <Corridor streets={streets} zones={zones} places={places.filter((p) => p.category !== "HOME")} tracks={trajectories.map((t) => ({ label: t.label, runs: [{ mode: t.mode, line: t.line }] }))} label={`Plan of the ${area.name} with ${trajectories.length} trajectories and ${places.length} places`} maxHeight={760} />
-          <figcaption className="mt-3"><ModeLegend modes={modes} /></figcaption>
-        </figure>
-        <section aria-labelledby="who" className="panel p-6 sm:p-8">
-          <h2 id="who" className="text-3xl font-bold">Trajectories</h2>
-          <ul className="mt-3 divide-y">
-            {trajectories.map((t) => (
-              <li key={t.id}>
-                <Link href={`/dashboard/trajectories/${t.id}`} className="group block py-4">
-                  <span className="flex items-center gap-3 text-sm"><ModeMark mode={t.mode} /><span className="font-bold">{t.label}</span><span className="text-muted">{dayIn(city, t.startedAt)}</span></span>
-                  <span className="mt-1 block text-lg font-semibold group-hover:underline group-hover:underline-offset-4">{t.title}</span>
-                  <span className="mt-0.5 block text-sm text-muted">{kilometres(t.metres)} in {duration(t.seconds)} with all stays, {t.points.toLocaleString("en-US")} points</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <CityExplorer key={city} name={area.name} traces={traces} zones={zones} streets={streets} places={places.filter((p) => p.category !== "HOME").map(({ name, category, at, salience, osm }) => ({ name, category, at, salience, osm }))} />
       <section><ErrorTable rows={summarize(runs).filter((r) => r.city === city)} caption="Mean error of hidden points on the move" /></section>
       <section aria-labelledby="places" className="panel p-6 sm:p-8">
         <h2 id="places" className="text-3xl font-bold">Places and zones</h2>

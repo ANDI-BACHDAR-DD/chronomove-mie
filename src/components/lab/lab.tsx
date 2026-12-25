@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, LoaderCircle, Shuffle } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { deleteRun, saveRun } from "@/app/dashboard/reconstruction/actions";
 import { Corridor } from "@/components/charts/corridor";
 import { Button } from "@/components/ui/button";
@@ -16,9 +16,11 @@ import type { FormState } from "@/lib/form";
 import { chainage, type LngLat } from "@/lib/geo/coords";
 import type { Benchmark, Track } from "@/lib/lab/benchmark";
 import { DROPOUT_PATTERNS, type DropoutPattern } from "@/lib/lab/dropout";
+import { pickLab, type LabDetail } from "@/lib/lab/pick";
 import { METHODS, type Method } from "@/lib/lab/reconstruct";
 import { drawOf, DRAWS, queryOf, RATE, type LabSetup } from "@/lib/lab/setup";
 import { METHOD_NAME, PATTERN_NAME } from "@/lib/lab/summary";
+import type { Pick } from "@/lib/traces/detail";
 import type { TrackChoice } from "@/lib/workspace";
 import { cn, plural } from "@/lib/utils";
 import { canDraw } from "../map/can-draw";
@@ -52,6 +54,14 @@ export function Lab({ choices, chosen, seedKey, start, saved, points, streets }:
   const view = shown?.view ?? null;
   // A gap belongs to one choice of hidden points. With the next one it is gone.
   const index = gap && gap.of === shown ? gap.index : null;
+  const [picked, setPicked] = useState<{ of: Shown; detail: LabDetail } | null>(null);
+  const detail = picked && picked.of === shown ? picked.detail : null;
+  const pick = useMemo((): Pick => (view ? pickLab({ track, view, shown: lines, city: chosen.city, label: chosen.label, simulated: chosen.simulated, colorOf: (m) => METHOD_STYLE[m].color }) : () => null), [track, view, lines, chosen]);
+  const onDetail = (d: LabDetail | null) => {
+    if (!shown) return;
+    setPicked(d && { of: shown, detail: d });
+    if (d?.gap !== undefined) setGap({ of: shown, index: d.gap });
+  };
 
   // The address always says what is on the screen, so it can be sent to someone or opened again.
   const query = queryOf(chosen.id, setup);
@@ -103,8 +113,8 @@ export function Lab({ choices, chosen, seedKey, start, saved, points, streets }:
         </div>
 
         <div className="panel min-w-0 p-3 pb-6 sm:p-4 sm:pb-6">
-          <div aria-busy={busy || leaving} className="relative isolate h-[28rem] overflow-hidden rounded-3xl bg-ground lg:h-[38rem]">
-            {drawable ? <LabMap track={track} view={view} shown={lines} gap={index} onGap={(i) => shown && setGap({ of: shown, index: i })} /> : <Drawing track={track} view={view} lines={lines} gap={index} streets={streets} />}
+          <div aria-busy={busy || leaving} className="relative isolate h-[28rem] rounded-3xl bg-ground has-[[role=dialog]]:z-20 lg:h-[38rem]">
+            {drawable ? <LabMap track={track} view={view} shown={lines} gap={index} pick={pick} detail={detail} onDetail={onDetail} /> : <Drawing track={track} view={view} lines={lines} gap={index} streets={streets} pick={pick} detail={detail} onDetail={onDetail} />}
             {(busy || leaving) && <p role="status" className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-sm shadow-sm"><LoaderCircle className="size-4 animate-spin" aria-hidden />Calculating</p>}
           </div>
           <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2.5 px-3">
@@ -137,14 +147,14 @@ export function Lab({ choices, chosen, seedKey, start, saved, points, streets }:
 }
 
 /** Without WebGL there is no map, but the lines can still be drawn. */
-function Drawing({ track, view, lines, gap, streets }: { track: Track; view: Shown["view"] | null; lines: readonly Method[]; gap: number | null; streets: LngLat[][] }) {
+function Drawing({ track, view, lines, gap, streets, ...picking }: { track: Track; view: Shown["view"] | null; lines: readonly Method[]; gap: number | null; streets: LngLat[][]; pick: Pick; detail: LabDetail | null; onDetail: (detail: LabDetail | null) => void }) {
   const all = track.map((p) => p.at);
   const chosen = view && gap !== null ? view.gaps[gap]! : null;
   const box = chosen ? boxOfGap(track, view!, gap!, lines) : null;
   const focus: LngLat[] = box ? [[box[0], box[1]], [box[2], box[3]]] : all;
   return (
-    <div className="flex size-full items-center overflow-hidden">
-      <Corridor streets={streets} focus={focus} label={chosen ? "Plan of the chosen gap and the reconstructions" : "Plan of the track and the reconstructions"} width={760} maxHeight={640}>
+    <div className="fit-box">
+      <Corridor streets={streets} focus={focus} label={chosen ? "Plan of the chosen gap and the reconstructions" : "Plan of the track and the reconstructions"} width={760} maxHeight={640} picking={{ ...picking, hint: true }}>
         {(f) => (
           <>
             <path d={pathOf(f, all)} fill="none" stroke="var(--color-ink)" strokeOpacity="0.24" strokeWidth="7" strokeLinejoin="round" />

@@ -1,13 +1,14 @@
 import { Corridor } from "@/components/charts/corridor";
 import { pathOf } from "@/lib/charts/plan";
+import type { Detail, Pick } from "@/lib/traces/detail";
 import { boxOfTowers, FLOW, HOUR_COLOR, SQUARE, type PhoneScene } from "./phone-scene";
 
 /** The same scene without WebGL, and without a street map. */
-export function PhonePlan({ scene }: { scene: PhoneScene }) {
+export function PhonePlan({ scene, ...picking }: { scene: PhoneScene; pick: Pick; detail: Detail | null; onDetail: (detail: Detail | null) => void }) {
   const [w, s, e, n] = boxOfTowers(scene);
   return (
-    <div className="flex size-full items-center justify-center overflow-hidden [&_svg]:max-h-full">
-      <Corridor streets={[]} focus={[[w, s], [e, n]]} width={820} maxHeight={600} label="Plan of the towers and of what was found">
+    <div className="fit-box">
+      <Corridor streets={[]} focus={[[w, s], [e, n]]} width={820} maxHeight={600} label="Plan of the towers and of what was found" picking={{ ...picking, hint: true }}>
         {(f) => (
           <>
             {scene.squares.map((q, i) => <path key={i} d={`${pathOf(f, q.ring)}Z`} fill={SQUARE} fillOpacity={0.12 + 0.6 * q.share} stroke="#fff" strokeWidth="1.500" />)}

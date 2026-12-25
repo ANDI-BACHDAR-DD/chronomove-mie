@@ -8,21 +8,23 @@ import { requireMember } from "@/lib/auth";
 import { benchmarkCubes } from "@/lib/charts/samples";
 import { MODES } from "@/lib/dataset/modes";
 import { ALPHA, BASELINES, METHOD_NAME, summarize } from "@/lib/lab/summary";
-import { sampleRuns } from "@/lib/workspace";
+import { benchmarkTraces } from "@/lib/traces/build";
+import { labChoices, sampleRuns } from "@/lib/workspace";
 import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Overview" };
 
 export default async function OverviewPage() {
   const { user, profile } = await requireMember();
-  const runs = await sampleRuns(user);
+  const [runs, days] = await Promise.all([sampleRuns(user), labChoices(user)]);
+  const traces = benchmarkTraces().map((t) => ({ ...t, id: days.find((d) => d.simulated && d.label === t.label)?.id ?? null }));
   const rows = summarize(runs);
   const total = (side: "better" | "worse") => Object.fromEntries(BASELINES.map((b) => [b, rows.reduce((sum, r) => sum + r.acgi2[b][side], 0)]));
   const [better, worse] = [total("better"), total("worse")];
   return (
     <div className="space-y-10">
       <PageHeader title="Cross-City Mobility Benchmark">{user.isDemo ? "Ten simulated travellers on real streets" : `${profile.fullName}, here are ten simulated travellers on real streets`}. Move the time and see where everyone is.</PageHeader>
-      <section aria-label="Space-time cubes"><SkyStage cubes={benchmarkCubes()} legend={<ModeLegend modes={MODES} stays />} /></section>
+      <section aria-label="Space-time cubes"><SkyStage cubes={benchmarkCubes()} traces={traces} legend={<ModeLegend modes={MODES} stays />} /></section>
       <section aria-label="Tools" className="grid gap-5 md:grid-cols-2 xl:grid-cols-6">
         <Tile href="/dashboard/spacetime" title="Walk around the days in 3D" picture={<CubeMini />} className="xl:col-span-3 xl:row-span-2">Who was where, when, and together with whom.</Tile>
         <Tile href="/dashboard/phone-records" title="Open phone records" picture={<PhoneMini />} className="xl:col-span-3">CDR or MPD, from CSV or Excel. Nothing leaves your browser.</Tile>

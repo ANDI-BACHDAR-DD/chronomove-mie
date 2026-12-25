@@ -1,7 +1,7 @@
 "use client";
 
 import { LoaderCircle, Sparkles } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { tellWay } from "@/app/dashboard/semantics/actions";
 import { Corridor } from "@/components/charts/corridor";
 import { strokeOf } from "@/components/mode";
@@ -13,11 +13,13 @@ import { duration, kilometres, metres } from "@/lib/format";
 import type { LngLat } from "@/lib/geo/coords";
 import type { Landmark, Step } from "@/lib/wayfinding/facts";
 import type { Narrative } from "@/lib/wayfinding/narrate";
+import type { Detail } from "@/lib/traces/detail";
+import { pickTrace, type Trace } from "@/lib/traces/trace";
 import { cn, plural } from "@/lib/utils";
 
 export type WayView = { title: string; metres: number; minutes: number; turns: number; landmarks: Landmark[]; steps: (Step & { text: string })[]; runs: { mode: Mode; line: LngLat[] }[] };
 
-export function Ways({ trajectory, ways, streets, ready }: { trajectory: string; ways: WayView[]; streets: LngLat[][]; ready: boolean }) {
+export function Ways({ trajectory, ways, trace, streets, ready }: { trajectory: string; ways: WayView[]; trace: Trace; streets: LngLat[][]; ready: boolean }) {
   const [index, setIndex] = useState(() => ways.reduce((best, w, i) => (w.landmarks.length > ways[best]!.landmarks.length ? i : best), 0));
   const [told, setTold] = useState<Record<number, Narrative>>({});
   const [plain, setPlain] = useState(false);
@@ -34,10 +36,13 @@ export function Ways({ trajectory, ways, streets, ready }: { trajectory: string;
     setTold((all) => ({ ...all, [index]: answer.narrative }));
   });
   const line = way.runs.flatMap((r) => r.line);
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const places = useMemo(() => way.landmarks.map((l) => ({ name: l.name, category: "LANDMARK" as PlaceCategory, at: l.at, salience: l.salience.total })), [way]);
+  const pick = useMemo(() => pickTrace([trace], places), [trace, places]);
   return (
     <div className="space-y-6">
       <div role="group" aria-label="Way" className="flex flex-wrap gap-2">
-        {ways.map((w, i) => <button key={i} type="button" aria-pressed={i === index} onClick={() => { setIndex(i); setError(null); }} className={cn("rounded-3xl px-4.5 py-2 text-left font-semibold transition-colors duration-200", i === index ? "bg-ink text-white" : "bg-paper shadow-panel hover:bg-ground")}>{w.title}</button>)}
+        {ways.map((w, i) => <button key={i} type="button" aria-pressed={i === index} onClick={() => { setIndex(i); setError(null); setDetail(null); }} className={cn("rounded-3xl px-4.5 py-2 text-left font-semibold transition-colors duration-200", i === index ? "bg-ink text-white" : "bg-paper shadow-panel hover:bg-ground")}>{w.title}</button>)}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-2">
         <div className="panel space-y-5 p-6 sm:p-8">
@@ -72,7 +77,7 @@ export function Ways({ trajectory, ways, streets, ready }: { trajectory: string;
           )}
         </div>
         <div className="panel space-y-6 p-4 sm:p-6">
-          <Corridor streets={streets} focus={[...line, ...way.landmarks.map((l) => l.at)]} places={way.landmarks.map((l) => ({ name: l.name, category: "LANDMARK" as PlaceCategory, at: l.at, salience: l.salience.total }))} label={`Plan of the way ${way.title}`} width={560} maxHeight={420}>
+          <Corridor streets={streets} focus={[...line, ...way.landmarks.map((l) => l.at)]} places={places} picking={{ pick, detail, onDetail: setDetail, hint: true }} label={`Plan of the way ${way.title}`} width={560} maxHeight={420}>
             {(f) => (
               <>
                 {way.runs.map((r, i) => <path key={i} d={pathOf(f, r.line)} {...strokeOf(r.mode, 1.3)} />)}

@@ -1,7 +1,7 @@
-import { chainage, haversine, toPlane, type LngLat } from "../geo/coords";
+import { haversine, shift, toPlane, type LngLat } from "../geo/coords";
 
 /** A flat drawing of a corridor: metres to pixels, north up. */
-export type Frame = { width: number; height: number; at: (p: LngLat) => [number, number]; metresPerPixel: number };
+export type Frame = { width: number; height: number; at: (p: LngLat) => [number, number]; /** From a place on the drawing to one on the ground. */ back: (x: number, y: number) => LngLat; metresPerPixel: number };
 
 export function frame(points: readonly LngLat[], { width, maxHeight, margin = 14 }: { width: number; maxHeight: number; margin?: number }): Frame {
   const [lngs, lats] = [points.map((p) => p[0]), points.map((p) => p[1])];
@@ -11,7 +11,7 @@ export function frame(points: readonly LngLat[], { width, maxHeight, margin = 14
   const scale = Math.min((width - 2 * margin) / Math.max(w, 1), (maxHeight - 2 * margin) / Math.max(h, 1));
   const height = Math.round(h * scale + 2 * margin);
   const left = (width - w * scale) / 2;
-  return { width, height, metresPerPixel: 1 / scale, at: (p) => {
+  return { width, height, metresPerPixel: 1 / scale, back: (x, y) => shift([west, north], (x - left) / scale, (margin - y) / scale), at: (p) => {
     const [x, y] = plane(p);
     return [left + x * scale, margin - y * scale];
   } };
@@ -32,17 +32,6 @@ export function thin(line: readonly LngLat[], metres: number): LngLat[] {
   const out: LngLat[] = [];
   for (const [i, p] of line.entries()) if (i === 0 || i === line.length - 1 || haversine(out.at(-1)!, p) >= metres) out.push(p);
   return out;
-}
-
-/** Height over distance, as points of a drawing. */
-export function profile(points: readonly { lng: number; lat: number; ele: number }[], width: number, height: number) {
-  const along = chainage(points.map((p): LngLat => [p.lng, p.lat]));
-  const total = along.at(-1)! || 1;
-  const [low, high] = points.reduce(([a, b], p) => [Math.min(a, p.ele), Math.max(b, p.ele)] as [number, number], [Infinity, -Infinity] as [number, number]);
-  // At least 100 m of height, or a flat ride through town would look like a mountain stage.
-  const span = Math.max(100, high - low);
-  const at = (i: number): [number, number] => [(along[i]! / total) * width, height - ((points[i]!.ele - low) / span) * height];
-  return { at, low, high, total };
 }
 
 /** The parts of lines that pass near some points: within their box, widened by a fifth. */

@@ -2,8 +2,8 @@ import type { LngLat } from "@/lib/geo/coords";
 
 /** What the map of phone records shows, whether MapLibre draws it or a flat plan. */
 export type PhoneScene = {
-  towers: { at: LngLat; /** 0 to 1 */ size: number }[]; squares: { ring: LngLat[]; share: number }[]; flows: { line: LngLat[]; share: number }[];
-  way: { at: LngLat; seen: boolean }[]; home: LngLat | null; work: LngLat | null;
+  towers: { at: LngLat; /** 0 to 1 */ size: number; records: number; people: number }[]; squares: { ring: LngLat[]; at: LngLat; share: number; people: number }[]; flows: { line: LngLat[]; share: number; metres: number; trips: number; people: number }[];
+  way: { t: number; at: LngLat; seen: boolean }[]; home: LngLat | null; work: LngLat | null;
 };
 export const FLOW = "#1c55c4";
 export const SQUARE = "#6223b8";

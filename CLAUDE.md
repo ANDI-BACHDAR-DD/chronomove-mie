@@ -168,3 +168,9 @@ Module E: 3D Hägerstrand Space-Time Cube & Causal "What-If" Urban Simulator
 - Look: the sky is the background because height is time. `skyAt()` in `src/lib/charts/sky.ts` gives its colours for a minute of the day, and it is only used behind a space-time cube, at the head of the workspace and at sign-in. White panels (`panel`, `sheet`) on `canvas`, pills for what can be pressed (`seg`, `Button`), `night` once on the landing page. Every page of the workspace starts with `PageHeader`.
 - The small pictures on tiles (`src/components/minis.tsx`) are drawn from the site's own data. Never put a decorative chart there.
 - Pictures were checked at 390, 1280 and 1440 px: no page may scroll sideways.
+- Cards: whatever can be clicked makes a `Detail` (`src/lib/traces/detail.ts`), and `DetailCard` is the only popup. A new drawing gets `Pickable` (SVG) or `MapDetail` (MapLibre) and a pure function that looks for what lies under a click. The functions know no map and no React, and `test/traces.test.ts` clicks them.
+- A card only shows values that are in the data: `momentOf()` snaps to the closest point. `source.kind` is GPS, CDR, MPD or MAP, and the text says when something is simulated or worked out. Never leave either out.
+- On cards of phone records, numbers of fewer than `least` people are not counted out, except for the one person somebody chose to look at.
+- `traceOfDay()` in `src/lib/traces/build.ts` makes the small version of a day for the browser. Lengths come from `total_distance_m` when it is known.
+- A container that holds a map must not hide what overflows, or the card is cut off: the map's own box has the rounded corners. It gets `has-[[role=dialog]]:z-20`.
+- An effect must not return the answer of `scrollIntoView()`: newer browsers return a promise there, and React stops the page.

@@ -5,12 +5,14 @@ import type { Point } from "../dataset/simulate";
 import { offsetOf } from "../format";
 import { chainage, haversine, type LngLat } from "../geo/coords";
 import { worldOf } from "../semantics/check";
+import { traceOfDay } from "../traces/build";
+import type { Trace } from "../traces/trace";
 import { inferDay, type FoundMode, type Leg, type Stay } from "../semantics/infer";
 
 export type Spot = { key: string; name: string; at: LngLat };
 /** One trip between two stays, as it was found from positions alone. */
 export type Trip = { label: string; from: Spot; to: Spot; mode: FoundMode; leaves: number; arrives: number; metres: number };
-export type Person = { id: string; label: string; title: string; simulated: boolean; /** In degrees, and seconds of the day. */ path: CubePath; trips: Trip[] };
+export type Person = { id: string; label: string; title: string; simulated: boolean; /** In degrees, and seconds of the day. */ path: CubePath; trace: Trace; trips: Trip[] };
 type Source = { id: string; label: string; title: string; simulated: boolean; points: readonly Point[] };
 
 /** Someone's day, ready for the cube. Who has no mode of their own, as in an uploaded track, gets the one that was found. */
@@ -21,13 +23,18 @@ export function personOf(city: City, { id, label, title, simulated, points }: So
   const at = (i: number) => starts + track[i]!.t - track[0]!.t;
   const modes: PointMode[] = points.map((p, i) => (simulated ? p.mode : day.modes[i]!));
   return {
-    id, label, title, simulated, trips: tripsOf(label, day.events, track.map((p) => p.at), at),
+    id, label, title, simulated,
+    trace: traceOfDay(city, { id, label, title, simulated, points }, simulated ? {} : { modes, stays: placesOfStays(day.events) }),
+    trips: tripsOf(label, day.events, track.map((p) => p.at), at),
     path: { label, title, points: points.flatMap((p, i) => {
       const turn = i === 0 || i === points.length - 1 || modes[i] !== modes[i - 1] || modes[i] !== modes[i + 1];
       return turn || (modes[i] !== "STAY" && i % 3 === 0) ? [[p.lng, p.lat, Math.round(at(i)), modes[i]!] as [number, number, number, PointMode]] : [];
     }) },
   };
 }
+
+/** What the stays of a day were found to be, for its card. */
+export const placesOfStays = (events: readonly (Stay | Leg)[]) => events.flatMap((e) => (e.kind === "STAY" ? [{ from: e.from, to: e.to, place: e.activity === "HOME" ? "Home" : (e.place?.place.name ?? null) }] : []));
 
 function tripsOf(label: string, events: readonly (Stay | Leg)[], line: readonly LngLat[], at: (i: number) => number): Trip[] {
   const spot = (stay: Stay | undefined, i: number): Spot => {
