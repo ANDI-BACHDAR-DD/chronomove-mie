@@ -113,7 +113,7 @@ describe("the way, told by landmarks", () => {
     expect([spoken(12), spoken(374), spoken(980), spoken(3840)]).toEqual(["50 m", "350 m", "1.0 km", "3.8 km"]);
   });
 
-  const turn: Step = { kind: "PASS", place: "Grossmünster", side: "right", turn: "left", metres: 210 };
+  const turn: Step = { kind: "PASS", place: "Grossmünster", mode: "WALK", side: "right", turn: "left", metres: 210 };
   const names = ["Grossmünster", "Fraumünster", "Lindenhof viewpoint"];
   it.each([
     ["After 200 m, turn left at the Grossmünster, which stands on your right.", null],
@@ -124,15 +124,27 @@ describe("the way, told by landmarks", () => {
     ["Walk 300 m and turn left at Grossmünster.", "wrong number"],
     ["Pass Grossmünster on your right.", "turn missing"],
     ["Head north and turn left at Grossmünster.", "wrong direction"],
+    ["Drive 200 m and turn left at Grossmünster.", "wrong way of travelling"],
+    ["Walk 200 min and turn left at Grossmünster.", "wrong number"],
     ["Left.", "length"],
   ])("accepts only what the facts say: %s", (text, reason) => expect(fault(text, turn, names)).toBe(reason));
   it("checks sides, directions and home as well", () => {
-    const pass: Step = { kind: "PASS", place: "Grossmünster", side: "right", turn: null, metres: 400 };
+    const pass: Step = { kind: "PASS", place: "Grossmünster", mode: "WALK", side: "right", turn: null, metres: 400 };
     expect(fault("Keep going for 400 m until Grossmünster appears on your left.", pass, names)).toBe("wrong side");
     const start: Step = { kind: "START", place: "home", mode: "BIKE", heading: "north-east" };
     expect(fault("Leave home by bicycle and ride north-east.", start, names)).toBeNull();
     expect(fault("Leave home by bicycle and ride east.", start, names)).toBe("wrong direction");
   });
+  it.each([
+    ["Get off the tram near Zurich main station (HB) and go on foot for 950 m, about 13 min.", null],
+    ["At Zurich main station (HB), walk on for about 13 minutes.", null],
+    // A real model wrote the next one, and every single number in it was right.
+    ["Continue on foot for 950 m, taking 13 minutes to reach Zurich main station (HB).", "number before the place"],
+    ["At Zurich main station (HB), continue on foot for 3.8 km, about 13 min.", "wrong number"],
+    ["At Zurich main station (HB), take the tram for 950 m.", "wrong way of travelling"],
+    ["At Zurich main station (HB), go on for 950 m.", "way of travelling missing"],
+  ])("keeps apart what lies before a change and after it: %s", (text, reason) =>
+    expect(fault(text, { kind: "CHANGE", place: "Zurich main station (HB)", mode: "WALK", metres: 3840, next: { metres: 930, minutes: 13 } }, names)).toBe(reason));
   it("puts plain sentences where the model went wrong, and keeps the rest", () => {
     const answer = { steps: way.steps.map((s, id) => ({ id, text: id === 1 ? "Turn around at the zoo." : sentence(s) })), looks: [{ place: "Grossmünster", text: "Two towers above the river." }, { place: "Zoo", text: "Animals." }, { place: "Bellevue tram stop", text: "Built in 1938." }] };
     const told = check(answer, way);
@@ -147,7 +159,7 @@ describe("the way, told by landmarks", () => {
       for (const w of waysOf(own.day, own.track, own.world.places)) {
         const facts = factsFor(w);
         expect(facts).not.toMatch(/\d\d:\d\d|\d+\.\d{3,}|simulated/);
-        for (const s of w.steps) expect(fault(sentence(s), s, w.landmarks.map((l) => l.name)), sentence(s)).toBeNull();
+        for (const s of w.steps.filter((s) => s.kind !== "CHANGE" || s.place)) expect(fault(sentence(s), s, w.landmarks.map((l) => l.name)), sentence(s)).toBeNull();
       }
     }
   });

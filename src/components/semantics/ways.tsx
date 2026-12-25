@@ -60,7 +60,7 @@ export function Ways({ trajectory, ways, streets, ready }: { trajectory: string;
                 {told[index] && <Button variant="outline" onClick={() => setPlain(!plain)}>{plain ? "Show the text by Gemini" : "Show the plain sentences"}</Button>}
               </div>
               <FormMessage>{error}</FormMessage>
-              <p className="max-w-[60ch] text-sm text-muted">{story ? `Written by Gemini from the facts of these steps. Every sentence was checked for its place, side, distance and direction${replaced ? `, and ${replaced === 1 ? "one that did not fit was" : `${replaced} that did not fit were`} replaced` : ""}.` : "Gemini gets the names of these places, the sides, distances and minutes. It gets no coordinates and no time of day."}</p>
+              <p className="max-w-[60ch] text-sm text-muted">{story ? `Written by Gemini from the facts of these steps. Every sentence was checked for its place, side, distance, direction and way of travelling${replaced ? `, and ${replaced === 1 ? "one that did not fit was" : `${replaced} that did not fit were`} replaced` : ""}.` : "Gemini gets the names of these places, the sides, distances, minutes and ways of travelling. It gets no coordinates and no time of day."}</p>
             </div>
           ) : <p className="text-sm text-muted">Texts by AI are switched off on this site.</p>}
           {story && story.looks.length > 0 && (

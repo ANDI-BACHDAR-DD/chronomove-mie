@@ -19,9 +19,10 @@ export type Salience = { semantic: number; structural: number; nearness: number;
 export type Landmark = { key: string; name: string; at: LngLat; metres: number; along: number; side: Side | null; turn: Side | null; salience: Salience };
 export type Step =
   | { kind: "START"; place: string | null; mode: FoundMode; heading: Heading }
-  | { kind: "CHANGE"; place: string | null; mode: FoundMode; metres: number; minutes: number }
-  | { kind: "PASS"; place: string; side: Side | null; turn: Side | null; metres: number }
-  | { kind: "END"; place: string | null; metres: number };
+  /** `metres` is the way since the step before, as everywhere. `next` is how far and how long it goes on in the new mode. */
+  | { kind: "CHANGE"; place: string | null; mode: FoundMode; metres: number; next: { metres: number; minutes: number } }
+  | { kind: "PASS"; place: string; mode: FoundMode; side: Side | null; turn: Side | null; metres: number }
+  | { kind: "END"; place: string | null; mode: FoundMode; metres: number };
 /** A way between two stays, as what someone could tell another person about it. */
 export type Way = { legs: Leg[]; line: LngLat[]; metres: number; minutes: number; turns: number; landmarks: Landmark[]; steps: Step[] };
 
@@ -108,11 +109,12 @@ export function waysOf(day: Day, points: readonly { at: LngLat }[], places: read
       return [{ key: place.key, name: place.name, at: place.at, ...pass, turn, salience: { semantic: place.salience, structural, nearness, total: (place.salience + structural + nearness) / 3 } }];
     }).sort((a, b) => b.salience.total - a.salience.total).slice(0, MOST).sort((a, b) => a.along - b.along);
 
+    const modeAt = (at: number) => changes.findLast((c) => c.along <= at)?.leg.mode ?? legs[0]!.mode;
     const middle: { along: number; step: (since: number) => Step }[] = [
-      ...landmarks.map((l) => ({ along: l.along, step: (since: number): Step => ({ kind: "PASS", place: l.name, side: l.side, turn: l.turn, metres: since }) })),
+      ...landmarks.map((l) => ({ along: l.along, step: (since: number): Step => ({ kind: "PASS", place: l.name, mode: modeAt(l.along), side: l.side, turn: l.turn, metres: since }) })),
       ...changes.map(({ leg, along: at }) => {
         const near = known.map((p) => ({ p, d: haversine(p.at, points[leg.from]!.at) })).sort((a, b) => a.d - b.d)[0];
-        return { along: at, step: (since: number): Step => ({ kind: "CHANGE", place: near && near.d <= REACH ? near.p.name : null, mode: leg.mode, metres: since, minutes: Math.max(1, Math.round(leg.seconds / 60)) }) };
+        return { along: at, step: (since: number): Step => ({ kind: "CHANGE", place: near && near.d <= REACH ? near.p.name : null, mode: leg.mode, metres: since, next: { metres: leg.metres, minutes: Math.max(1, Math.round(leg.seconds / 60)) } }) };
       }),
     ].sort((a, b) => a.along - b.along);
     // The first direction is the one to the next thing that is named, not the one of the first few metres.
@@ -123,7 +125,7 @@ export function waysOf(day: Day, points: readonly { at: LngLat }[], places: read
       steps.push(m.step(Math.round(m.along - last)));
       last = m.along;
     }
-    steps.push({ kind: "END", place: nameOf(end), metres: Math.round(total - last) });
+    steps.push({ kind: "END", place: nameOf(end), mode: legs.at(-1)!.mode, metres: Math.round(total - last) });
     ways.push({ legs, line, metres: total, minutes: Math.round(legs.reduce((s, l) => s + l.seconds, 0) / 60), turns: turns.length, landmarks, steps });
   }
   return ways;
@@ -132,14 +134,14 @@ export function waysOf(day: Day, points: readonly { at: LngLat }[], places: read
 /** "350 m", "1.2 km": as exact as anyone would say it. */
 export const spoken = (metres: number) => (metres < 975 ? `${Math.max(1, Math.round(metres / 50)) * 50} m` : `${(metres / 1000).toFixed(1)} km`);
 const GO: Record<FoundMode, string> = { WALK: "walk", BIKE: "ride", RAIL_TRANSIT: "take the tram or train", CAR: "drive" };
-const ON: Record<FoundMode, string> = { WALK: "Go on foot", BIKE: "Get on the bicycle", RAIL_TRANSIT: "Take the tram or train", CAR: "Drive on" };
+const ON: Record<FoundMode, string> = { WALK: "go on foot", BIKE: "go by bicycle", RAIL_TRANSIT: "take the tram or train", CAR: "drive on" };
 export const modeName = (mode: FoundMode) => FOUND_NAME[mode].toLowerCase();
 
 /** A plain sentence for every step, from the facts alone. */
 export function sentence(step: Step): string {
   switch (step.kind) {
     case "START": return `${step.place ? `Start at ${step.place}` : "Start"} and ${GO[step.mode]}, heading ${step.heading}.`;
-    case "CHANGE": return `After ${spoken(step.metres)}, ${step.place ? `near ${step.place}, ` : ""}${ON[step.mode].charAt(0).toLowerCase()}${ON[step.mode].slice(1)} for about ${step.minutes} min.`;
+    case "CHANGE": return `${step.place ? `Near ${step.place}` : `After ${spoken(step.metres)}`}, ${ON[step.mode]} for ${spoken(step.next.metres)}, about ${step.next.minutes} min.`;
     case "PASS": return `After ${spoken(step.metres)} ${step.turn ? `turn ${step.turn} at ${step.place}` : `you pass ${step.place}`}${step.side ? `, ${step.turn ? "which is " : ""}on your ${step.side}` : ""}.`;
     case "END": return `${spoken(step.metres)} further, you are ${step.place ? (step.place === "home" ? "home" : `at ${step.place}`) : "there"}.`;
   }
