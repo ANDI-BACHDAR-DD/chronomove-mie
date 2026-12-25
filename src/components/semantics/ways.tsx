@@ -82,7 +82,7 @@ export function Ways({ trajectory, ways, streets, ready }: { trajectory: string;
           </Corridor>
           {way.landmarks.length > 0 ? (
             <div role="region" aria-label="Why these landmarks" tabIndex={0} className="relative overflow-x-auto">
-              <table className="w-full min-w-120 text-left">
+              <table className="w-full min-w-104 text-left">
                 <caption className="pb-2 text-left font-bold">Why these landmarks</caption>
                 <thead><tr className="border-y text-sm text-muted">{["Landmark", "Well known", "At a turn", "Close by", "Together"].map((h) => <th key={h} scope="col" className="py-2 pr-3 font-medium">{h}</th>)}</tr></thead>
                 <tbody>
