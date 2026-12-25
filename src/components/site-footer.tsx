@@ -7,7 +7,7 @@ const LINKS = [["Portfolio", AUTHOR.portfolio], ["LinkedIn", AUTHOR.linkedin], [
 export const SiteFooter = ({ className }: { className?: string }) => (
   <footer className="border-t text-sm text-muted print:hidden">
     <div className={cn("mx-auto max-w-6xl px-5 py-6 sm:px-8", className)}>
-      <p className="max-w-[80ch]">The travellers are simulated and no real person was tracked. Streets, rails and places: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">© OpenStreetMap contributors</a>, ODbL. An independent project, not affiliated with or endorsed by ETH Zurich or UGM.</p>
+      <p className="max-w-[80ch]">The ten travellers are simulated and no real person was tracked for them. Streets, rails and places: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">© OpenStreetMap contributors</a>, ODbL. An independent project, not affiliated with or endorsed by ETH Zurich or UGM.</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
         <p>A portfolio project by <span className="font-semibold text-ink">{AUTHOR.name}</span></p>
         {LINKS.map(([label, href]) => <a key={label} href={href} target="_blank" rel="me noopener noreferrer" className="py-1 underline underline-offset-4 hover:text-ink">{label}</a>)}

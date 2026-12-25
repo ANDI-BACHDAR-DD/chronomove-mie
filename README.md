@@ -7,9 +7,11 @@ A benchmark for sparse movement data. It hides most of a GPS track, brings it ba
 **Try this:**
 - On the front page, move the yellow time slider. Ten people travel through two cities on the same day. Whoever stays draws a vertical line.
 - Press "Open the live demo", no sign-up needed. Open "Zurich", then "ZRH-01": a commuter's day with its stays, its tram ride by the real timetable, and what is left of it when 95% of the points are gone.
+- Open the "Reconstruction lab" and drag the slider to 95%. Switch to blackouts, then press "The longest one" to see where each method went wrong.
+- Under "Your tracks", drop a GPX file from Zurich or Yogyakarta, or use the example.
 - Under "Benchmark", read the results and the list of what limits them.
 
-This is phase 1 of 4: the data, the methods, the first results and the pages that show them. Next come a lab to run experiments of your own, stays and location privacy, and a simulator of transport policy.
+These are phases 1 and 2 of 4: the data, the methods, the results, and a lab for experiments of your own. Next come activities, landmarks and location privacy, and then a simulator of transport policy.
 
 An independent project. It is not affiliated with or endorsed by ETH Zurich or Universitas Gadjah Mada.
 
@@ -60,6 +62,9 @@ flowchart LR
   M --> F[(Files in the repository,<br/>checked by tests)]
   F -->|seeder| P[(PostgreSQL + PostGIS<br/>row-level security)]
   P --> W[Pages: cube, plans, tables]
+  G[Your GPX or GeoJSON file,<br/>read in the browser] --> L
+  P --> L[Lab: the same code<br/>in a web worker]
+  L -->|only the setup| V[Server calculates again] --> P
 ```
 
 **Nothing is typed in.** The results are calculated by `npm run dataset` from the same code the site uses. A test runs it again and fails when the files in the repository are not what it makes.
@@ -98,6 +103,17 @@ and the same, mirrored, from $t_b$.
 There is no training. The settings were chosen on the design people. Changing five of them one at a time moved the error by less than 2%. One idea was dropped: letting each person's own visible points decide how far to trust the streets. It gained 0.2% and was not worth its complexity.
 
 **What is new, and what is not.** Straight line against nearest point by the user's habits was studied by [Hoteit et al. (2014)](https://doi.org/10.1016/j.comnet.2014.02.011), a stop followed by a move inside a gap by [Hwang et al. (2018](https://doi.org/10.1080/13658816.2018.1423685), [2022)](https://doi.org/10.4081/gh.2022.1081), speeds at both ends by [Long (2015)](https://doi.org/10.1080/13658816.2015.1081909), fading velocity by [Johnson et al. (2008)](https://doi.org/10.1890/07-1032.1), and how long a gap a straight line can bridge by [McCool et al. (2022)](https://doi.org/10.1007/s11116-022-10328-2). The step added here is to treat these as competing hypotheses about way and timing and to answer with the minimiser of the expected distance error. A first search found no earlier use of it for this purpose. That is not a systematic review.
+
+## The lab
+
+- **The same code everywhere.** The benchmark script, the tests, the lab in the browser and the server all call one function. The first draw of the lab at 50, 80 and 95% gives the numbers of the built-in benchmark, digit for digit, and a test checks it.
+- **In a web worker.** The shape measure compares every point with every other one, about a million pairs per method. While someone drags the slider, only the latest setup is calculated.
+- **Every experiment has an address.** Trajectory, rate, pattern and draw are in the URL, and the seed made from them decides which points are hidden.
+- **Saved results are the server's.** The browser sends the setup, never the numbers. The server hides the same points and calculates them itself.
+- **Take it along.** A LaTeX table, a GeoJSON file with one line per method, a CSV file with every error, and the track as GPX. The GeoJSON file can be uploaded again.
+- **A map without a key.** MapLibre with open tiles from [OpenFreeMap](https://openfreemap.org). When the tiles do not arrive, the tracks are still drawn. Without WebGL there is a plan instead.
+
+**Your own tracks.** The file is read in the browser and never sent. Unless you say otherwise, everything within 200 m of the first and the last point is removed before the rest is stored, because that is often somebody's home. Stays are found as [Hariharan and Toyama (2004)](https://doi.org/10.1007/978-3-540-30231-5_8) describe: at least ten minutes in which no two points are more than 150 m apart. On the ten simulated days this finds every stay of ten minutes and nothing that was not a stop.
 
 ## The measures
 
@@ -143,6 +159,9 @@ There is no training. The settings were chosen on the design people. Changing fi
 | Modes without motorcycles | `MOTORCYCLE` added | Yogyakarta moves on them |
 | No table for the network | `network_lines` | Map matching needs one |
 | Four methods, ACGI with slope and network | Five: ACGI as published, and ACGI-2 | The published method and its successor should not share a name |
+| Upload any trajectory | Only within 60 km of the two corridors | Elsewhere the site knows no streets, and the comparison would not be fair to map matching |
+| Upload the file | The file is read in the browser, both ends are cut off | A track says where someone lives |
+| Statistics for each hidden point | One value for each gap with movement | Points within a gap depend on each other |
 | Benchmark snapshots before the methods (phase 2) | The methods are already here | A result has to be calculated by something |
 
 ## Run it yourself
@@ -175,7 +194,7 @@ python research/acgi2/evaluate.py "/path/to/Geolife Trajectories 1.3/Data"   # t
 
 ## Data and credits
 
-Streets, rails, places and zones: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, through [routing.openstreetmap.de](https://routing.openstreetmap.de), [Nominatim](https://nominatim.openstreetmap.org) and [Transitous](https://transitous.org). Tram times: [opentransportdata.swiss](https://opentransportdata.swiss). Heights: EU-DEM (Copernicus) and SRTM (NASA), through [Open Topo Data](https://www.opentopodata.org). Recorded tracks: [Geolife 1.3](https://www.microsoft.com/en-us/research/publication/geolife-gps-trajectory-dataset-user-guide/) (Microsoft Research Asia), used for the test and not included here. The space-time cube follows Torsten Hägerstrand, "What about people in regional science?" (1970).
+Streets, rails, places and zones: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, through [routing.openstreetmap.de](https://routing.openstreetmap.de), [Nominatim](https://nominatim.openstreetmap.org) and [Transitous](https://transitous.org). Tram times: [opentransportdata.swiss](https://opentransportdata.swiss). Heights: EU-DEM (Copernicus) and SRTM (NASA), through [Open Topo Data](https://www.opentopodata.org). Recorded tracks: [Geolife 1.3](https://www.microsoft.com/en-us/research/publication/geolife-gps-trajectory-dataset-user-guide/) (Microsoft Research Asia), used for the test and not included here. Map in the lab: [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap. The space-time cube follows Torsten Hägerstrand, "What about people in regional science?" (1970).
 
 ## Author
 

@@ -14,3 +14,6 @@ AGENTS.md
 # built by research/acgi2/acgi2.py
 research/acgi2/route.so
 __pycache__/
+
+# copied from node_modules by scripts/copy-map-worker.mjs
+public/maplibre/

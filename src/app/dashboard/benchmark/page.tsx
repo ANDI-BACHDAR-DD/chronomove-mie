@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ErrorTable } from "@/components/charts/error-table";
 import { RealGpsTable, RealGpsTests } from "@/components/charts/real-gps";
 import { MethodNotes } from "@/components/method-notes";
@@ -28,7 +29,10 @@ export default async function BenchmarkPage() {
         <RealGpsTests />
         <p className="max-w-[72ch]">All differences are beyond chance (Wilcoxon signed-rank test over people, corrected for the number of tests). ACGI as published is further off than the straight line here: in a long gap, people are more often on their way than waiting at one of its ends.</p>
       </section>
-      <h2 className="text-2xl font-bold tracking-tight">On the simulated days</h2>
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight">On the simulated days</h2>
+        <p className="mt-3 max-w-[72ch]">Three rates and two ways of losing points, for ten days. <Link href="/dashboard/reconstruction" className="font-semibold underline underline-offset-4">Open the lab</Link> to repeat any of these runs with the same points hidden, or to try others.</p>
+      </div>
       {(["ZRH", "JOG"] as const).map((city) => <section key={city}><ErrorTable rows={rows.filter((r) => r.city === city)} caption={CITY_NAME[city]} /></section>)}
       <section aria-labelledby="methods"><h2 id="methods" className="text-2xl font-bold tracking-tight">The five methods</h2><div className="mt-5"><MethodNotes /></div></section>
       <section aria-labelledby="limits" className="max-w-[75ch]">

@@ -7,17 +7,14 @@ import { ErrorTable } from "@/components/charts/error-table";
 import { SpaceTime } from "@/components/charts/space-time";
 import { ModeLegend, ModeMark } from "@/components/mode";
 import { requireMember } from "@/lib/auth";
-import { buildCube } from "@/lib/charts/cube";
-import { profile, thin } from "@/lib/charts/plan";
+import { buildCube, secondsOfDay } from "@/lib/charts/cube";
+import { nearby, profile, thin } from "@/lib/charts/plan";
 import { MODE_NAME, MODES, type Mode } from "@/lib/dataset/modes";
-import { CITY_NAME, CITY_SLUG, dayIn, duration, kilometres, metres, offsetOf, percent, pValue, timeIn } from "@/lib/format";
+import { CITY_NAME, CITY_SLUG, dayIn, duration, kilometres, metres, offsetOf, percent, pValue, signed, timeIn } from "@/lib/format";
 import { chainage, type LngLat } from "@/lib/geo/coords";
 import { deltaSize } from "@/lib/lab/stats";
 import { BASELINES, METHOD_NAME, PATTERN_NAME, summarize } from "@/lib/lab/summary";
 import { viewTrajectory } from "@/lib/workspace";
-
-/** Two digits with a real minus sign, and no minus before a zero. */
-const signed = (value: number) => (Math.abs(value) < 0.005 ? "0.00" : value.toFixed(2).replace("-", "−"));
 
 const load = async (id: string) => {
   if (!z.uuid().safeParse(id).success) notFound();
@@ -55,10 +52,12 @@ export default async function TrajectoryPage({ params }: PageProps<"/dashboard/t
   travel(points.length - 1);
   const time = (i: number) => new Date(points[i]!.timestamp);
 
-  const [first, last] = [points[0]!, points.at(-1)!].map((p) => new Date(p.timestamp));
-  const cube = buildCube(t.label, [{ label: t.label, title: t.title, utcOffset: offsetOf(city), points }], t.streets, 3);
-  const hour = (date: Date, round: (v: number) => number) => round(((date.getTime() / 1000 + (city === "ZRH" ? 3600 : 25200)) % 86400) / 3600) * 3600;
-  const moving = points.filter((p) => p.mode !== "STAY");
+  const cube = buildCube(t.label, [{ label: t.label, title: t.title, utcOffset: offsetOf(city, t.startedAt), points }], t.source === "SIMULATED" ? t.streets : nearby(t.streets, points.map(at)), 3);
+  const begin = secondsOfDay(points[0]!.timestamp, offsetOf(city, t.startedAt));
+  const [from, to] = [Math.floor(begin / 3600) * 3600, Math.ceil((begin + t.seconds) / 3600) * 3600];
+  // An upload can be one long stay. Then there is no way to draw, only the place.
+  const travelled = points.filter((p) => p.mode !== "STAY");
+  const moving = travelled.length > 1 ? travelled : points;
   const [W, H] = [440, 110];
   const relief = profile(moving, W, H);
   const climb = moving.reduce((sum, p, i) => sum + Math.max(0, i ? p.ele - moving[i - 1]!.ele : 0), 0);
@@ -71,13 +70,14 @@ export default async function TrajectoryPage({ params }: PageProps<"/dashboard/t
         <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-3">
           {[["Day", dayIn(city, t.startedAt)], ["Distance", kilometres(t.metres)], ["Time with all stays", duration(t.seconds)], ["Points", points.length.toLocaleString("en-US")], ["Origin", t.source === "SIMULATED" ? "Simulated on real streets" : "Uploaded"]].map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
         </dl>
+        <p className="mt-5"><Link href={`/dashboard/reconstruction?t=${t.id}`} className="font-semibold underline underline-offset-4">Hide points of it in the lab</Link></p>
       </header>
       <div className="grid items-start gap-10 lg:grid-cols-2">
         <figure>
           <Corridor streets={t.streets} focus={moving.map(at)} places={t.places.filter((p) => p.category !== "HOME")} tracks={[{ label: t.label, runs }]} label={`Plan of the way of ${t.label}`} maxHeight={620} />
           <figcaption className="mt-3"><ModeLegend modes={modes} /></figcaption>
         </figure>
-        <SpaceTime cubes={[cube]} from={hour(first!, Math.floor)} to={hour(last!, Math.ceil)} start={hour(last!, Math.ceil)} />
+        <SpaceTime cubes={[cube]} from={from} to={to} start={to} />
       </div>
       <div className="grid items-start gap-x-10 gap-y-12 lg:grid-cols-2">
         <section aria-labelledby="day">

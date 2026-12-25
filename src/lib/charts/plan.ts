@@ -44,3 +44,23 @@ export function profile(points: readonly { lng: number; lat: number; ele: number
   const at = (i: number): [number, number] => [(along[i]! / total) * width, height - ((points[i]!.ele - low) / span) * height];
   return { at, low, high, total };
 }
+
+/** The parts of lines that pass near some points: within their box, widened by a fifth. */
+export function nearby(lines: readonly (readonly LngLat[])[], points: readonly LngLat[]): LngLat[][] {
+  const range = (k: 0 | 1) => {
+    const [low, high] = points.reduce(([a, b], p) => [Math.min(a, p[k]), Math.max(b, p[k])] as [number, number], [Infinity, -Infinity] as [number, number]);
+    const more = Math.max((high - low) * 0.2, 0.001);
+    return [low - more, high + more] as const;
+  };
+  const [[west, east], [south, north]] = [range(0), range(1)];
+  const out: LngLat[][] = [];
+  for (const line of lines) {
+    let run: LngLat[] = [];
+    for (const p of line) {
+      if (p[0] >= west && p[0] <= east && p[1] >= south && p[1] <= north) run.push(p);
+      else if (run.length) { out.push(run); run = []; }
+    }
+    if (run.length) out.push(run);
+  }
+  return out.filter((run) => run.length > 1);
+}

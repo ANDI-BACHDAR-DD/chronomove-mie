@@ -19,6 +19,13 @@ export type Summary = {
 
 export { BASELINES };
 export const ALPHA = 0.05;
+/**
+ * A method that leaves out hard points can have a small error because of that. Only methods that place at least 99% of the
+ * hidden points can be called the best.
+ */
+export const comparable = (metrics: Benchmark["metrics"]) => METHODS.filter((m) => metrics[m].coveragePct >= 99);
+/** Never 100% when a point is missing. */
+export const coverage = (pct: number) => (pct === 100 ? "100%" : `${(Math.floor(pct * 10) / 10).toFixed(1)}%`);
 
 /** One line for each city, pattern and rate, in that order. */
 export function summarize(runs: readonly Run[]): Summary[] {

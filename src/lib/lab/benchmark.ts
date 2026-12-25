@@ -21,6 +21,17 @@ export type Benchmark = {
   tests: Record<Baseline, Comparison>;
 };
 
+export type Setup = { rate: number; pattern: DropoutPattern; seed: string };
+export type Experiment = {
+  /** Which points of the track were left. */
+  visible: boolean[];
+  /** Where each method puts the hidden points, in order of time. Null where it has no answer. */
+  guesses: Record<Method, (LngLat | null)[]>;
+  result: Benchmark;
+};
+
+export const benchmark = (track: Track, network: Network, setup: Setup): Benchmark => experiment(track, network, setup).result;
+
 /**
  * Hides points of a track and lets every method bring them back.
  *
@@ -28,7 +39,7 @@ export type Benchmark = {
  * and testing them one by one would make almost any difference look significant. Gaps in which nobody moved are left out:
  * every method places a person at a desk to within centimetres, and hundreds of such gaps would decide the test.
  */
-export function benchmark(track: Track, network: Network, options: { rate: number; pattern: DropoutPattern; seed: string }): Benchmark {
+export function experiment(track: Track, network: Network, options: Setup): Experiment {
   const visible = dropout(track.length, options.rate, options.pattern, options.seed);
   const seen = track.filter((_, i) => visible[i]);
   const hidden = track.filter((_, i) => !visible[i]);
@@ -42,9 +53,11 @@ export function benchmark(track: Track, network: Network, options: { rate: numbe
 
   const errorsByGap = {} as Record<Method, (number | null)[]>;
   const metrics = {} as Record<Method, Metrics>;
+  const all = {} as Experiment["guesses"];
   const truth = track.map((p) => p.at);
   for (const method of METHODS) {
     const guesses = reconstruct(method, seen, hidden.map((p) => p.t), network);
+    all[method] = guesses;
     let next = 0;
     const rebuilt = track.flatMap((p, i) => {
       const at = visible[i] ? p.at : guesses[next++]!;
@@ -63,5 +76,8 @@ export function benchmark(track: Track, network: Network, options: { rate: numbe
     const test = wilcoxon(own, other);
     tests[baseline] = { gaps: test?.n ?? 0, p: test?.p ?? null, r: test?.r ?? 0, delta: pairs.length ? cliffsDelta(own, other) : 0, meanDifferenceM: pairs.length ? mean(own) - mean(other) : 0 };
   }
-  return { hidden: hidden.length, gaps, metrics, tests };
+  return { visible, guesses: all, result: { hidden: hidden.length, gaps, metrics, tests } };
 }
+
+/** Five significant digits are more than the data supports, and keep what is stored readable. */
+export const rounded = <T>(value: T): T => JSON.parse(JSON.stringify(value, (_, v: unknown) => (typeof v === "number" && !Number.isInteger(v) ? Number(v.toPrecision(5)) : v))) as T;

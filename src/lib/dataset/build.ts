@@ -1,6 +1,8 @@
 import type { LngLat } from "../geo/coords";
-import { benchmark, type Benchmark, type Track } from "../lab/benchmark";
+import { benchmark, rounded, type Benchmark, type Track } from "../lab/benchmark";
 import { DROPOUT_PATTERNS, type DropoutPattern } from "../lab/dropout";
+import { toGpx } from "../lab/export";
+import { seedOf } from "../lab/setup";
 import { MODES, type City, type Mode, type PointMode } from "./modes";
 import { PLANS } from "./plan";
 import { simulate, type Point } from "./simulate";
@@ -43,12 +45,15 @@ export function buildBenchmarks(trajectories: readonly PackedTrajectory[]): Stor
     const track = toTrack(unpack(trajectory));
     return DROPOUT_PATTERNS.flatMap((pattern) =>
       DROPOUT_RATES.map((rate) => {
-        const seed = `${trajectory.label}:${pattern}:${rate}`;
+        const seed = seedOf(trajectory.label, pattern, rate);
         return { label: trajectory.label, city: trajectory.city, rate, pattern, seed, ...rounded(benchmark(track, networks[trajectory.city], { rate, pattern, seed })) };
       }),
     );
   });
 }
 
-/** Four significant digits are more than the simulation supports, and keep the file readable. */
-const rounded = <T>(value: T): T => JSON.parse(JSON.stringify(value, (_, v: unknown) => (typeof v === "number" && !Number.isInteger(v) ? Number(v.toPrecision(5)) : v))) as T;
+/** One of the simulated days as a GPX file, for visitors who want to try the upload and have no track of their own at hand. */
+export function buildExample(trajectories: readonly PackedTrajectory[]): string {
+  const day = trajectories.find((t) => t.label === "ZRH-05")!;
+  return toGpx(unpack(day).map((p) => ({ t: Date.parse(p.timestamp) / 1000, at: [p.lng, p.lat] as LngLat, ele: p.ele })), `${day.title} (simulated)`);
+}

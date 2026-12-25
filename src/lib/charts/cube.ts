@@ -6,7 +6,7 @@ import { toPlane, type LngLat } from "../geo/coords";
  * A space-time cube, as Hägerstrand drew it: the ground is a map, and height is the time of day. Someone who stays draws a
  * vertical line, someone who travels a sloping one, and the flatter the line, the faster they are.
  */
-export type CubePath = { label: string; title: string; /** [metres east, metres north, seconds of the day, mode] */ points: [number, number, number, PointMode][] };
+export type CubePath = { label: string; title: string; /** [metres east, metres north, seconds since midnight of the first day, mode] */ points: [number, number, number, PointMode][] };
 export type Cube = { name: string; /** Half the width and depth of the ground, in metres. */ half: [number, number]; streets: [number, number][][]; paths: CubePath[] };
 
 type Track = { label: string; title: string; utcOffset: string; points: readonly Pick<Point, "lat" | "lng" | "timestamp" | "mode">[] };
@@ -29,11 +29,12 @@ export function buildCube(name: string, tracks: readonly Track[], streets: reado
     streets: streets.map((line) => line.filter((_, i) => i % 4 === 0 || i === line.length - 1).map(flat)),
     paths: tracks.map((t) => ({
       label: t.label, title: t.title,
+      // Counted on from the first point, so that a day that goes past midnight does not start again at zero.
       // The ends of every stay and of every change of mode have to be there. In between, a part of the points is enough.
       points: t.points.flatMap((p, i) => {
         const turn = i === 0 || i === t.points.length - 1 || p.mode !== t.points[i - 1]!.mode || p.mode !== t.points[i + 1]!.mode;
         if (!turn && (p.mode === "STAY" || i % every !== 0)) return [];
-        return [[...flat([p.lng, p.lat]), secondsOfDay(p.timestamp, t.utcOffset), p.mode] as [number, number, number, PointMode]];
+        return [[...flat([p.lng, p.lat]), secondsOfDay(t.points[0]!.timestamp, t.utcOffset) + (Date.parse(p.timestamp) - Date.parse(t.points[0]!.timestamp)) / 1000, p.mode] as [number, number, number, PointMode]];
       }),
     })),
   };
@@ -45,7 +46,18 @@ export function secondsOfDay(timestamp: string, utcOffset: string): number {
   return (((Date.parse(timestamp) / 1000 + offset) % 86400) + 86400) % 86400;
 }
 
-export const clock = (seconds: number) => `${String(Math.floor(seconds / 3600)).padStart(2, "0")}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}`;
+/** Past midnight, how many days later: "01:30 +1". */
+export const clock = (seconds: number) => {
+  const [hours, minutes, days] = [Math.floor(seconds / 3600) % 24, Math.floor((seconds % 3600) / 60), Math.floor(seconds / 86_400)];
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}${days ? ` +${days}` : ""}`;
+};
+
+/** Up to six round times between two others, for the axis. */
+export function hourMarks(from: number, to: number): number[] {
+  const step = [0.25, 0.5, 1, 2, 3, 6, 12, 24].map((h) => h * 3600).find((s) => Math.floor(to / s) - Math.ceil(from / s) < 6) ?? 172_800;
+  const first = Math.ceil(from / step) * step;
+  return Array.from({ length: Math.floor((to - first) / step) + 1 }, (_, i) => first + i * step);
+}
 
 export type View = { turn: number; from: number; to: number; size: [width: number, height: number] };
 

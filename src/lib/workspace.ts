@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { cache } from "react";
 import type { PlanPlace, PlanZone } from "@/components/charts/corridor";
 import type { City, Mode, PlaceCategory } from "./dataset/modes";
@@ -61,3 +61,26 @@ export const viewTrajectory = cache((user: User, id: string) =>
       .where(and(eq(benchmarkRuns.trajectoryId, id), eq(benchmarkRuns.isSample, true))).orderBy(sql`${benchmarkRuns.dropoutPattern} desc`, asc(benchmarkRuns.dropoutRate));
     return { ...found, stays: stays.map((s) => ({ from: s.from_seq, to: s.to_seq, place: s.place, category: s.category })), streets: await streetsOf(tx, found.areaId, 4), places: (await placesOf(tx, found.areaId)).places, runs };
   }));
+
+export type TrackChoice = { id: string; label: string; title: string; city: City; simulated: boolean };
+/** Every trajectory the lab can open: the ten samples, then the person's own. */
+export const labChoices = cache((user: User): Promise<TrackChoice[]> =>
+  asUser(user, async (tx) => (await tx.select({ id: trajectories.id, label: trajectories.agentLabel, title: trajectories.title, city: studyAreas.cityCode, simulated: trajectories.isSample })
+    .from(trajectories).innerJoin(studyAreas, eq(studyAreas.id, trajectories.studyAreaId)).orderBy(desc(trajectories.isSample), desc(studyAreas.cityCode), asc(trajectories.agentLabel)))));
+
+/** The points of one trajectory, and the experiments this person saved with it. */
+export const viewLab = cache((user: User, id: string) =>
+  asUser(user, async (tx) => {
+    const [found] = await tx.select({ id: trajectories.id, label: trajectories.agentLabel, title: trajectories.title, city: studyAreas.cityCode, simulated: trajectories.isSample, points: trajectories.pointsJson })
+      .from(trajectories).innerJoin(studyAreas, eq(studyAreas.id, trajectories.studyAreaId)).where(eq(trajectories.id, id));
+    if (!found) return null;
+    const saved = await tx.select({ id: benchmarkRuns.id, rate: benchmarkRuns.dropoutRate, pattern: benchmarkRuns.dropoutPattern, seed: benchmarkRuns.seed, metrics: benchmarkRuns.metricsByMethod, createdAt: benchmarkRuns.createdAt })
+      .from(benchmarkRuns).where(and(eq(benchmarkRuns.trajectoryId, id), eq(benchmarkRuns.isSample, false))).orderBy(desc(benchmarkRuns.createdAt)).limit(50);
+    return { ...found, saved };
+  }));
+
+export type OwnTrack = Omit<TrajectoryLine, "line" | "simulated"> & { city: City; saved: number };
+export const ownTracks = cache((user: User) =>
+  asUser(user, async (tx): Promise<OwnTrack[]> => (await tx.select({ id: trajectories.id, label: trajectories.agentLabel, title: trajectories.title, mode: trajectories.primaryMode, points: trajectories.pointCount, metres: trajectories.totalDistanceM, seconds: trajectories.durationSeconds, startedAt: trajectories.startedAt, city: studyAreas.cityCode,
+    saved: sql<number>`(select count(*)::int from chronomove.benchmark_runs r where r.trajectory_id = "chronomove"."trajectories"."id")` })
+    .from(trajectories).innerJoin(studyAreas, eq(studyAreas.id, trajectories.studyAreaId)).where(eq(trajectories.source, "UPLOADED")).orderBy(desc(trajectories.createdAt)))));

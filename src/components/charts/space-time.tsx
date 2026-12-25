@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { clock, projector, runsUntil, whereAt, type Cube } from "@/lib/charts/cube";
+import { clock, hourMarks, projector, runsUntil, whereAt, type Cube } from "@/lib/charts/cube";
 import { MODE_NAME } from "@/lib/dataset/modes";
 import { cn } from "@/lib/utils";
 import { MODE_STYLE, strokeOf } from "../mode";
@@ -21,7 +21,7 @@ export function SpaceTime({ cubes, from = 5 * 3600, to = 20 * 3600, start = 18 *
       <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
         <label htmlFor={`${id}-time`} className="flex min-w-64 flex-1 items-center gap-3">
           <span className="w-24 shrink-0">Time <b className="num text-base">{clock(time)}</b></span>
-          <input id={`${id}-time`} type="range" min={from} max={to} step={300} value={time} onChange={(e) => setTime(Number(e.target.value))} aria-valuetext={clock(time)} className="slider flex-1" />
+          <input id={`${id}-time`} type="range" min={from} max={to} step={to - from > 7200 ? 300 : 60} value={time} onChange={(e) => setTime(Number(e.target.value))} aria-valuetext={clock(time)} className="slider flex-1" />
         </label>
         <label htmlFor={`${id}-turn`} className="flex min-w-52 flex-1 items-center gap-3 sm:max-w-72">
           Turn
@@ -40,7 +40,7 @@ function Drawing({ cube, time, turn, from, to }: { cube: Cube; time: number; tur
     const plane = (t: number) => corners.map(([x, y]) => project(x, y, t).map((v) => v.toFixed(1)).join()).join(" ");
     // The hours stand at the corner that is furthest to the left.
     const axis = [...corners].sort((a, b) => project(a[0], a[1], from)[0] - project(b[0], b[1], from)[0])[0]!;
-    return { project, floor: plane, axis, ticks: [6, 9, 12, 15, 18].map((h) => h * 3600).filter((t) => t >= from && t <= to) };
+    return { project, floor: plane, axis, ticks: hourMarks(from, to) };
   }, [cube, turn, from, to]);
   const line = (points: readonly (readonly [number, number, number])[]) => `M${points.map((p) => project(...p).map((v) => v.toFixed(1)).join(" ")).join("L")}`;
   const people = cube.paths.map((path) => ({ path, here: whereAt(path, time) }));

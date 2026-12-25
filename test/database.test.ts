@@ -5,11 +5,16 @@ import { CITIES } from "@/lib/dataset/modes";
 import { asServer, asUser, type Actor } from "@/lib/db/client";
 import { benchmarkRuns, networkLines, spatialPois, studyAreas, trajectories } from "@/lib/db/schema";
 import { areaId, seedDemo, trajectoryId } from "@/lib/demo/seed";
+import { deleteTrack, saveTrack } from "@/lib/import/save";
+import { deleteExperiment, saveExperiment } from "@/lib/lab/save";
+import { labChoices, ownTracks, sampleRuns, viewLab, viewTrajectory } from "@/lib/workspace";
 import { admin, CHECK, DENIED, failsWith, signUp } from "./support/fixtures";
 
 let demo: string;
 let anna: string;
 let budi: string;
+/** The parts of a signed-in person that the queries do not look at. */
+const person = { email: "", name: "", isDemo: false, session: null };
 const visit = (session: string): Actor => ({ id: demo, session });
 
 const track = (change: (points: Record<string, unknown>[]) => void = () => {}) => {
@@ -165,5 +170,54 @@ describe("places", () => {
     expect(stays.map((s) => s.place)).toEqual(["Home of ZRH-01 (simulated)", "Triemliplatz tram stop", "ETH Zentrum, main building", expect.stringContaining("Zurich main station"), "Home of ZRH-01 (simulated)"]);
     const hidden = await upload(anna);
     expect(await asUser(budi, (tx) => tx.execute(sql`select * from chronomove.marked_stays(${hidden})`))).toHaveLength(0);
+  });
+});
+
+describe("the workbench", () => {
+  const walk = (n = 60, start = 47.378) => Array.from({ length: n }, (_, i): [number, number, number, number] => [1_780_000_000 + i * 10, 8.54 + i * 0.0002, start, 410]);
+  const setup = { trajectory: trajectoryId("ZRH-05"), rate: 80, pattern: "RANDOM" as const, draw: 1 };
+
+  it("saves an experiment with the results of the server, once for each setup", async () => {
+    const { id, isNew } = await saveExperiment(anna, setup);
+    expect(isNew).toBe(true);
+    expect(await saveExperiment(anna, setup)).toEqual({ id, isNew: false });
+    const [same] = await admin`select a.metrics_by_method = b.metrics_by_method and a.statistical_tests = b.statistical_tests and a.hidden_points = b.hidden_points and a.gaps = b.gaps and a.seed = b.seed as same
+      from chronomove.benchmark_runs a, chronomove.benchmark_runs b where a.id = ${id} and b.is_sample and b.trajectory_id = a.trajectory_id and b.dropout_rate = 0.8 and b.dropout_pattern = 'RANDOM'`;
+    expect(same!.same).toBe(true);
+    // Budi has none of it, and cannot delete it. The averages of the site stay those of the samples.
+    expect(await deleteExperiment(budi, id)).toBe(false);
+    expect((await viewLab({ ...person, id: budi }, setup.trajectory))!.saved).toEqual([]);
+    expect((await viewLab({ ...person, id: anna }, setup.trajectory))!.saved.map((s) => s.id)).toEqual([id]);
+    expect(await sampleRuns({ ...person, id: anna })).toHaveLength(60);
+    expect(await deleteExperiment(anna, id)).toBe(true);
+  });
+
+  it("refuses setups that the page cannot make, and tracks of others", async () => {
+    await expect(saveExperiment(anna, { ...setup, rate: 10 })).rejects.toThrow();
+    await expect(saveExperiment(anna, { ...setup, draw: 0 })).rejects.toThrow();
+    const mine = await saveTrack(anna, { title: "Limmat walk", mode: "WALK", fixes: walk() });
+    await expect(saveExperiment(budi, { ...setup, trajectory: mine })).rejects.toMatchObject({ status: 404 });
+    expect((await saveExperiment(anna, { ...setup, trajectory: mine })).isNew).toBe(true);
+    expect((await ownTracks({ ...person, id: anna })).find((t) => t.id === mine)).toMatchObject({ label: "GPS-01", city: "ZRH", points: 60, saved: 1 });
+    expect(await deleteTrack(budi, mine)).toBe(false);
+    expect(await deleteTrack(anna, mine)).toBe(true);
+    expect(await admin`select 1 from chronomove.benchmark_runs where trajectory_id = ${mine}`).toHaveLength(0);
+  });
+
+  it("puts a track into its city, and keeps demo visitors apart", async () => {
+    const id = await saveTrack(visit("w1"), { title: "Kaliurang", mode: "MOTORCYCLE", fixes: walk(60, -7.7).map(([t, lng, lat, ele]) => [t, lng + 101.83, lat, ele]) });
+    const own = async (session: string) => (await labChoices({ ...person, id: demo, isDemo: true, session })).filter((c) => !c.simulated);
+    expect(await own("w1")).toEqual([{ id, label: "GPS-01", title: "Kaliurang", city: "JOG", simulated: false }]);
+    expect(await own("w2")).toEqual([]);
+    expect(await viewTrajectory({ ...person, id: demo, isDemo: true, session: "w2" }, id)).toBeNull();
+    expect((await viewTrajectory({ ...person, id: demo, isDemo: true, session: "w1" }, id))!.runs).toEqual([]);
+  });
+
+  it("explains what is wrong with a track, and stops at ten", async () => {
+    await expect(saveTrack(budi, { title: "Berlin", mode: "WALK", fixes: walk(60, 52.5) })).rejects.toMatchObject({ status: 422, message: expect.stringContaining("too far away") });
+    await expect(saveTrack(budi, { title: "Back in time", mode: "WALK", fixes: walk().reverse() })).rejects.toThrow();
+    for (let i = 0; i < 10; i++) await saveTrack(budi, { title: `Walk ${i}`, mode: "WALK", fixes: walk() });
+    await expect(saveTrack(budi, { title: "One more", mode: "WALK", fixes: walk() })).rejects.toMatchObject({ status: 409 });
+    expect((await ownTracks({ ...person, id: budi })).map((t) => t.label).sort()).toEqual(Array.from({ length: 10 }, (_, i) => `GPS-${String(i + 1).padStart(2, "0")}`));
   });
 });

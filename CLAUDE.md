@@ -123,7 +123,7 @@ Module E: 3D Hägerstrand Space-Time Cube & Causal "What-If" Urban Simulator
 - `is_sample` rows are readable for everyone who is signed in, and written only by `seedDemo()`. Demo visitors share one account: what they make carries `session_key`.
 - As a signed-in member, insert with raw SQL and named columns: Drizzle's `insert().values()` lists every column, and members have rights to only some.
 - Geometry never travels through Drizzle. Writing: `src/lib/db/geo.ts`. Reading: `st_asgeojson` in `src/lib/workspace.ts`.
-- `src/lib/lab` and `src/lib/geo` know no database and no React, so they run in the browser, the tests and the script. The lab of phase 2 has to call `benchmark()` and `reconstruct()` from there.
+- `src/lib/lab` (except `save.ts`) and `src/lib/geo` know no database and no React, so they run in the browser, the tests and the script.
 - Longitude comes first everywhere (`LngLat`), as in GeoJSON and PostGIS.
 - Tests compare one value per gap, only of points on the move. Direction comes from `r` (ranks), not from the mean difference: the two can disagree.
 - `ACGI` is the method of the ICITEE 2026 paper and stays exactly that: straight line up to the median gap, nearest point beyond it. Improvements go into `ACGI2`.
@@ -134,3 +134,11 @@ Module E: 3D Hägerstrand Space-Time Cube & Causal "What-If" Urban Simulator
 - `test/fixtures/reference.json` comes from SciPy through `scripts/reference.py`.
 - Colours belong to ways of travelling (`src/components/mode.tsx`), each with a stroke of its own. Yellow is only for the chosen moment and for points that were seen.
 - The length of a trajectory that a page shows is `total_distance_m`, measured by PostGIS on the ellipsoid. `haversine()` works on a sphere and differs by up to 0.5%: use it for errors and shares of a way, not for a length next to the other one.
+- Lab (phase 2): `labView()` in `src/lib/lab/view.ts` is what the page, the worker and the server call. It is built on `experiment()`, and `benchmark()` is its result. Draw 1 has the seed of the samples (`seedOf`), so the lab repeats the table digit for digit. Do not change the seed format.
+- A saved experiment is calculated by `saveExperiment()` on the server. Never accept a number from the browser.
+- `src/lib/import/track.ts` reads files in the browser, and `src/lib/import/save.ts` checks everything again on the server. The file itself is never sent. An `ImportError` has a message for the person.
+- `findStays()` in `src/lib/semantics/stays.ts` is the detector for phase 3 as well.
+- Colours of methods are in `src/components/lab/method-style.tsx`, only for the lab, each with a dash of its own. They were checked in all pairs for colour-blind readers.
+- "Best" is said only of methods that placed at least 99% of the points: `comparable()`.
+- MapLibre loads its worker by address: `scripts/copy-map-worker.mjs` copies it to `public/maplibre` before dev and build. Import map code only through `dynamic(..., { ssr: false })`, and add sources on `style.load`, which also fires without tiles.
+- `public/examples/zurich-simulated.gpx` is written by `npm run dataset`.
