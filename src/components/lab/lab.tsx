@@ -22,7 +22,7 @@ import { METHOD_NAME, PATTERN_NAME } from "@/lib/lab/summary";
 import type { TrackChoice } from "@/lib/workspace";
 import { cn, plural } from "@/lib/utils";
 import { ExportButtons } from "./export-buttons";
-import { methodLines } from "./map-lines";
+import { boxOfGap, methodLines } from "./map-lines";
 import { METHOD_STYLE, MethodMark } from "./method-style";
 import { Scorecard } from "./scorecard";
 import { useLab, type Shown } from "./use-lab";
@@ -104,7 +104,7 @@ export function Lab({ choices, chosen, seedKey, start, saved, points, streets }:
 
         <div className="min-w-0">
           <div aria-busy={busy || leaving} className="relative isolate h-[26rem] overflow-hidden rounded bg-ground lg:h-[34rem]">
-            {drawable ? <LabMap track={track} view={view} shown={lines} gap={index} onGap={(i) => shown && setGap({ of: shown, index: i })} /> : <Drawing track={track} view={view} lines={lines} streets={streets} />}
+            {drawable ? <LabMap track={track} view={view} shown={lines} gap={index} onGap={(i) => shown && setGap({ of: shown, index: i })} /> : <Drawing track={track} view={view} lines={lines} gap={index} streets={streets} />}
             {(busy || leaving) && <p role="status" className="absolute top-3 left-3 flex items-center gap-2 rounded bg-paper px-3 py-1.5 text-sm shadow-sm"><LoaderCircle className="size-4 animate-spin" aria-hidden />Calculating</p>}
           </div>
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2.5">
@@ -137,19 +137,25 @@ export function Lab({ choices, chosen, seedKey, start, saved, points, streets }:
 }
 
 /** Without WebGL there is no map, but the lines can still be drawn. */
-function Drawing({ track, view, lines, streets }: { track: Track; view: Shown["view"] | null; lines: readonly Method[]; streets: LngLat[][] }) {
+function Drawing({ track, view, lines, gap, streets }: { track: Track; view: Shown["view"] | null; lines: readonly Method[]; gap: number | null; streets: LngLat[][] }) {
+  const all = track.map((p) => p.at);
+  const chosen = view && gap !== null ? view.gaps[gap]! : null;
+  const box = chosen ? boxOfGap(track, view!, gap!, lines) : null;
+  const focus: LngLat[] = box ? [[box[0], box[1]], [box[2], box[3]]] : all;
   return (
-    <div className="size-full overflow-auto">
-      <Corridor streets={streets} focus={track.map((p) => p.at)} label="Plan of the track and the reconstructions" width={760} maxHeight={540}>
+    <div className="flex size-full items-center overflow-hidden">
+      <Corridor streets={streets} focus={focus} label={chosen ? "Plan of the chosen gap and the reconstructions" : "Plan of the track and the reconstructions"} width={760} maxHeight={640}>
         {(f) => (
           <>
-            <path d={pathOf(f, track.map((p) => p.at))} fill="none" stroke="var(--color-ink)" strokeOpacity="0.24" strokeWidth="7" strokeLinejoin="round" />
-            {view && METHODS.toReversed().filter((m) => lines.includes(m)).map((m) => {
+            <path d={pathOf(f, all)} fill="none" stroke="var(--color-ink)" strokeOpacity="0.24" strokeWidth="7" strokeLinejoin="round" />
+            {chosen && <path d={pathOf(f, all.slice(Math.max(0, chosen.from - 1), chosen.to + 2))} fill="none" stroke="var(--color-now)" strokeWidth="11" strokeLinejoin="round" strokeLinecap="round" />}
+            {view && (["ACGI2", "NEAREST", "ACGI", "LINEAR", "MAP_MATCH"] as const).filter((m) => lines.includes(m)).map((m) => {
               const { color, dash, width } = METHOD_STYLE[m];
-              const d = methodLines(track, view, m).features.map((l) => (l.geometry.type === "LineString" ? pathOf(f, l.geometry.coordinates as unknown as LngLat[]) : "")).join("");
+              const own = methodLines(track, view, m).features.filter((l) => gap === null || l.properties?.gap === gap);
+              const d = own.map((l) => (l.geometry.type === "LineString" ? pathOf(f, l.geometry.coordinates as unknown as LngLat[]) : "")).join("");
               return <path key={m} d={d} fill="none" stroke={color} strokeWidth={width * 0.8} strokeDasharray={dash?.map((v) => v * width * 0.8).join(" ")} />;
             })}
-            {view && track.map((p, i) => { if (!view.visible[i]) return null; const [x, y] = f.at(p.at); return <circle key={i} cx={x} cy={y} r="2.6" fill="var(--color-now)" stroke="var(--color-ink)" strokeWidth="0.8" />; })}
+            {view && track.map((p, i) => { if (!view.visible[i]) return null; const [x, y] = f.at(p.at); return <circle key={i} cx={x} cy={y} r={chosen ? 5 : 2.6} fill="var(--color-now)" stroke="var(--color-ink)" strokeWidth={chosen ? 1.3 : 0.8} />; })}
           </>
         )}
       </Corridor>
@@ -194,7 +200,7 @@ function Gaps({ track, view, city, index, onGap }: { track: Track; view: Shown["
             ))}
           </dl>
         </div>
-      ) : <p className="mt-3 max-w-[70ch] text-muted">Click a stretch on the map, or step through the gaps, to see how far off each method is there. Gaps in which nobody moved are left out.</p>}
+      ) : <p className="mt-3 max-w-[70ch] text-muted">Step through the gaps, or click a stretch on the map, to see how far off each method is there. Gaps in which nobody moved are left out.</p>}
     </section>
   );
 }
