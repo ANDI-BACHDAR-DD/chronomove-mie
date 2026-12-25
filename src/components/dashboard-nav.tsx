@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-const LINKS = [["Overview", "/dashboard"], ["Zurich", "/dashboard/cities/zurich"], ["Yogyakarta", "/dashboard/cities/yogyakarta"], ["Reconstruction lab", "/dashboard/reconstruction"], ["Benchmark", "/dashboard/benchmark"], ["Activities", "/dashboard/semantics"], ["Privacy", "/dashboard/privacy"], ["Your tracks", "/dashboard/tracks"]] as const;
+const LINKS = [["Overview", "/dashboard"], ["Cube", "/dashboard/spacetime"], ["Zurich", "/dashboard/cities/zurich"], ["Yogyakarta", "/dashboard/cities/yogyakarta"], ["Lab", "/dashboard/reconstruction"], ["Benchmark", "/dashboard/benchmark"], ["Activities", "/dashboard/semantics"], ["Privacy", "/dashboard/privacy"], ["What if", "/dashboard/simulation"], ["Brief", "/dashboard/research-brief"], ["Your tracks", "/dashboard/tracks"]] as const;
 
 export function DashboardNav() {
   const path = usePathname();

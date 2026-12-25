@@ -89,9 +89,10 @@ export function whereAt(path: CubePath, t: number): [number, number, PointMode] 
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, b[3]];
 }
 
-/** The path up to a time, cut into runs of one mode. Each run begins where the one before ended. */
-export function runsUntil(path: CubePath, t: number): { mode: PointMode; points: [number, number, number][] }[] {
-  const runs: { mode: PointMode; points: [number, number, number][] }[] = [];
+type Run = { mode: PointMode; points: [number, number, number][] };
+/** The path between two times, cut into runs of one mode. Each run begins where the one before ended. */
+export function runsBetween(path: CubePath, from: number, to: number): Run[] {
+  const runs: Run[] = [];
   let before: [number, number, number] | undefined;
   const add = (mode: PointMode, at: [number, number, number]) => {
     const run = runs.at(-1);
@@ -99,11 +100,14 @@ export function runsUntil(path: CubePath, t: number): { mode: PointMode; points:
     else runs.push({ mode, points: before ? [before, at] : [at] });
     before = at;
   };
+  const start = whereAt(path, from);
+  if (start) add(start[2], [start[0], start[1], from]);
   for (const [x, y, s, mode] of path.points) {
-    if (s > t) break;
-    add(mode, [x, y, s]);
+    if (s > to) break;
+    if (s > from || (s === from && !start)) add(mode, [x, y, s]);
   }
-  const here = whereAt(path, t);
-  if (here) add(here[2], [here[0], here[1], t]);
+  const here = whereAt(path, to);
+  if (here) add(here[2], [here[0], here[1], to]);
   return runs.filter((r) => r.points.length > 1);
 }
+export const runsUntil = (path: CubePath, t: number) => runsBetween(path, -Infinity, t);

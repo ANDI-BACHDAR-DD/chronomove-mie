@@ -16,7 +16,7 @@ export function SpaceTime({ cubes, from = 5 * 3600, to = 20 * 3600, start = 18 *
   return (
     <div className={className}>
       <div className={cn("grid gap-x-8 gap-y-6", cubes.length > 1 && "sm:grid-cols-2")}>
-        {cubes.map((cube) => <Drawing key={cube.name} cube={cube} {...{ time, turn, from, to }} />)}
+        {cubes.map((cube) => <CubeDrawing key={cube.name} cube={cube} {...{ time, turn, from, to }} />)}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
         <label htmlFor={`${id}-time`} className="flex min-w-64 flex-1 items-center gap-3">
@@ -32,7 +32,7 @@ export function SpaceTime({ cubes, from = 5 * 3600, to = 20 * 3600, start = 18 *
   );
 }
 
-function Drawing({ cube, time, turn, from, to }: { cube: Cube; time: number; turn: number; from: number; to: number }) {
+export function CubeDrawing({ cube, time, turn, from, to }: { cube: Cube; time: number; turn: number; from: number; to: number }) {
   const { project, floor, ticks, axis } = useMemo(() => {
     const project = projector(cube, { turn, from, to, size: SIZE });
     const [w, d] = cube.half;
@@ -61,10 +61,10 @@ function Drawing({ cube, time, turn, from, to }: { cube: Cube; time: number; tur
         <path d={line([[axis[0], axis[1], from], [axis[0], axis[1], to]])} stroke="var(--color-muted)" />
         {cube.paths.map((path) => runsUntil(path, time).map((run, i) => <path key={`${path.label}-${i}`} d={line(run.points)} {...strokeOf(run.mode)} />))}
         <polygon points={floor(time)} fill="var(--color-now)" fillOpacity="0.22" stroke="#b98f00" strokeWidth="1.200" />
-        {spread.map(({ label, at: [x, y], color, side }) => (
+        {spread.map(({ label, at: [x, y], color, side, lift }) => (
           <g key={label}>
             <circle cx={x} cy={y} r="5.500" fill={color} stroke="#fff" strokeWidth="2" />
-            <text x={x + side * 10} y={y + 5} textAnchor={side > 0 ? "start" : "end"} fontSize="14" fontWeight="600" fill="var(--color-ink)" stroke="#fff" strokeWidth="3.500" paintOrder="stroke">{label}</text>
+            <text x={x + side * 10} y={y + 5 - lift} textAnchor={side > 0 ? "start" : "end"} fontSize="14" fontWeight="600" fill="var(--color-ink)" stroke="#fff" strokeWidth="3.500" paintOrder="stroke">{label}</text>
           </g>
         ))}
       </svg>
@@ -72,13 +72,15 @@ function Drawing({ cube, time, turn, from, to }: { cube: Cube; time: number; tur
   );
 }
 
-/** Two labels at the same height go to opposite sides, and lines closer than a line of text move apart. */
+/** Labels that would lie on each other go to opposite sides first, and then above one another. */
 function labelled(items: { label: string; at: [number, number]; color: string }[]) {
-  const placed: { label: string; at: [number, number]; color: string; side: 1 | -1 }[] = [];
+  const placed: { label: string; at: [number, number]; color: string; side: 1 | -1; lift: number }[] = [];
   for (const item of [...items].sort((a, b) => a.at[1] - b.at[1])) {
-    const clash = (side: 1 | -1) => placed.some((p) => p.side === side && Math.abs(p.at[1] - item.at[1]) < 15 && Math.abs(p.at[0] - item.at[0]) < 70);
-    const side = item.at[0] > SIZE[0] - 70 || (clash(1) && !clash(-1) && item.at[0] > 70) ? -1 : 1;
-    placed.push({ ...item, side });
+    const [x, y] = item.at;
+    const free = (side: 1 | -1, lift: number) => (side > 0 ? x <= SIZE[0] - 70 : x >= 70) && !placed.some((p) => p.side === side && Math.abs(p.at[1] - p.lift - y + lift) < 15 && Math.abs(p.at[0] - x) < 70);
+    let lift = 0;
+    while (!free(1, lift) && !free(-1, lift) && lift < 160) lift += 16;
+    placed.push({ ...item, side: free(1, lift) ? 1 : -1, lift });
   }
   return placed;
 }

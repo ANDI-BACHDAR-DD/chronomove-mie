@@ -88,3 +88,11 @@ export const ownTracks = cache((user: User) =>
 export const savedPrivacy = cache((user: User, city: City) =>
   asUser(user, (tx) => tx.select({ id: privacyExperiments.id, epsilon: privacyExperiments.epsilon, adaptive: privacyExperiments.adaptiveMode, reporting: privacyExperiments.reporting, risk: privacyExperiments.reidentificationRiskPct, utility: privacyExperiments.utilityRetentionPct, createdAt: privacyExperiments.createdAt })
     .from(privacyExperiments).innerJoin(studyAreas, eq(studyAreas.id, privacyExperiments.studyAreaId)).where(eq(studyAreas.cityCode, city)).orderBy(desc(privacyExperiments.createdAt)).limit(50)));
+
+/** The whole days of a city: its samples, and the last few tracks this person added. */
+export const viewDays = cache((user: User, city: City) =>
+  asUser(user, async (tx) => {
+    const days = (sample: boolean) => tx.select({ id: trajectories.id, label: trajectories.agentLabel, title: trajectories.title, simulated: trajectories.isSample, points: trajectories.pointsJson })
+      .from(trajectories).innerJoin(studyAreas, eq(studyAreas.id, trajectories.studyAreaId)).where(and(eq(studyAreas.cityCode, city), eq(trajectories.isSample, sample)));
+    return [...(await days(true).orderBy(asc(trajectories.agentLabel))), ...(await days(false).orderBy(desc(trajectories.createdAt)).limit(5))];
+  }));

@@ -1,19 +1,19 @@
 # ChronoMove
 
-A workbench for movement data, in Zurich and in Yogyakarta. It hides most of a GPS track and brings it back with five methods. It reads from positions alone what someone did all day. And it measures how much noise it takes to hide a home.
+A workbench for movement data, in Zurich and in Yogyakarta. It hides most of a GPS track and brings it back with five methods. It reads from positions alone what someone did all day. It measures how much noise it takes to hide a home. And it asks what cheaper trams, a cycle lane or a car-free campus would do to traffic and CO2.
 
 **Live:** https://chronomove-mie.vercel.app
 
 **Try this:**
 - On the front page, move the yellow time slider. Ten people travel through two cities on the same day. Whoever stays draws a vertical line.
 - Press "Open the live demo", no sign-up needed. Open "Zurich", then "ZRH-01": a commuter's day with its stays, its tram ride by the real timetable, and what is left of it when 95% of the points are gone.
-- Open the "Reconstruction lab" and drag the slider to 95%. Switch to blackouts, then press "The longest one" to see where each method went wrong.
+- Open "Cube": the same days in 3D over a street map. Press play, or click on a line under "Together in time and space" to see who met where.
+- Open the "Lab" and drag the slider to 95%. Switch to blackouts, then press "The longest one" to see where each method went wrong.
 - Under "Your tracks", drop a GPX file from Zurich or Yogyakarta, or use the example.
 - Under "Activities", see a day read from nothing but positions and times, with what the simulation really did below it. Then let Gemini tell the way by its landmarks.
 - Under "Privacy", move the slider until the attacker no longer finds the home. Then switch to "Once per place".
-- Under "Benchmark", read the results and the list of what limits them.
-
-These are phases 1 to 3 of 4: the data, the methods, a lab for experiments of your own, activities and landmarks, and location privacy. Next comes a simulator of transport policy.
+- Under "What if", close a campus to cars, change the fare and the departures, and compare the two cities. Every scenario has an address you can share.
+- Under "Benchmark", read the results and the list of what limits them. "Brief" puts all five questions on one page.
 
 An independent project. It is not affiliated with or endorsed by ETH Zurich or Universitas Gadjah Mada.
 
@@ -58,6 +58,17 @@ Against map matching it is a draw here. The map has every street the travellers 
 
 Noise that is new each time cancels out while someone sits at home. The mechanism does what it promises, but it promises it for one report, and a phone sends a thousand a day.
 
+**What a measure would change.** 30% off the fare, 20% more departures, a cycle lane and a car-free campus, applied to 10,000 trips a day. The effects are borrowed from published studies. This is no forecast. Change in the CO2 of these trips, with the middle 90% of 2,000 draws:
+
+| In the long run | Zurich | Yogyakarta |
+|---|---|---|
+| Cheaper, more frequent public transport | −11% (−14 to −9.0) | −0.1% (−0.1 to 0.0) |
+| Protected cycle lane | −1.7% (−3.1 to −0.7) | 0.0% (−0.1 to 0.0) |
+| Car-free campus | −11% (−15 to −7.6) | −5.7% (−8.0 to −3.9) |
+| All three | −24% (−29 to −20) | −6.8% (−9.3 to −4.6) |
+
+In Yogyakarta 0.7% of the people counted at four crossings used public transport. More of almost nothing stays small, and in the first year the extra buses make slightly more CO2 than their new riders save. The car-free campus works there only with about 6.5 times the buses of today.
+
 ## How it fits together
 
 ```mermaid
@@ -86,6 +97,12 @@ flowchart LR
   A --> K[Ways and landmarks<br/>as facts]
   K -->|names, sides, distances| GE[Gemini] -->|each sentence checked| K
   P --> X[Privacy sandbox:<br/>noise, attacker, usefulness]
+  P --> C[Space-time cube:<br/>deck.gl over MapLibre]
+  A -->|stays and trips| C
+  PS[Published elasticities,<br/>mode shares, CO2 factors] --> Y[What if:<br/>2,000 draws in the browser]
+  M --> B[Research brief]
+  X --> B
+  Y --> B
 ```
 
 **Nothing is typed in.** The results are calculated by `npm run dataset` from the same code the site uses. A test runs it again and fails when the files in the repository are not what it makes.
@@ -165,6 +182,50 @@ where $W_{-1}$ is the lower branch of the Lambert W function. Then, for any two 
 
 **The attacker** takes the reports of the first and last ten minutes of a day and looks at their geometric median. A home counts as found within 100 m. **Usefulness** is the mean of two shares: trips whose two ends still belong to the right known places, and travelling points that stay in the right square of 500 m. Both are choices of this project. A smarter attacker would find more, and another purpose would lose more or less.
 
+## The space-time cube
+
+The ground is the street map and height is the time of day, as Hägerstrand drew it in 1970. deck.gl draws the lines above MapLibre. The yellow plane cuts the day at one minute, and the lines can show the day so far, the last hour or all of it.
+
+- **Together.** For every minute, everyone within 100, 250 or 500 m of somebody else belongs to one group, also through a third person. A meeting lasts as long as the group stays the same, and at least five minutes. All days are laid on top of each other by the time of day. In Zurich, two commuters share a campus for most of the day and a visitor joins them for half an hour.
+- **Trips.** What lies between two stays of ten minutes or more, with the places and modes found under Activities. Trips between the same places by the same mode become one arc.
+- **Without WebGL** the page shows a flat drawing of the same cube.
+
+## What if
+
+The simulator starts from what is observed, the shares of the modes today, and calculates only the change. Nothing in it was estimated here.
+
+**Riders and cyclists.** With fare $f$, vehicle kilometres $q$ and their elasticities $e_f$ and $e_q$, a measure multiplies the odds of public transport, not its share:
+
+$$k = \left(\frac{f_1}{f_0}\right)^{e_f}\left(\frac{q_1}{q_0}\right)^{e_q}, \qquad s' = \frac{k\,s}{1 - s + k\,s}$$
+
+While few people ride, this is the published elasticity. Where a third of all trips are by tram, as in Zurich, it grows more slowly, and it can never pass 100%. A cycle lane does the same to the bicycle with $k$ = 1.11 to 1.48.
+
+**Where they come from** is a survey's answer at one end and the city's own mode shares at the other. Some trips are new. A car-free zone takes away 10 to 20% of the motor trips, and these go to other modes, disappear, or drive somewhere else.
+
+**CO2.** For $N$ trips a day of $d$ km, with $g_m$ grams for one person over one kilometre:
+
+$$E = N d \left(\sum_{m \ne PT} s_m\, g_m + s^0_{PT}\, g_{PT}\, V\right), \qquad V = \max\!\left(\frac{q_1}{q_0},\ \frac{s_{PT}}{s^0_{PT}} \cdot \frac{\ell_0}{0.7}\right)$$
+
+A bus makes its CO2 whether someone gets on or not. So public transport counts by its vehicles $V$ and not by its riders, and more vehicles are needed once 70% of the places are taken on average. $\ell_0$ is the share taken today. Trips that drive somewhere else are added.
+
+**Doubt.** Nine numbers are not known exactly. Each of 2,000 draws picks a value for all of them, evenly between low and high. The page shows the mean, the middle 90%, and which of the nine moves the answer most.
+
+**Which measure did it.** Measures overlap: a car that is gone cannot be left at home again. The waterfall gives each its mean effect over all six orders of adding them (the Shapley value), so the steps add up to the whole.
+
+| Number | Value | From |
+|---|---|---|
+| Fare elasticity | −0.26 to −0.40 in the first year, −0.65 to −0.85 in the long run | [Paulley et al. (2006)](https://doi.org/10.1016/j.tranpol.2005.12.004), [Dunkerley et al. (2018)](https://www.rand.org/pubs/research_reports/RR2367.html) |
+| Service elasticity | 0.38 to 0.55, 0.66 to 0.75 | Paulley et al., [Holmgren (2013)](https://doi.org/10.1007/s12544-013-0094-0) |
+| Growth of cycling | 11 to 48% | [Kraus and Koch (2021)](https://doi.org/10.1073/pnas.2024399118), 106 European cities |
+| What cyclists did before | | Dunkerley et al., [Bigazzi and Wong (2020)](https://doi.org/10.1016/j.trd.2020.102412) |
+| Motor trips a zone ends | 10 to 20% | [Kuss and Nicholas (2022)](https://doi.org/10.1016/j.cstp.2022.02.001), Rome and Oslo |
+| Modes in Zurich, 2021 | car 28.5%, public transport 33%, bicycle 9%, on foot 29.5% | City of Zurich, from the Swiss microcensus |
+| Modes in Yogyakarta, 2020 | motorcycle 78.0%, car 20.9%, public transport 0.7%, bicycle 0.4% | [Risdiyanto et al. (2021)](https://e-journal.janabadra.ac.id/index.php/TS/article/download/1365/926), persons at four crossings, walkers not counted |
+| CO2 in Zurich, life cycle | car 266 g, tram 24.5 to 42 g | mobitool 3.0, in the notes of the ZHAW |
+| CO2 in Yogyakarta, fuel only | car 162 g, motorcycle 68 g, bus 130 to 148 g | [WRI Indonesia (2020)](https://wri-indonesia.org/sites/default/files/TN_Indonesia%20Zero%20Emissions%20Application%20(EMISI).pdf), with the persons per vehicle of Risdiyanto et al. |
+
+All links and notes are in `src/lib/whatif/sources.ts` and on the page.
+
 ## The measures
 
 - **Error:** great-circle distance between a hidden point and where a method put it. The tables show the mean over points on the move. Everyone is easy to place at a desk.
@@ -179,6 +240,8 @@ where $W_{-1}$ is the lower branch of the Lambert W function. Then, for any two 
 - Geolife was recorded by volunteers with GPS loggers, mostly while they were on their way. Passive phone data has more people who stay in one place. In a second version of the test, where a hole in the recording counts as a stay when it starts and ends at the same place, the order of the methods is the same.
 - For the ways of travelling, the held-out test is the number to go by: cross-validation over the design people had given about 86%. A map of rails could not be tested on recorded tracks.
 - The privacy results rest on five homes and on days that a simulator made. Real days are less regular, and an attacker with several days of data would do better.
+- The simulator borrows effects, most of them from Europe, and applies them to two cities where nobody measured them. The study of cycle lanes is a natural experiment. The numbers for car-free zones only compare before and after. New traffic on the freed road is left out, and so is what building costs in CO2.
+- The two cities of the simulator count differently, in who was counted and in what CO2 includes. Compare percentages with care and tonnes not at all.
 - Landmarks come from the 29 places of the site. A way that passes none of them has little to tell.
 - For Geolife, the streets were learned from the tracks of the design people and not taken from OpenStreetMap. Map matching with a full map could do better, and so could ACGI-2.
 - The test copies the spacing of the points in the 2026 paper, not its data. That data is not public here.
@@ -221,7 +284,13 @@ where $W_{-1}$ is the lower branch of the Lambert W function. Then, for any two 
 | Car as a class of its own | "Car or motorcycle" | The model was only taught "in a vehicle" |
 | Landmarks by visual, structural and semantic salience | Structural and semantic, plus closeness | The map does not say how a building looks |
 | Adaptive noise as the better version | Offered, with the promise it breaks | A guarantee that is lost has to be said |
-| Privacy chart with Recharts | SVG drawn by the site | One curve chart needs no library |
+| Charts with Recharts | SVG drawn by the site | A handful of small charts need no library |
+| `@deck.gl/react` | deck.gl's own overlay for MapLibre | MapLibre keeps the map, and one component less has to match versions |
+| "Causal" simulator | "What if", with borrowed effects | Nothing causal was measured here, and the page says which source is an experiment and which is not |
+| One number for the CO2 saved | A mean with the middle 90%, and what decides it | The inputs are ranges |
+| Protected e-bike corridor | A protected cycle lane, new trips from bicycle to e-bike | The studies measured cycling, and e-bikes only for what they replace |
+| "ETH MIE Research Alignment Brief" | "Research brief" with related reading | It should not read like a page of the lab. Its own site names three areas: sustainable mobility, computational methods, mobility and energy. The third is not covered here |
+| Scenarios in the database | In the address | They hold nothing but the setup, and the same setup always gives the same numbers |
 
 ## Run it yourself
 

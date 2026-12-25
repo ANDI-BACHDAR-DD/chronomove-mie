@@ -84,7 +84,10 @@ export default function LandingPage() {
         <section className="border-t">
           <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
             <h2 className="max-w-[24ch] text-3xl font-bold tracking-tight sm:text-4xl">Follow one traveller through the day</h2>
-            <p className="mt-4 max-w-[60ch] text-lg">The demo opens every trajectory: where it stayed, how it travelled, how high it climbed, and which differences between the methods are more than chance.</p>
+            <p className="mt-4 max-w-[60ch] text-lg">The demo opens every trajectory, and goes on from there.</p>
+            <ul className="mt-7 grid max-w-5xl gap-x-12 gap-y-5 sm:grid-cols-2">
+              {([["In three dimensions", "Turn the space-time cube, stop it at any minute, and see who was together."], ["From positions alone", "What someone did all day and how they travelled, tried on 30 people the model had never seen."], ["Behind noise", "How much it takes to hide a home, and why a thousand noisy reports a day hide nothing."], ["In another city", "What cheaper trams, a cycle lane or a car-free campus would do to traffic and CO2, with the doubt that remains."]] as const).map(([title, text]) => <li key={title}><h3 className="font-bold">{title}</h3><p className="text-muted">{text}</p></li>)}
+            </ul>
             <div className="mt-7"><DemoButton size="lg" /></div>
           </div>
         </section>

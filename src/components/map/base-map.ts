@@ -30,16 +30,16 @@ const STYLE: StyleSpecification = {
   ],
 };
 
-/** The map that every page with one starts from. Sources go in on `style.load`, which also comes when the tiles do not. */
-export function openMap(container: HTMLElement, bounds: LngLatBoundsLike, onStyle: (map: MapLibre) => void): MapLibre {
+/** The map that every page with one starts from. `tilted`: it may be turned and tilted. Sources go in on `style.load`, which also comes when the tiles do not. */
+export function openMap(container: HTMLElement, bounds: LngLatBoundsLike, onStyle: (map: MapLibre) => void, tilted = false): MapLibre {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const map = new maplibregl.Map({
-    container, style: STYLE, bounds, fitBoundsOptions: { padding: 36 }, maxZoom: 18.5,
+    container, style: STYLE, bounds, fitBoundsOptions: { padding: 36 }, maxZoom: 18.5, ...(tilted && { maxPitch: 85 }),
     // Where the page scrolls, one finger scrolls it and two move the map.
-    cooperativeGestures: window.matchMedia("(max-width: 1023px)").matches, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, ...(calm && { fadeDuration: 0 }),
+    cooperativeGestures: window.matchMedia("(max-width: 1023px)").matches, attributionControl: { compact: true }, dragRotate: tilted, pitchWithRotate: tilted, ...(calm && { fadeDuration: 0 }),
   });
-  map.touchZoomRotate.disableRotation();
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  if (!tilted) map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.NavigationControl({ showCompass: tilted, visualizePitch: tilted }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ maxWidth: 110 }), "bottom-left");
   // Missing tiles are no reason to fill the console: what matters does not depend on them.
   map.on("error", () => {});

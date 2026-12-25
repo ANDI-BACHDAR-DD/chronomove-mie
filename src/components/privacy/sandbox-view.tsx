@@ -7,6 +7,7 @@ import { deleteSetting, saveSetting } from "@/app/dashboard/privacy/actions";
 import { Corridor } from "@/components/charts/corridor";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/field";
+import { Segments } from "@/components/ui/segments";
 import { pathOf } from "@/lib/charts/plan";
 import type { PrivacyCurve } from "@/lib/dataset/build";
 import type { City } from "@/lib/dataset/modes";
@@ -76,8 +77,8 @@ export function SandboxView({ city, label, simulated, points, places, streets, c
             <p className="flex justify-between text-sm text-muted" aria-hidden><span>much noise</span><span>little noise</span></p>
             <p className="mt-2 text-sm">{setup.adaptive ? "In ordinary surroundings, a" : "A"} position moves by {metres(meanRadius(setup.epsilon))} on average, and by less than {metres(radius(0.95, setup.epsilon))} in 95 of 100 cases.</p>
           </div>
-          <Choice legend="Amount of noise" name="adaptive" options={[["uniform", "Uniform"], ["adaptive", "Adaptive"]]} value={setup.adaptive ? "adaptive" : "uniform"} onChange={(v) => setSetup({ ...setup, adaptive: v === "adaptive" })} hint={setup.adaptive ? "Twice the noise in residential quarters, half of it at stations and campuses." : "The same everywhere."} />
-          <Choice legend="What is sent" name="reporting" options={REPORTING.map((r) => [r, r === "EACH_POINT" ? "Each point" : "Once per place"] as const)} value={setup.reporting} onChange={(v) => setSetup({ ...setup, reporting: v })} hint={REPORTING_HINT[setup.reporting]} />
+          <Segments legend="Amount of noise" name="adaptive" options={[["uniform", "Uniform"], ["adaptive", "Adaptive"]]} value={setup.adaptive ? "adaptive" : "uniform"} onChange={(v) => setSetup({ ...setup, adaptive: v === "adaptive" })} hint={setup.adaptive ? "Twice the noise in residential quarters, half of it at stations and campuses." : "The same everywhere."} />
+          <Segments legend="What is sent" name="reporting" options={REPORTING.map((r) => [r, r === "EACH_POINT" ? "Each point" : "Once per place"] as const)} value={setup.reporting} onChange={(v) => setSetup({ ...setup, reporting: v })} hint={REPORTING_HINT[setup.reporting]} />
           <Button variant="outline" onClick={() => setDraw((draw + 1) % DRAWS)}><Shuffle aria-hidden />Draw other noise</Button>
         </div>
         <div className="min-w-0">
@@ -137,22 +138,6 @@ export function SandboxView({ city, label, simulated, points, places, streets, c
 }
 
 const Key = ({ d, children }: { d: React.ReactNode; children: React.ReactNode }) => <li className="flex items-center gap-2"><svg viewBox="0 0 34 12" className="h-3 w-8.5" aria-hidden>{d}</svg>{children}</li>;
-
-function Choice<T extends string>({ legend, name, options, value, onChange, hint }: { legend: string; name: string; options: readonly (readonly [T, string])[]; value: T; onChange: (value: T) => void; hint: string }) {
-  return (
-    <fieldset>
-      <legend className="font-semibold">{legend}</legend>
-      <div className="mt-2 grid grid-cols-2 rounded border border-[#7d8a96] p-0.5">
-        {options.map(([v, text]) => (
-          <label key={v} className={cn("grid h-9 cursor-pointer place-items-center rounded-[3px] font-semibold has-focus-visible:outline-3 has-focus-visible:outline-rail", v === value ? "bg-ink text-white" : "hover:bg-ground")}>
-            <input type="radio" name={name} value={v} checked={v === value} onChange={() => onChange(v)} className="sr-only" />{text}
-          </label>
-        ))}
-      </div>
-      <p className="mt-2 text-sm text-muted">{hint}</p>
-    </fieldset>
-  );
-}
 
 /** Without WebGL there is no map, but the noise can still be drawn. */
 function Drawing({ scene, streets }: { scene: Scene; streets: LngLat[][] }) {

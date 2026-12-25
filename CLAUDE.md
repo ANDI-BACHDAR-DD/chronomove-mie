@@ -153,5 +153,10 @@ Module E: 3D Hägerstrand Space-Time Cube & Causal "What-If" Urban Simulator
 - With adaptive noise the guarantee is lost. Never write that it is ε-geo-indistinguishable.
 - `saveSetting` calculates on the server. Never accept a result from the browser.
 - Heavy work in the browser goes through `useLatest()` and `serve()` in `src/components`: a worker that only answers the latest question. Maps start with `openMap()` in `src/components/map/base-map.ts`, and `canDraw()` decides whether the plan is shown instead.
+- Phase 4, cube: `src/lib/spacetime` (meetings, trips) and `src/lib/charts/cube.ts` are pure. `src/components/spacetime/cube-map.tsx` is the only file that knows deck.gl, and it is loaded with `dynamic(..., { ssr: false })`. The overlay is not interleaved. Dashes in `PathStyleExtension` count in half widths. `CubeDrawing` is what people without WebGL get.
+- What if: `src/lib/whatif`. `sources.ts` holds every published number with its address, `model.ts` the calculation, `report.ts` all words that depend on a result, `setup.ts` the address. A new number needs a source that was read, or has to be marked as a guess.
+- The model works on odds (`extra()`), never on shares times a factor. Public transport makes CO2 by vehicles, not by riders. The fare stops at 50% off: at 100% the formula has no answer.
+- Never call a result of the simulator a forecast or causal, and never compare tonnes between the cities.
+- The numbers of the research brief come from `briefNumbers()`. Never type one into the page. The tables on the simulator in the README are from the same functions: change them together.
 - A function that a server page calls must not be exported from a `"use client"` file.
 - Gemini gets the plain sentences to retell, not loose facts: with those it joined the metres before a change of mode with the minutes after it, and every single number was right. A step has one distance, and at a change the numbers belong to the way from there on.
