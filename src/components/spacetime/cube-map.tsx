@@ -170,7 +170,7 @@ export default function CubeMap({ scene, traces, streets, bounds, angle, detail,
       const trace = hit && traces.find((t) => t.label === hit.label);
       return trace ? momentOf(trace, hit.t) : null;
     };
-    const click = (event: MapMouseEvent) => { setUsed(true); onDetail(look(event)); };
+    const click = (event: MapMouseEvent) => { const found = look(event); if (found) setUsed(true); onDetail(found); };
     const move = (event: MapMouseEvent) => { if (!live.isMoving()) live.getCanvas().style.cursor = look(event) ? "pointer" : ""; };
     live.on("click", click);
     live.on("mousemove", move);

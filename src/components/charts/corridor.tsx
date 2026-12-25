@@ -34,7 +34,7 @@ export function Corridor({ streets, zones = [], places = [], tracks = [], label,
       {tracks.map((t) => t.runs.map((run, i) => <path key={`${t.label}-${i}`} d={pathOf(f, run.line)} {...strokeOf(run.mode, 1.1)} />))}
       {children?.(f)}
       {named(f, places).map(({ place, x, y, side }) => (
-        <g key={place.name}>
+        <g key={place.name} data-spot={`${x} ${y}`}>
           <circle cx={x} cy={y} r="4.500" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="2" />
           {side !== 0 && <text x={x + side * 9} y={y + 4.500} textAnchor={side > 0 ? "start" : "end"} fontSize="13.500" fontWeight="600" fill="var(--color-ink)" stroke="#fff" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke">{place.name}</text>}
         </g>

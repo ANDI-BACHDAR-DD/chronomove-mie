@@ -8,7 +8,7 @@ import type { LngLat } from "@/lib/geo/coords";
 import type { Detail, Pick } from "@/lib/traces/detail";
 import { legLine, type Trace, type TracePlace } from "@/lib/traces/trace";
 import type { PlanZone } from "../charts/corridor";
-import { MapDetail } from "../detail/map-detail";
+import { MapDetail, PLACE_NAMES } from "../detail/map-detail";
 import { boxOf } from "../lab/map-lines";
 import { INK, NOW, openMap, plainColor, zoomed } from "../map/base-map";
 import { MODE_STYLE } from "../mode";
@@ -43,7 +43,7 @@ export default function TraceMap({ traces, places, zones, streets, focus, label,
       }
       m.addLayer({ id: "stays", type: "circle", source: "stays", paint: { "circle-color": INK, "circle-radius": zoomed(5, 9), "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
       m.addLayer({ id: "places", type: "circle", source: "places", paint: { "circle-color": "#ffffff", "circle-radius": zoomed(3.6, 6), "circle-stroke-color": INK, "circle-stroke-width": 2 } });
-      m.addLayer({ id: "place-names", type: "symbol", source: "places", layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": zoomed(11.5, 14), "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.8, "text-justify": "auto", "text-max-width": 12, "symbol-sort-key": ["get", "rank"] }, paint: { "text-color": INK, "text-halo-color": "#ffffff", "text-halo-width": 1.8 } });
+      m.addLayer({ id: PLACE_NAMES, type: "symbol", source: "places", layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": zoomed(11.5, 14), "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.8, "text-justify": "auto", "text-max-width": 12, "symbol-sort-key": ["get", "rank"] }, paint: { "text-color": INK, "text-halo-color": "#ffffff", "text-halo-width": 1.8 } });
       setMap(m);
     });
     return () => { setMap(null); m.remove(); };

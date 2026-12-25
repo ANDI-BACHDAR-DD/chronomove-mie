@@ -2,10 +2,12 @@
 
 import type { Map as MapLibre, MapMouseEvent } from "maplibre-gl";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import type { LngLat } from "@/lib/geo/coords";
 import type { Detail, Pick } from "@/lib/traces/detail";
 import { ClickHint, DetailCard } from "./detail-card";
 import { reachOf } from "./pickable";
+
+/** The layer with names of places, on maps that have one. */
+export const PLACE_NAMES = "place-names";
 
 type Props = { map: MapLibre | null; pick: Pick; detail: Detail | null; onDetail: (detail: Detail | null) => void; hint?: string };
 
@@ -16,10 +18,13 @@ export function MapDetail({ map, pick, detail, onDetail, hint }: Props) {
     if (!map) return;
     const look = (e: MapMouseEvent) => {
       const reach = reachOf();
-      const at: LngLat = [e.lngLat.lng, e.lngLat.lat];
-      return pick(at, e.lngLat.distanceTo(map.unproject([e.point.x + reach, e.point.y])));
+      const within = e.lngLat.distanceTo(map.unproject([e.point.x + reach, e.point.y]));
+      // A name answers for the place it stands beside.
+      const name = map.getLayer(PLACE_NAMES) && map.queryRenderedFeatures(e.point, { layers: [PLACE_NAMES] })[0]?.geometry;
+      if (name && name.type === "Point") return pick([name.coordinates[0]!, name.coordinates[1]!], within);
+      return pick([e.lngLat.lng, e.lngLat.lat], within);
     };
-    const click = (e: MapMouseEvent) => { setUsed(true); onDetail(look(e)); };
+    const click = (e: MapMouseEvent) => { const found = look(e); if (found) setUsed(true); onDetail(found); };
     const move = (e: MapMouseEvent) => { if (!map.isMoving()) map.getCanvas().style.cursor = look(e) ? "pointer" : ""; };
     map.on("click", click);
     map.on("mousemove", move);

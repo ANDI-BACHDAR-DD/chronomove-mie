@@ -162,7 +162,7 @@ export function CubeDrawing({ cube, time, turn, from, to, titled = true, traces,
         {cube.paths.map((path) => runsUntil(path, time).map((run, i) => <path key={`${path.label}-${i}`} d={line(run.points)} {...strokeOf(run.mode)} />))}
         <polygon points={floor(time)} fill="var(--color-now)" fillOpacity="0.34" stroke="#b98f00" strokeWidth="1.200" strokeLinejoin="round" />
         {spread.map(({ label, at: [x, y], color, side, lift }) => (
-          <g key={label}>
+          <g key={label} data-spot={`${x} ${y}`}>
             <circle cx={x} cy={y} r="5.500" fill={color} stroke="#fff" strokeWidth="2" />
             <text x={x + side * 10} y={y + 5 - lift} textAnchor={side > 0 ? "start" : "end"} fontSize="14" fontWeight="600" fill="var(--color-ink)" stroke="#fff" strokeWidth="3.500" paintOrder="stroke">{label}</text>
           </g>

@@ -169,6 +169,7 @@ Module E: 3D Hägerstrand Space-Time Cube & Causal "What-If" Urban Simulator
 - The small pictures on tiles (`src/components/minis.tsx`) are drawn from the site's own data. Never put a decorative chart there.
 - Pictures were checked at 390, 1280 and 1440 px: no page may scroll sideways.
 - Cards: whatever can be clicked makes a `Detail` (`src/lib/traces/detail.ts`), and `DetailCard` is the only popup. A new drawing gets `Pickable` (SVG) or `MapDetail` (MapLibre) and a pure function that looks for what lies under a click. The functions know no map and no React, and `test/traces.test.ts` clicks them.
+- A name on a drawing opens its point: `data-spot="x y"` in SVG (`Pickable`), the layer `PLACE_NAMES` in MapLibre (`MapDetail`).
 - A card only shows values that are in the data: `momentOf()` snaps to the closest point. `source.kind` is GPS, CDR, MPD or MAP, and the text says when something is simulated or worked out. Never leave either out.
 - On cards of phone records, numbers of fewer than `least` people are not counted out, except for the one person somebody chose to look at.
 - `traceOfDay()` in `src/lib/traces/build.ts` makes the small version of a day for the browser. Lengths come from `total_distance_m` when it is known.
